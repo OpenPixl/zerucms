@@ -552,6 +552,20 @@ réservées et actualités à paraître sont signalés : le lien n'est pas encor
 > L'adresse de la page ne change pas, même si le titre ou la date sont
 > modifiés : les liens déjà partagés continuent de fonctionner.
 
+**Mise en forme et éditeur plein écran** (texte des actualités, des pages
+et des activités) : la barre au-dessus du texte met en forme sans connaître
+la syntaxe — **T1** / **T2** (titre et sous-titre de section), gras,
+italique, souligné, listes, citation, lien (raccourcis Ctrl+B, Ctrl+I,
+Ctrl+U, Ctrl+K ; Ctrl+Z annule). L'icône d'**agrandissement**, à droite du
+libellé « Texte », ouvre le texte sur toute la fenêtre, par-dessus le
+panneau : une colonne étroite propose les **informations du site** (nom, adresse,
+e-mail… insérés au curseur), les liens vers les pages et les **blocs** (un
+clic place le repère d'un bloc ; « Ajouter » en crée un, réglé ensuite
+dans le formulaire, après « Réduire ») ; le texte Markdown et son
+**aperçu** mis en forme s'affichent côte à côte (bouton **Aperçu** pour
+masquer ce dernier). C'est le même texte que dans le formulaire : **Réduire** (ou Échap)
+pour revenir, puis enregistrer comme d'habitude.
+
 **Diffuser sur Facebook** (si le plugin « Diffusion sur les réseaux
 sociaux » est actif) : en modification, onglet **Diffusion**. Le texte
 proposé reprend le titre et le résumé ; modifiez-le si besoin, puis
@@ -673,8 +687,9 @@ page » de la liste, par glisser-déposer ou flèches ↑/↓), **page libre** (
 réservée** (avec les groupes autorisés) —, adresse (déduite du titre),
 libellé dans le menu de navigation. Une nouvelle page (ou une page changée
 d'emplacement) se place en **dernière position** de son menu.
-« Insérer une information de l'association » liste les variables
-(`{{association.nom}}`…) remplacées par les vraies valeurs ; « Insérer un
+« Insérer une information du site » insère au curseur une variable
+(`{{association.nom}}`…) remplacée par la vraie valeur (aussi dans les
+actualités et les activités, et dans la colonne de l'éditeur plein écran) ; « Insérer un
 lien vers une page du site » ajoute un lien vers une autre page (voir
 [Publier une actualité](#publier-une-actualité)).
 

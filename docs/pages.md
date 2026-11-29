@@ -77,7 +77,18 @@ Deux mécanismes coexistent :
 - **Valeurs de la configuration dans le texte** : variables
   `{{association.nom}}`, `{{association.adresse}}`, `{{hebergeur.nom}}`…
   (`src/lib/page-variables.ts`), remplacées à l'affichage (ex.
-  `mentions-legales`).
+  `mentions-legales`) ; aussi dans le texte des actualités et des activités
+  (`renderNews()`, `renderActivity()`).
+- **Saisie du texte dans l'admin** : `src/components/admin/texte/` —
+  `ChampTexte.vue` (libellé + icône d'agrandissement, barre de mise en forme
+  `BarreMiseEnForme.vue` / `mise-en-forme.ts` qui écrit le Markdown :
+  `##`, `**`, `<u>`, listes, citation, lien, raccourcis Ctrl+B/I/U/K,
+  `execCommand('insertText')` pour garder Ctrl+Z ; variables et liens
+  insérés au curseur ; `insererBloc(id)` exposé pour `BlocsEditor`), et
+  `EditeurPleinEcran.vue` (toute la fenêtre sous la barre d'admin,
+  par-dessus le panneau du module, dans son DOM comme l'éditeur des RDV : colonne informations du site / liens / blocs, texte,
+  aperçu côte à côte dès l'ouverture `apercu.ts` = CommonMark + `sanitizeNewsHtml` + variables, repères
+  de blocs montrés). Le texte reste du Markdown (fichier `.md` inchangé).
 - **Blocs et sections** — deux notions distinctes :
   - **blocs** = éléments qui enrichissent un *contenu* (page, actualité,
     activité), placés dans le texte : `blocs:` + marqueurs `[[bloc:<id>]]`

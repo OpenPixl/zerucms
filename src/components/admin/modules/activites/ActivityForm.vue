@@ -14,7 +14,6 @@ import { computed, inject, onBeforeUnmount, reactive, ref, toRaw } from 'vue';
 import type { Bloc } from '../../../../lib/blocs';
 import BlocsEditor from '../pages/BlocsEditor.vue';
 import { fournirBlocPhotos } from '../pages/bloc-photos';
-import { insererMarqueur } from '../pages/marqueur';
 import { outilActif } from '../../../../plugins';
 import { TYPES_ACTIVITE_INSCRIPTION } from '../../../../lib/grist-asso/choices';
 import {
@@ -32,7 +31,7 @@ import { ADMIN_CONTEXT, fileToBase64, inputClass, photoProblem, rememberOpenModu
 import EditFileBar from '../../EditFileBar.vue';
 import FormHeader from '../../FormHeader.vue';
 import FormTabs from '../../FormTabs.vue';
-import LinkPicker from '../../LinkPicker.vue';
+import ChampTexte from '../../texte/ChampTexte.vue';
 import SeoLength from '../../SeoLength.vue';
 import { EDIT_TABS, useFormTabs, type EditTab, type FormTab } from '../../form-tabs';
 import { readMarkdownFile } from '../../markdown-file';
@@ -65,8 +64,8 @@ function slugify(text: string): string {
 		.replace(/-+$/g, '');
 }
 
-/** Zone du texte (curseur, pour `LinkPicker`). */
-const bodyField = ref<HTMLTextAreaElement | null>(null);
+/** Champ du texte (repère d'un bloc inséré au curseur). */
+const texteRef = ref<InstanceType<typeof ChampTexte> | null>(null);
 const form = reactive({
 	title: editing?.title ?? '',
 	slug: editing?.slug ?? '',
@@ -86,7 +85,7 @@ const blocs = reactive<Record<string, Bloc>>(structuredClone(toRaw(editing?.bloc
 const blocPhotos = fournirBlocPhotos(editing?.blocPhotoUrls);
 onBeforeUnmount(blocPhotos.liberer);
 function insertMarker(id: string) {
-	return insererMarqueur(form.body, (texte) => (form.body = texte), bodyField.value, id);
+	texteRef.value?.insererBloc(id);
 }
 
 /** L'adresse suit le titre tant qu'elle n'a pas été modifiée à la main (création seulement). */
@@ -379,15 +378,12 @@ async function submit(event: Event) {
 
 			<div v-show="tab === 'contenu'" id="act-panel-contenu" role="tabpanel" aria-labelledby="act-tab-contenu">
 				<!-- Texte -->
-				<div>
-					<label for="act-body" class="champ-libelle">Texte de la fiche (Markdown)</label>
-					<textarea id="act-body" ref="bodyField" v-model="form.body" rows="6" required :class="[inputClass, 'font-mono text-sm leading-relaxed']"></textarea>
-					<p class="champ-aide">
+				<ChampTexte id="act-body" ref="texteRef" v-model="form.body" label="Texte de la fiche (Markdown)" required :blocs="blocs">
+					<template #aide>
 						<code>## Titre de section</code> (alimente le sommaire), <code>**gras**</code>, <code>*italique*</code>,
 						<code>- liste</code>, <code>[lien](/contact)</code>.
-					</p>
-					<LinkPicker v-model="form.body" :field="bodyField" />
-				</div>
+					</template>
+				</ChampTexte>
 				<BlocsEditor class="mt-6" :blocs="blocs" :body="form.body" @insert="insertMarker" />
 			</div>
 

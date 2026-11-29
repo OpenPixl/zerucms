@@ -152,7 +152,8 @@ page `type: enrichie` sans `sections:` est une page simple.
 
 `{{association.nom}}`, `{{association.email}}`, `{{association.adresse}}`…
 sont remplacés par les valeurs configurées pour le site
-(`src/content/association.yaml`) : pas de recopie qui se périme. Liste complète :
+(`src/content/association.yaml`) : pas de recopie qui se périme. Ils
+marchent aussi dans le texte des actualités et des activités. Liste complète :
 `src/lib/page-variables.ts` (exemple : `pages/mentions-legales/index.md`).
 
 ### Page accessible mais absente du menu

@@ -19,12 +19,11 @@ import { computed, defineAsyncComponent, inject, onBeforeUnmount, onMounted, rea
 import type { Bloc } from '../../../lib/blocs';
 import BlocsEditor from './pages/BlocsEditor.vue';
 import { fournirBlocPhotos } from './pages/bloc-photos';
-import { insererMarqueur } from './pages/marqueur';
 import ConfirmIconButton from '../ConfirmIconButton.vue';
 import EditFileBar from '../EditFileBar.vue';
 import FormHeader from '../FormHeader.vue';
 import FormTabs from '../FormTabs.vue';
-import LinkPicker from '../LinkPicker.vue';
+import ChampTexte from '../texte/ChampTexte.vue';
 import PublishButtons from '../PublishButtons.vue';
 import PublishStatus from '../PublishStatus.vue';
 import SeoLength from '../SeoLength.vue';
@@ -267,8 +266,8 @@ const editModifie = computed(() => {
 			(editForm.title !== e.title || editForm.excerpt !== e.excerpt || editForm.body !== e.body || editForm.isPublish !== e.isPublish || editForm.publishAt !== e.publishAt),
 	);
 });
-/** Zone du texte (curseur, pour `LinkPicker`). */
-const bodyField = ref<HTMLTextAreaElement | null>(null);
+/** Champ du texte (repère d'un bloc inséré au curseur). */
+const texteRef = ref<InstanceType<typeof ChampTexte> | null>(null);
 const editForm = reactive<NewsFields & { body: string }>({
 	title: '',
 	publishAt: '',
@@ -291,7 +290,7 @@ function remplacerBlocs(nouveaux: Record<string, Bloc>) {
 	Object.assign(blocs, structuredClone(toRaw(nouveaux)));
 }
 function insertMarker(id: string) {
-	return insererMarqueur(editForm.body, (texte) => (editForm.body = texte), bodyField.value, id);
+	texteRef.value?.insererBloc(id);
 }
 /** Dernier fichier chargé dans le formulaire et remarques de lecture. */
 const imported = ref<{ name: string; warnings: string[] } | null>(null);
@@ -675,15 +674,12 @@ onMounted(async () => {
 			</div>
 
 			<div v-show="editTab === 'contenu'" id="ed-panel-contenu" role="tabpanel" aria-labelledby="ed-tab-contenu">
-				<div>
-					<label for="ed-body" class="champ-libelle">Texte (Markdown)</label>
-					<textarea id="ed-body" ref="bodyField" v-model="editForm.body" rows="6" required :class="[inputClass, 'font-mono text-sm leading-relaxed']"></textarea>
-					<p class="champ-aide">
+				<ChampTexte id="ed-body" ref="texteRef" v-model="editForm.body" label="Texte (Markdown)" required :blocs="blocs">
+					<template #aide>
 						<code>## Sous-titre</code>, <code>**gras**</code>, <code>*italique*</code>, <code>- liste</code>,
 						<code>[lien](https://…)</code>.
-					</p>
-					<LinkPicker v-model="editForm.body" :field="bodyField" />
-				</div>
+					</template>
+				</ChampTexte>
 				<BlocsEditor class="mt-6" :blocs="blocs" :body="editForm.body" @insert="insertMarker" />
 			</div>
 
