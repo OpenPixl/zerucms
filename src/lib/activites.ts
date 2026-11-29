@@ -8,6 +8,7 @@ import { association } from './association';
 import { decouperBlocs, type BlocPart } from './bloc-parts';
 import type { Heading } from './headings';
 import { estimateReadingTime } from './reading-time';
+import { applyPageVariables } from './page-variables';
 import { sanitizeNewsHtml } from './sanitize-news';
 
 export type ActivityEntry = CollectionEntry<'activites'>;
@@ -84,7 +85,7 @@ export async function renderActivity(activity: Activity): Promise<{ parts: BlocP
 	// HTML rendu au build par le Content Layer (loader glob, rendu non différé).
 	const rendered = activity.entry.rendered;
 	return {
-		parts: decouperBlocs(sanitizeNewsHtml(rendered?.html ?? ''), activity.entry.data.blocs ?? {}),
+		parts: decouperBlocs(applyPageVariables(sanitizeNewsHtml(rendered?.html ?? '')), activity.entry.data.blocs ?? {}),
 		headings: (rendered?.metadata?.headings as Heading[] | undefined) ?? [],
 	};
 }

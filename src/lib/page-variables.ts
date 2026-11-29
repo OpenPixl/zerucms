@@ -1,5 +1,5 @@
 /**
- * Variables utilisables dans le texte des pages de contenu `.md` :
+ * Variables utilisables dans le texte des pages de contenu `.md`, des actualités et des activités :
  * `{{association.nom}}` est remplacé à l'affichage par la valeur de
  * `src/content/association.yaml` (lu par `association.ts`, propre à chaque déploiement).
  * Évite de recopier nom, adresse, responsable… dans les pages (ex.

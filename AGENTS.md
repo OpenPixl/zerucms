@@ -136,7 +136,12 @@ Fonctionnement technique :
   dans `.bloc`, exclu des règles liens / listes de `.markdown-content`), photos
   `src/lib/bloc-images.ts` (`blocImage`, `blocPhotoUrls`), éditeur
   `BlocsEditor.vue` dans l'onglet Contenu des trois formulaires (photos des blocs en grille de 4 vignettes : `PhotosGrille.vue`, glisser pour l'ordre, clic = description)
-  (`pages/marqueur.ts`) ; l'onglet « Partage » d'une activité copie ses
+  ; champ du texte `src/components/admin/texte/ChampTexte.vue` (barre de
+  mise en forme Markdown `mise-en-forme.ts`, icône d'agrandissement →
+  `EditeurPleinEcran.vue` : toute la fenêtre par-dessus le module, colonne
+  variables / liens / blocs + texte + aperçu `apercu.ts` ; repère d'un bloc
+  au curseur : `insererBloc(id)`) ; variables `{{association.…}}` aussi
+  dans les actualités et activités) ; l'onglet « Partage » d'une activité copie ses
   blocs et leurs photos ; détail [docs/pages.md](docs/pages.md)). `.mdx` = page
   « technique » écrite dans le code, jamais produite par l'admin (le MDX
   s'exécute sur le serveur).

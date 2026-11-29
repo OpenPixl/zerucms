@@ -13,12 +13,11 @@
 import { computed, inject, onBeforeUnmount, reactive, ref, toRaw } from 'vue';
 import { ASSIGNABLE_GROUPS, AUTH_GROUPS } from '../../../../lib/auth/groups';
 import { type Bloc } from '../../../../lib/blocs';
-import { PAGE_VARIABLES } from '../../../../lib/page-variables';
 import { ApiError, pagesApi, type CoverUpdate, type DropdownView, type PageInput, type PageSourceView, type SaveResult } from '../../client';
 import { isDeferredSubmit } from '../../lot';
 import PublishButtons from '../../PublishButtons.vue';
 import { ADMIN_CONTEXT, fileToBase64, inputClass, photoProblem, rememberOpenModule } from '../../context';
-import LinkPicker from '../../LinkPicker.vue';
+import ChampTexte from '../../texte/ChampTexte.vue';
 import SeoLength from '../../SeoLength.vue';
 import EditFileBar from '../../EditFileBar.vue';
 import FormHeader from '../../FormHeader.vue';
@@ -29,7 +28,6 @@ import HomeModulesEditor from './HomeModulesEditor.vue';
 import { telechargerContenu } from '../../zip-contenu';
 import { fournirBlocPhotos } from './bloc-photos';
 import { DEPOT_ACCEPT, lireDepot, photosDuDepot, remarquesDepot, trouverPhoto, type Depot } from '../../depot';
-import { insererMarqueur } from './marqueur';
 import BlocsEditor from './BlocsEditor.vue';
 import { downloadPageTemplate, pageMarkdownFile, parsePageMarkdown } from './page-markdown';
 
@@ -103,7 +101,8 @@ const typeChosen = ref(Boolean(editing));
 const slugTouched = ref(Boolean(editing));
 const error = ref('');
 const busy = ref(false);
-const bodyField = ref<HTMLTextAreaElement | null>(null);
+/** Champ du texte (repère d'un bloc inséré au curseur). */
+const texteRef = ref<InstanceType<typeof ChampTexte> | null>(null);
 const { tab, onInvalid } = useFormTabs<EditTab | 'sections'>('pg', 'infos');
 
 // --- Fichier .md : création, ou rechargement en modification ---
@@ -237,7 +236,7 @@ function onSlugInput(event: Event) {
 
 /** Marqueur de bloc inséré au curseur, seul sur sa ligne. */
 function insertMarker(id: string) {
-	return insererMarqueur(form.body, (texte) => (form.body = texte), bodyField.value, id);
+	texteRef.value?.insererBloc(id);
 }
 
 function pickPhoto(file: File | undefined) {
@@ -298,8 +297,6 @@ async function submit(event: Event) {
 	}
 }
 
-const variables = Object.entries(PAGE_VARIABLES);
-const token = (name: string) => `{{${name}}}`;
 const groupChoices = ASSIGNABLE_GROUPS.map((g) => ({ value: g, label: AUTH_GROUPS[g].label }));
 </script>
 
@@ -471,31 +468,12 @@ const groupChoices = ASSIGNABLE_GROUPS.map((g) => ({ value: g, label: AUTH_GROUP
 
 			<div v-show="tab === 'contenu'" id="pg-panel-contenu" role="tabpanel" aria-labelledby="pg-tab-contenu" class="space-y-5">
 				<!-- Texte -->
-				<div>
-					<label for="pg-body" class="champ-libelle">Texte (Markdown)</label>
-					<textarea
-						id="pg-body"
-						ref="bodyField"
-						v-model="form.body"
-						rows="6"
-						:required="texteAffiche"
-						:class="[inputClass, 'font-mono text-sm leading-relaxed']"
-					></textarea>
-					<p class="champ-aide">
+				<ChampTexte id="pg-body" ref="texteRef" v-model="form.body" label="Texte (Markdown)" :required="texteAffiche" :blocs="blocs">
+					<template #aide>
 						<code>## Titre de section</code> (alimente le sommaire), <code>**gras**</code>, <code>*italique*</code>,
 						<code>- liste</code>, <code>[lien](/contact)</code>.
-					</p>
-					<details class="mt-2 text-xs text-gray-600">
-						<summary class="cursor-pointer font-medium text-primary">Insérer une information de l'association</summary>
-						<p class="mt-1 font-light">Recopiez la variable dans le texte : elle est remplacée par la valeur configurée pour le site.</p>
-						<ul class="mt-1 space-y-0.5">
-							<li v-for="[name, v] in variables" :key="name">
-								<code>{{ token(name) }}</code> — {{ v.label }}
-							</li>
-						</ul>
-					</details>
-					<LinkPicker v-model="form.body" :field="bodyField" />
-				</div>
+					</template>
+				</ChampTexte>
 
 				<BlocsEditor :blocs="blocs" :body="form.body" @insert="insertMarker" />
 			</div>

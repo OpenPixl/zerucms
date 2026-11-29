@@ -9,6 +9,7 @@ import { association } from './association';
 import { decouperBlocs, type BlocPart } from './bloc-parts';
 import type { Heading } from './headings';
 import { estimateReadingTime } from './reading-time';
+import { applyPageVariables } from './page-variables';
 import { sanitizeNewsHtml } from './sanitize-news';
 
 export type NewsEntry = CollectionEntry<'news'>;
@@ -74,7 +75,7 @@ export async function renderNews(article: NewsArticle): Promise<{ parts: BlocPar
 	// HTML rendu au build par le Content Layer (loader glob, rendu non différé).
 	const rendered = article.entry.rendered;
 	return {
-		parts: decouperBlocs(sanitizeNewsHtml(rendered?.html ?? ''), article.entry.data.blocs ?? {}),
+		parts: decouperBlocs(applyPageVariables(sanitizeNewsHtml(rendered?.html ?? '')), article.entry.data.blocs ?? {}),
 		headings: (rendered?.metadata?.headings as Heading[] | undefined) ?? [],
 	};
 }
