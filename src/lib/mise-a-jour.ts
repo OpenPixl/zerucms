@@ -116,8 +116,10 @@ export async function lancerMiseAJour(version: string, by: JournalActor): Promis
 	const resultat: ResultatMiseAJour = { etat: 'en-cours', version, depuis: MODEL_VERSION, debut: new Date().toISOString(), par };
 
 	const lance = lancerTacheExclusive(async () => {
-		await ecrireResultat(resultat);
+		// Maintenance ouverte avant la réponse au clic (écriture synchrone) :
+		// la page de suivi que rejoint le navigateur la trouve déjà.
 		ouvrirMaintenance(dataDir(), `Mise à jour vers la version ${version}`, 'Préparation…', 'mise-a-jour');
+		await ecrireResultat(resultat);
 		await logEvent({ by, action: 'modele.mise-a-jour', label: `${MODEL_VERSION} → ${version}`, message: 'lancée' });
 		const sortie = await executer(version, resultat);
 		if (sortie.ok) {
