@@ -22,6 +22,10 @@ scratch-*
 # Comptes de l'espace bénévoles : montés en volume au runtime, jamais dans l'image
 data
 
+# Contenu propre à un site (sauf le guide des éditeurs) : dans le volume, jamais dans l'image
+src/content/*
+!src/content/README.md
+
 # Extensions propres à un site : montées en volume (docker-compose.yml), jamais dans l'image
 extensions
 

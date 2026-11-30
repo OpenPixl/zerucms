@@ -67,18 +67,53 @@ jobs:
   docker:
     name: Image Docker (construction et démarrage)
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
 
       - name: docker build
         run: docker build -t numerik2026:ci .
 
-      - name: Démarrage du conteneur (construction du site au démarrage)
-        # Comme sur un serveur : le site est construit par scripts/start.mjs au
-        # premier démarrage, puis servi. On attend la réponse de la page
-        # d'accueil (5 min au plus), sinon on affiche les logs et on échoue.
+      - name: Image seule (sans .env ni SITE_URL, un seul volume)
+        # Comme sur un NAS : `docker run` de l'image, rien d'autre. Le site de
+        # démonstration est construit au premier démarrage (page « préparation »
+        # en attendant), puis l'accueil répond par l'écran « Bienvenue ».
+        # On attend 5 min au plus, sinon on affiche les logs et on échoue.
         run: |
+          docker run -d --name site -p 4321:4321 -v zerucms-ci:/app/data numerik2026:ci
+          attendre() {
+            for i in $(seq 1 60); do
+              if curl -fsS -o /tmp/accueil.html http://127.0.0.1:4321/; then return 0; fi
+              sleep 5
+            done
+            echo "::error::Le conteneur ne répond pas après 5 minutes."
+            docker logs site
+            exit 1
+          }
+          attendre
+          grep -q "Bienvenue" /tmp/accueil.html || { echo "::error::Écran « Bienvenue » attendu."; docker logs site; exit 1; }
+          docker logs site 2>&1 | grep "\[démarrage\]"
+          docker logs site 2>&1 | grep -q "adresse provisoire"
+          # Tout est dans le volume : contenu, versions construites.
+          docker exec site test -f /app/data/contenu/association.yaml
+          docker exec site test -L /app/src/content
+          docker exec site sh -c 'ls -d /app/data/releases/*/server'
+          docker inspect --format '{{.State.Health.Status}}' site
+
+      - name: Conteneur remplacé, même volume (aucune reconstruction)
+        run: |
+          docker rm -f site
+          docker run -d --name site -p 4321:4321 -v zerucms-ci:/app/data numerik2026:ci
+          curl -fsS --retry 30 --retry-all-errors --retry-delay 2 -o /dev/null http://127.0.0.1:4321/
+          docker logs site 2>&1 | grep "\[démarrage\]"
+          if docker logs site 2>&1 | grep -q "construction du site"; then
+            echo "::error::Le site a été reconstruit alors que le volume contenait déjà la version construite."
+            exit 1
+          fi
+
+      - name: Avec SITE_URL (serveur derrière un proxy HTTPS)
+        run: |
+          docker rm -f site
           docker run -d --name site -p 4321:4321 -e SITE_URL=https://www.exemple.org numerik2026:ci
           for i in $(seq 1 60); do
             if curl -fsS -o /dev/null http://127.0.0.1:4321/; then

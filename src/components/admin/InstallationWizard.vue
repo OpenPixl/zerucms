@@ -87,6 +87,7 @@ const ICONES_STRUCTURE: Record<Structure, string> = { association: 'fa-people-gr
 
 const compte = ref({ login: '', fullname: '', email: '', password: '' });
 const association = ref({ name: '', email: '', phone: '', street: '', postalCode: '', city: '' });
+const adresse = ref('');
 const logo = ref<{ file: File; url: string } | null>(null);
 const plugins = ref<Record<string, boolean>>({});
 const reglages = ref<Record<string, Record<string, string>>>({});
@@ -121,6 +122,8 @@ onMounted(async () => {
 		structure.value = e.structure;
 		const a = e.association;
 		association.value = { name: a.name, email: a.email, phone: a.phone, street: a.address.street, postalCode: a.address.postalCode, city: a.address.city };
+		// Adresse provisoire (image Docker lancée sans SITE_URL) : celle de la page ouverte.
+		adresse.value = e.adresse.provisoire ? window.location.origin : e.adresse.valeur;
 		plugins.value = Object.fromEntries(e.plugins.map((p) => [p.id, false]));
 		reglages.value = Object.fromEntries(e.plugins.map((p) => [p.id, Object.fromEntries(p.champs.map((c) => [c.cle, c.valeur]))]));
 		proposerMotDePasse();
@@ -195,6 +198,9 @@ function probleme(e: Etape): string {
 		if (!a.name.trim() || !a.email.trim() || !a.phone.trim() || !a.street.trim() || !a.postalCode.trim() || !a.city.trim()) {
 			return 'Tous les champs sont obligatoires (sauf le logo).';
 		}
+		if (!etat.value?.adresse.fixee && !/^(https?:\/\/)?[^\s/:]+(:\d+)?\/?$/i.test(adresse.value.trim())) {
+			return 'Adresse du site : le domaine seul, sans chemin (ex. https://www.mon-asso.fr).';
+		}
 	}
 	if (e === 'reglages') {
 		for (const p of aRegler.value) {
@@ -232,6 +238,7 @@ async function installer() {
 			structure: structure.value,
 			compte: etat.value?.compte ? null : { ...compte.value, login: compte.value.login.trim().toLowerCase() },
 			association: association.value,
+			adresse: adresse.value.trim(),
 			logo: logo.value ? { type: logo.value.file.type, data: await fileToBase64(logo.value.file) } : null,
 			plugins: plugins.value,
 			reglages: Object.fromEntries(actifs.value.map((p) => [p.id, reglages.value[p.id] ?? {}])),
@@ -402,6 +409,18 @@ const reload = () => window.location.reload();
 				</div>
 			</div>
 			<div>
+				<label for="inst-adresse" :class="libelleChamp">Adresse du site</label>
+				<p v-if="etat?.adresse.fixee" id="inst-adresse" class="font-mono text-gray-700">{{ etat.adresse.valeur }}</p>
+				<input v-else id="inst-adresse" v-model="adresse" type="url" placeholder="https://www.mon-asso.fr" :class="inputClass" />
+				<p class="champ-aide">
+					<template v-if="etat?.adresse.fixee">Fixée par le fichier <code>.env</code> du serveur (<code>SITE_URL</code>).</template>
+					<template v-else>
+						L'adresse publique où les visiteurs trouveront le site (liens de partage, flux RSS, e-mails). Celle de cette page
+						est proposée ; elle se change ensuite dans <strong>Paramètres → Site</strong>.
+					</template>
+				</p>
+			</div>
+			<div>
 				<span :class="libelleChamp">Logo <span class="font-light text-gray-500">(facultatif)</span></span>
 				<div class="mt-1 flex items-center gap-3">
 					<span class="flex h-14 w-28 items-center justify-center rounded-lg border border-gray-200 bg-white p-1">
@@ -543,6 +562,10 @@ const reload = () => window.location.reload();
 						{{ association.name }} · {{ association.email }} · {{ association.phone }}<br />
 						<span class="whitespace-pre-line">{{ association.street.trim() }}</span>, {{ association.postalCode }} {{ association.city }}<template v-if="logo"> · nouveau logo</template>
 					</dd>
+				</div>
+				<div class="flex gap-3 px-4 py-2">
+					<dt class="w-32 shrink-0 text-gray-500">Adresse du site</dt>
+					<dd class="break-all font-mono">{{ etat?.adresse.fixee ? etat.adresse.valeur : adresse.trim() }}</dd>
 				</div>
 				<div class="flex gap-3 px-4 py-2">
 					<dt class="w-32 shrink-0 text-gray-500">Plugins</dt>
