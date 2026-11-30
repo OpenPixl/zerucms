@@ -573,6 +573,16 @@ RSS, JSON-LD (`src/lib/seo.ts` : `Organization` + `WebSite` sur l'accueil,
 `src/pages/sitemap.xml.ts` (pages publiques seulement ; nouvelle page de
 service = l'y ajouter). Détail : [docs/referencement.md](docs/referencement.md).
 
+**Adresses e-mail masquées aux robots** : `src/lib/courriels-masques.ts`
+(`masquerCourriels`), appliqué par `src/middleware.ts` à toute réponse HTML
+(pages prérendues : au build) : dans le `<body>` (hors script, style,
+textarea, template), `href="mailto:…"` → `data-courriel` (adresse à
+l'envers en base64) et adresse du texte → `<span data-courriel>nom
+[arobase] domaine [point] fr</span>` ; script en ligne en fin de page
+(seulement s'il y a des adresses) qui remet adresse et `mailto:`. Le
+`<head>` n'est pas touché : jamais d'adresse e-mail dedans (JSON-LD sans
+`email`). Rien à faire dans les composants : écrire l'adresse normalement.
+
 ## Composants réutilisables
 
 ### Champs de formulaire

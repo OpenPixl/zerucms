@@ -32,7 +32,7 @@ export function organizationJsonLd(site: URL | undefined, logoUrl: string): Json
 		description: association.description,
 		url: absoluteUrl('/', site),
 		logo: logoUrl,
-		email: association.email,
+		// Pas d'`email` : le JSON-LD est lu tel quel par les robots (`courriels-masques.ts`).
 		telephone: association.phone,
 		address: {
 			'@type': 'PostalAddress',

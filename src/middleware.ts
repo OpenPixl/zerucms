@@ -10,7 +10,9 @@
  * L'interface (modale de connexion, barre et modules) est un îlot Vue
  * (`src/components/admin/AdminRoot.vue`) ; les pages de contenu restreintes
  * par `access:` sont contrôlées par `src/pages/[...slug].astro`.
- * Les pages prérendues (statiques) ne passent pas ici à l'exécution.
+ * Les pages prérendues (statiques) ne passent pas ici à l'exécution, mais
+ * au build : leurs adresses e-mail y sont masquées comme celles des pages
+ * rendues à la demande (`src/lib/courriels-masques.ts`).
  */
 
 import { defineMiddleware } from 'astro:middleware';
@@ -19,6 +21,7 @@ import type { AuthGroup } from './lib/auth/groups';
 import { isSameOrigin, jsonError } from './lib/auth/api';
 import { readSession } from './lib/auth/session';
 import { EXTENSIONS } from './lib/extensions';
+import { masquerCourriels } from './lib/courriels-masques';
 
 /** Routes réservées à certains groupes (en plus de la connexion). Tenir aligné avec `ADMIN_MODULES`. */
 const GUARDS: { prefix: string; groups: AuthGroup[]; message: string; noAdmin?: true }[] = [
@@ -53,12 +56,22 @@ const GUARDS: { prefix: string; groups: AuthGroup[]; message: string; noAdmin?: 
 	{ prefix: '/api/admin/menus-deroulants', groups: ['redacteur'], message: 'La gestion des menus déroulants est réservée aux rédacteur·rice·s.' },
 ];
 
+/** Pages HTML : adresses e-mail masquées aux robots (`courriels-masques.ts`). */
+async function sansCourrielsEnClair(response: Response): Promise<Response> {
+	if (!response.headers.get('content-type')?.includes('text/html') || !response.body) return response;
+	const html = await response.text();
+	const masque = masquerCourriels(html);
+	const headers = new Headers(response.headers);
+	headers.delete('content-length');
+	return new Response(masque, { status: response.status, statusText: response.statusText, headers });
+}
+
 function startsWithSegment(path: string, prefix: string): boolean {
 	return path === prefix || path.startsWith(`${prefix}/`);
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
-	if (context.isPrerendered) return next();
+	if (context.isPrerendered) return sansCourrielsEnClair(await next());
 
 	const path = context.url.pathname.replace(/\/+$/, '') || '/';
 	const isAuthApi = startsWithSegment(path, '/api/auth') || startsWithSegment(path, '/api/admin');
@@ -82,7 +95,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		}
 	}
 
-	const response = await next();
+	const response = await sansCourrielsEnClair(await next());
 	// Contenu personnalisé : jamais mis en cache par un proxy partagé.
 	if (user) response.headers.set('Cache-Control', 'private, no-store');
 	return response;
