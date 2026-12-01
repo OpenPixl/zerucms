@@ -11,7 +11,10 @@ Deux méthodes sont possibles ; choisissez-en **une seule** :
 - **[Avec Docker](#partie-a--installer-avec-docker)** : si vous utilisez
   déjà Docker (retour automatique en arrière si une mise à jour échoue) ;
 - **[Sur un hébergement mutualisé cPanel](#partie-e--hébergement-mutualisé-avec-nodejs-o2switch-cpanel)**
-  (O2Switch…) : sans VPS, l'hébergeur gère le domaine et le HTTPS.
+  (O2Switch…) : sans VPS, l'hébergeur gère le domaine et le HTTPS ;
+- **[Image Docker seule](#partie-f--image-docker-seule-nas-serveur-docker)**
+  (NAS Synology / QNAP, Raspberry Pi, serveur où Docker tourne déjà) :
+  on lance l'image, c'est tout — aucun fichier à écrire.
 
 Les étapes communes (nom de domaine, HTTPS, première connexion) sont
 décrites une seule fois, [à la fin](#partie-c--nom-de-domaine-et-https).
@@ -118,8 +121,8 @@ doit afficher une ligne du type `Docker Compose version v2.x.x`.
 ### A2. Créer le dossier du site et y déposer les fichiers
 
 On crée un dossier pour le site, puis on y télécharge les six fichiers
-utiles, dans la version voulue (la dernière est indiquée sur
-<https://github.com/OpenPixl/zerucms/releases>) :
+utiles, dans la version voulue - la dernière est indiquée sur
+(<https://github.com/OpenPixl/zerucms/releases>) :
 
 ```bash
 mkdir -p /opt/monsite && cd /opt/monsite
@@ -575,7 +578,7 @@ activé, dans `~/zerucms`) :
 PORT=3999 node --env-file-if-exists=.env scripts/serveur.mjs
 ```
 
-Attendez la ligne `[démarrage] serveur à l'écoute sur …`, puis **Ctrl+C**.
+Attendez la ligne `[démarrage] site prêt.`, puis **Ctrl+C**.
 (Si le port `3999` est déjà pris, choisissez-en un autre, par exemple `4777`.)
 
 Puis cPanel → **Setup Node.js App** → **Restart** sur l'application.
@@ -615,6 +618,131 @@ puis **Restart** dans cPanel. Un `package.json` réécrit par cPanel (bouton
 | « Création du compte impossible » | Site dans un sous-dossier d'adresse, ou ouvert sous une autre adresse que `SITE_URL` | Pièges 2 et 3 en tête de cette partie |
 | Erreur Passenger « Web application could not be started » | Site pas encore construit, ou erreur au démarrage | Étape E6, puis lire `stderr.log` dans `~/zerucms` |
 | `Killed` ou `heap out of memory` pendant la construction | Limite de mémoire de l'hébergement mutualisé | Relancer la construction ; si ça persiste, demander à l'hébergeur ou passer sur un VPS |
+
+---
+
+## Partie F — Image Docker seule (NAS, serveur Docker)
+
+L'image du site est **complète** : elle contient tout ce qu'il faut pour
+construire et servir le site. Pas de `.env` à écrire, pas de fichier à
+télécharger : on crée un conteneur à partir de l'image, avec **un seul
+volume** pour les données, et on ouvre son adresse dans le navigateur.
+
+Image : `ghcr.io/openpixl/zerucms` (étiquette `latest`, ou une version
+précise comme `0.5.34`), pour processeurs Intel/AMD (`amd64`) et ARM
+(`arm64` : Raspberry Pi 4/5, la plupart des NAS ARM récents).
+
+### F1. Lancer le conteneur
+
+En ligne de commande :
+
+```bash
+docker run -d --name zerucms --restart unless-stopped \
+  -p 8080:4321 \
+  -v zerucms:/app/data \
+  ghcr.io/openpixl/zerucms:latest
+```
+
+Ou en `docker compose` (aussi utilisable comme « stack » dans Portainer,
+ou « Projet » dans Container Manager de Synology) :
+
+```yaml
+services:
+  zerucms:
+    image: ghcr.io/openpixl/zerucms:latest
+    restart: unless-stopped
+    ports:
+      - "8080:4321"
+    volumes:
+      - ./donnees:/app/data
+```
+
+Interfaces graphiques des NAS : choisir l'image
+`ghcr.io/openpixl/zerucms`, port du conteneur **4321** (le port local est
+libre : 8080, 4321…), et un dossier du NAS monté sur **`/app/data`**.
+
+| Réglage | Valeur |
+| :--- | :--- |
+| Port du conteneur | `4321` |
+| Volume (le seul) | `/app/data` |
+| Variables d'environnement | aucune obligatoire (voir F4) |
+
+### F2. Premier démarrage
+
+Ouvrez `http://<adresse du NAS ou du serveur>:8080`. Le premier démarrage
+**construit le site** (de quelques secondes à quelques minutes sur un petit
+NAS) : la page « Le site est en cours de préparation » suit l'avancement et
+se recharge toute seule. Viennent ensuite l'écran **« Bienvenue »**
+(création de votre compte) et l'**assistant d'installation** : suivez la
+[partie D](#partie-d--paramétrer-le-site-dans-le-navigateur).
+
+L'assistant demande l'**adresse du site** (celle de la page ouverte est
+proposée) : c'est l'adresse publique, qui sert aux liens complets (partage
+sur les réseaux sociaux, flux RSS, plan du site, e-mails). Elle se change
+plus tard dans **Paramètres → Site → Adresse** (le site est alors
+reconstruit, en maintenance quelques instants) — par exemple le jour où le
+site passe de l'adresse du NAS à un vrai nom de domaine.
+
+### F3. Ce que contient le volume
+
+Tout ce qui est propre à votre site est dans `/app/data` : **gardez ce
+volume** (ou ce dossier), et sauvegardez-le.
+
+| Dossier | Contenu |
+| :--- | :--- |
+| `contenu/` | pages, actualités, réglages, images (le `src/content/` du site) |
+| `extensions/` | extensions installées |
+| `accounts/`, `journal/` | comptes de l'Espace Admin, journal des modifications |
+| `sauvegardes/` | archives du module « Sauvegardes » |
+| `installation/` | adresse du site et clés saisies dans l'assistant, `AUTH_SECRET` généré |
+| `releases/` | versions construites du site (rien à y faire) |
+
+Remplacer le conteneur (nouvelle image, réglage changé) avec le même volume
+ne perd rien et ne reconstruit pas le site si rien n'a changé.
+
+> Sans `-v`, Docker crée quand même un volume anonyme pour `/app/data` :
+> les données survivent à un redémarrage, mais un `docker rm` suivi d'un
+> nouveau `docker run` repart d'un site vide. Nommez toujours le volume.
+
+### F4. Réglages facultatifs (variables d'environnement)
+
+Tout se règle dans l'Espace Admin. Les variables d'environnement du
+conteneur restent possibles, et **l'emportent** sur ce qui est saisi dans
+l'admin (le champ correspondant est alors affiché sans pouvoir être
+modifié) :
+
+| Variable | Rôle |
+| :--- | :--- |
+| `SITE_URL` | adresse publique du site (sinon : assistant d'installation) |
+| `GRIST_API_KEY`, `GRIST_DOC_ID`… | clés des plugins (sinon : assistant d'installation) |
+| `PORT` | port d'écoute dans le conteneur (défaut `4321`) |
+
+### F5. Nom de domaine et HTTPS
+
+Le conteneur sert le site en HTTP. Pour un vrai domaine en HTTPS, placez
+devant lui le reverse proxy de votre NAS (Synology : *Panneau de
+configuration → Portail de connexion → Avancé → Proxy inversé*), Nginx
+Proxy Manager, Traefik, ou nginx ([partie C](#partie-c--nom-de-domaine-et-https)),
+puis indiquez l'adresse `https://…` dans **Paramètres → Site → Adresse**.
+
+### F6. Mettre à jour
+
+Pour l'instant : téléchargez la nouvelle image et recréez le conteneur
+**avec le même volume** (`docker compose pull && docker compose up -d`, ou
+« Recréer » / « Mettre à jour » dans l'interface du NAS). Au démarrage, le
+site est reconstruit pour la nouvelle version, page de préparation à
+l'appui. Pensez à faire une sauvegarde avant (module « Sauvegardes »).
+
+### En cas de problème (image seule)
+
+- **Le journal du conteneur** dit tout : `docker logs --tail 50 zerucms`
+  (ou l'onglet « Journal » de l'interface du NAS). Les lignes
+  `[démarrage]` décrivent chaque étape.
+- **Le conteneur est « unhealthy »** : le serveur ne répond pas ; lisez le
+  journal (construction en échec, port déjà pris…).
+- **Droits sur un dossier du NAS** : le conteneur écrit en `root` dans le
+  dossier monté ; un dossier en lecture seule pour Docker empêche le
+  démarrage.
 
 ---
 

@@ -707,6 +707,8 @@ export interface InstallationEtat {
 	loginsPris: string[];
 	association: { name: string; email: string; phone: string; address: { street: string; postalCode: string; city: string } };
 	logo: string | null;
+	/** Adresse publique du site (`SITE_URL`) : provisoire, ou fixée par le .env (non modifiable). */
+	adresse: { valeur: string; provisoire: boolean; fixee: boolean };
 	plugins: InstallationPlugin[];
 	exemples: number;
 	dev: boolean;
@@ -715,6 +717,7 @@ export interface InstallationSaisie {
 	structure: Structure;
 	compte: { login: string; fullname: string; email: string; password: string } | null;
 	association: { name: string; email: string; phone: string; street: string; postalCode: string; city: string };
+	adresse: string;
 	logo: { type: string; data: string } | null;
 	plugins: Record<string, boolean>;
 	reglages: Record<string, Record<string, string>>;
@@ -746,6 +749,19 @@ export const maintenanceApi = {
 	get: () => request<MaintenanceEtat>('GET', '/api/admin/maintenance'),
 	activer: (message: string) => request<MaintenanceEtat>('PUT', '/api/admin/maintenance', { actif: true, message }),
 	lever: (forcer = false) => request<MaintenanceEtat>('PUT', '/api/admin/maintenance', { actif: false, forcer }),
+};
+
+/** Adresse publique du site (`SITE_URL`), module « Site » : cf. src/pages/api/admin/adresse-site.ts. */
+export interface AdresseSiteEtat {
+	valeur: string;
+	/** Adresse provisoire (aucune SITE_URL au démarrage). */
+	provisoire: boolean;
+	/** Fixée par le .env du serveur : non modifiable ici. */
+	fixee: boolean;
+}
+export const adresseSiteApi = {
+	get: () => request<AdresseSiteEtat>('GET', '/api/admin/adresse-site'),
+	changer: (adresse: string) => request<{ ok: true; adresse: string }>('PUT', '/api/admin/adresse-site', { adresse }),
 };
 
 /** Modifications enregistrées sans publier (lot en attente). */

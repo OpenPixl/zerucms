@@ -12,7 +12,7 @@
  * à chaque association n'est jamais dans le dépôt (`.gitignore`).
  */
 
-import { cpSync, existsSync, mkdirSync } from 'node:fs';
+import { cpSync, existsSync, mkdirSync, realpathSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -32,7 +32,8 @@ export function installerContenuInitial(root) {
 	const source = dossierModele(root, 'association');
 	if (existsSync(join(content, 'association.yaml')) || !existsSync(source)) return false;
 	mkdirSync(content, { recursive: true });
-	cpSync(source, content, { recursive: true, force: false, errorOnExist: false });
+	// src/content peut être un lien (image Docker : vers le volume /app/data/contenu).
+	cpSync(source, realpathSync(content), { recursive: true, force: false, errorOnExist: false });
 	console.log(
 		'[contenu] src/content/ sans association.yaml : contenu de démonstration installé (src/modeles/association/). ' +
 			"À personnaliser depuis l'Espace Admin.",

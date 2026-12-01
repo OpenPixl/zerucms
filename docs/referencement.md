@@ -14,7 +14,7 @@ régler par association. Code : `src/lib/seo.ts`,
 | Adresse canonique | `SeoHead.astro` | `<link rel="canonical">` sur toutes les pages, domaine = `SITE_URL` |
 | Aperçus de partage | `SeoHead.astro` | Open Graph + `twitter:card` partout ; image = celle de la page, sinon photo d'accueil, sinon logo (hors SVG), recadrée 1,91:1 |
 | Flux RSS signalé | `SeoHead.astro` | `<link rel="alternate" type="application/rss+xml">` vers `/rss.xml` |
-| Données structurées (JSON-LD) | `src/lib/seo.ts` | Accueil : `Organization` (nom, adresse, téléphone, email, logo, réseaux sociaux) + `WebSite` ; fil d'Ariane : `BreadcrumbList` ; actualité : `NewsArticle` |
+| Données structurées (JSON-LD) | `src/lib/seo.ts` | Accueil : `Organization` (nom, adresse, téléphone, logo, réseaux sociaux ; pas d’email, masqué aux robots : `src/lib/courriels-masques.ts`) + `WebSite` ; fil d'Ariane : `BreadcrumbList` ; actualité : `NewsArticle` |
 | Pages exclues | prop `noindex` des layouts | Pages réservées, `/je-participe` |
 | Titre et description de l'accueil | `index.astro` ← `getSitePage('accueil')` | Section « Référencement » de l'Accueil (module « Pages ») ; défaut `{{association.nom}}` / `{{association.description}}` |
 | Longueur conseillée | `src/components/admin/SeoLength.vue` | Sous les titres et descriptions des formulaires (pages, pages du site, actualités, activités) : titre 15–60, description 120–160 caractères, « · nom de l'asso » compté ; repère, jamais bloquant |

@@ -87,21 +87,24 @@ const video = bloc.type === 'video' ? videoEmbed(field('lien')) : null;
 	)}
 
 	{bloc.type === 'photos' && photos.length > 0 && (
-		<div class:list={['mt-8 grid gap-6', colonnes === '2' && 'sm:grid-cols-2', colonnes === '3' && 'sm:grid-cols-2 lg:grid-cols-3']}>
-			{photos.map((p) => (
-				<figure>
-					<Image
-						src={p.image!}
-						alt={p.alt}
-						widths={[480, 800, 1200, 1600]}
-						sizes={colonnes === '1' ? '(min-width: 1024px) 768px, 100vw' : '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw'}
-						class:list={['w-full rounded-2xl', colonnes !== '1' && 'aspect-[4/3] object-cover']}
-						loading="lazy"
-					/>
-					{p.legende && <figcaption class="mt-2 text-center text-sm font-light text-gray-500">{p.legende}</figcaption>}
-				</figure>
-			))}
-		</div>
+		<figure class="mt-8">
+			<div class:list={['grid gap-6', colonnes === '2' && 'sm:grid-cols-2', colonnes === '3' && 'sm:grid-cols-2 lg:grid-cols-3']}>
+				{photos.map((p) => (
+					<figure>
+						<Image
+							src={p.image!}
+							alt={p.alt}
+							widths={[480, 800, 1200, 1600]}
+							sizes={colonnes === '1' ? '(min-width: 1024px) 768px, 100vw' : '(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw'}
+							class:list={['w-full rounded-2xl', colonnes !== '1' && 'aspect-[4/3] object-cover']}
+							loading="lazy"
+						/>
+						{p.legende && <figcaption class="mt-2 text-center text-sm font-light text-gray-500">{p.legende}</figcaption>}
+					</figure>
+				))}
+			</div>
+			{field('legende') && <figcaption class="mt-4 text-center text-sm text-gray-600 italic">{text(field('legende'))}</figcaption>}
+		</figure>
 	)}
 
 	{bloc.type === 'carrousel' && photos.length > 0 && (
@@ -110,6 +113,7 @@ const video = bloc.type === 'video' ? videoEmbed(field('lien')) : null;
 			fleches={field('fleches') !== 'non'}
 			points={field('points') !== 'non'}
 			delai={field('auto') === 'oui' ? Number(field('delai') || 5) : 0}
+			legende={text(field('legende'))}
 		/>
 	)}
 

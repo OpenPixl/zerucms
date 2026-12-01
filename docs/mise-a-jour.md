@@ -73,7 +73,8 @@ Le tag déclenche `.github/workflows/release.yml` :
 1. vérifie que le tag correspond à `package.json` et à un commit de `master` ;
 2. relance la CI complète (`ci.yml`) ;
 3. publie l'image Docker `ghcr.io/openpixl/zerucms` (propriétaire/nom du dépôt) avec les
-   étiquettes `X.Y.Z`, `X.Y` et `latest` ;
+   étiquettes `X.Y.Z`, `X.Y` et `latest`, pour `linux/amd64` et `linux/arm64`
+   (Raspberry Pi, NAS ARM ; construite par émulation QEMU, d'où un job plus long) ;
 4. crée la **Release** GitHub : notes = **Nouveautés** en langage simple
    (fichier `.github/notes/vX.Y.Z.md`, à écrire sur DEV avant de fusionner,
    facultatif) + consignes de mise à jour + liste des commits depuis la

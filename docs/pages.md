@@ -113,8 +113,10 @@ Deux mécanismes coexistent :
   entrée dans `MODULES_DU_CMS` de `home-modules.ts` + son composant dans
   `Sections.astro`.
 - **Blocs avec médias** : **Photos** (`photos`, 1 à 12, disposition
-  automatique / 1 / 2 / 3 colonnes), **Carrousel** (`carrousel`, 2 à 20
-  photos, interrupteurs `fleches`, `points`, `auto` + `delai` en secondes ;
+  automatique / 1 / 2 / 3 colonnes, `legende` générale facultative sous
+  la grille, en plus de celle de chaque photo), **Carrousel** (`carrousel`, 2 à 20
+  photos, interrupteurs `fleches`, `points`, `auto` + `delai` en secondes,
+  `legende` générale facultative ;
   `src/components/blocs/Carrousel.astro`, scroll-snap sans bibliothèque,
   bouton pause si défilement automatique, suspendu au survol / focus /
   « réduire les animations ») et **Vidéo** (`video`, une seule : lien

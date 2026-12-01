@@ -141,6 +141,8 @@ export interface EtatInstallation {
 	loginsPris: string[];
 	association: { name: string; email: string; phone: string; address: { street: string; postalCode: string; city: string } };
 	logo: string | null;
+	/** Adresse publique du site (`SITE_URL`) : provisoire (absente au démarrage) ou fixée par le `.env` (non modifiable ici). */
+	adresse: { valeur: string; provisoire: boolean; fixee: boolean };
 	plugins: PluginInstallation[];
 	exemples: number;
 	dev: boolean;
@@ -177,6 +179,7 @@ export async function lireEtat(): Promise<EtatInstallation> {
 			address: { street: vide(association.address.street), postalCode: vide(association.address.postalCode), city: vide(association.address.city) },
 		},
 		logo: brand.logo?.preview ?? null,
+		adresse: etatAdresse(),
 		plugins: PLUGIN_IDS.map((id) => {
 			const info: PluginInfo = PLUGINS[id];
 			return {
@@ -195,6 +198,36 @@ export async function lireEtat(): Promise<EtatInstallation> {
 	};
 }
 
+/** `SITE_URL` en service : provisoire (`scripts/serveur.mjs`), fixée par le `.env` ou saisie ici. */
+export function etatAdresse(): EtatInstallation['adresse'] {
+	const provisoire = process.env.ZERUCMS_ADRESSE_PROVISOIRE === '1';
+	return { valeur: process.env.SITE_URL ?? '', provisoire, fixee: !provisoire && definiHorsInstallation('SITE_URL') };
+}
+
+/** Adresse saisie → `https://www.mon-asso.fr` (origine seule), ou message d'erreur. */
+export function lireAdresse(valeur: string): { url: string } | { error: string } {
+	let url: URL;
+	try {
+		url = new URL(/^https?:\/\//i.test(valeur) ? valeur : `https://${valeur}`);
+	} catch {
+		return { error: 'Adresse du site invalide (ex. https://www.mon-asso.fr).' };
+	}
+	if (!['http:', 'https:'].includes(url.protocol) || url.pathname !== '/' || url.search || url.hash || url.username || url.password) {
+		return { error: 'Adresse du site : le domaine seul, sans chemin (ex. https://www.mon-asso.fr).' };
+	}
+	return { url: url.origin };
+}
+
+/**
+ * Nouvelle adresse du site : gardée dans `secrets.env` (complète le `.env`)
+ * et prise en compte par la prochaine construction de ce processus.
+ */
+export function ecrireAdresse(url: string) {
+	ecrireSecrets(dataDir(), { SITE_URL: url });
+	process.env.SITE_URL = url;
+	delete process.env.ZERUCMS_ADRESSE_PROVISOIRE;
+}
+
 // ---------------------------------------------------------------------------
 // Saisie
 
@@ -202,6 +235,7 @@ interface Saisie {
 	structure: Structure;
 	compte: { login: string; fullname: string; email: string; password: string } | null;
 	association: { name: string; email: string; phone: string; street: string; postalCode: string; city: string };
+	adresse: string;
 	logo: unknown;
 	plugins: Record<PluginId, boolean>;
 	reglages: Partial<Record<PluginId, Record<string, string>>>;
@@ -235,6 +269,7 @@ function lireSaisie(raw: unknown): Saisie {
 			postalCode: texte(a.postalCode, 10),
 			city: texte(a.city, 80),
 		},
+		adresse: texte(r.adresse, 200),
 		logo: r.logo ?? null,
 		plugins: Object.fromEntries(PLUGIN_IDS.map((id) => [id, p[id] === true])) as Record<PluginId, boolean>,
 		reglages: Object.fromEntries(
@@ -288,6 +323,12 @@ export async function installer(raw: unknown, user: SessionUser): Promise<Result
 	const a = saisie.association;
 	if (!a.name || !a.email || !a.phone || !a.street || !a.postalCode || !a.city) errors.push('Identité : nom, email, téléphone et adresse sont obligatoires.');
 	else if (a.street.split('\n').length > ADRESSE_LIGNES_MAX) errors.push(`Identité : adresse en ${ADRESSE_LIGNES_MAX} lignes au plus (sans le code postal ni la ville).`);
+	let adresse: string | null = null;
+	if (!etat.adresse.fixee) {
+		const lue = lireAdresse(saisie.adresse);
+		if ('error' in lue) errors.push(`Identité : ${lue.error}`);
+		else if (lue.url !== etat.adresse.valeur || etat.adresse.provisoire) adresse = lue.url;
+	}
 	const logo = saisie.logo ? readBrandInput({ ...(await readBrandSource()), logo: saisie.logo, favicon: null, fonts: null }) : null;
 	if (logo && 'error' in logo) errors.push(logo.error);
 
@@ -374,7 +415,8 @@ export async function installer(raw: unknown, user: SessionUser): Promise<Result
 		return { errors: [(err as Error).message] };
 	}
 
-	// Hors contenu (gardés si la reconstruction échoue) : secrets, compte, état.
+	// Hors contenu (gardés si la reconstruction échoue) : adresse, secrets, compte, état.
+	if (adresse) ecrireAdresse(adresse);
 	if (Object.keys(secrets).length) {
 		ecrireSecrets(dataDir(), secrets);
 		chargerSecrets(dataDir());

@@ -11,6 +11,7 @@
 import { computed, inject, onMounted, ref } from 'vue';
 import { ApiError, miseAJourApi } from '../client';
 import { ADMIN_CONTEXT, rememberOpenModule } from '../context';
+import { rejoindreSuiviMaintenance } from '../maintenance';
 import type { EtatMiseAJour } from '../../../lib/mise-a-jour';
 
 const { sessionExpired } = inject(ADMIN_CONTEXT)!;
@@ -59,7 +60,7 @@ async function lancer() {
 		rememberOpenModule('mise-a-jour');
 		await miseAJourApi.lancer(disponible.value);
 		// Page de maintenance (barre de progression) jusqu'au retour du site.
-		window.location.assign('/');
+		await rejoindreSuiviMaintenance();
 	} catch (e) {
 		fail(e);
 		busy.value = false;

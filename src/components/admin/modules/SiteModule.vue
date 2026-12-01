@@ -6,7 +6,8 @@
  * en maintenance avec un message libre, levée. Les membres connectés
  * continuent de voir le site. Serveur : route `/api/admin/maintenance`,
  * logique `scripts/maintenance.mjs` (aucune reconstruction du site).
- * Deux onglets (`FormTabs`) : Maintenance et E-mails (**compte e-mail** du site (envoi d'e-mails : serveur SMTP,
+ * Onglets (`FormTabs`) : Adresse (adresse publique `SITE_URL` :
+ * `site/AdresseSite.vue`, route `/api/admin/adresse-site`), Maintenance et E-mails (**compte e-mail** du site (envoi d'e-mails : serveur SMTP,
  * identifiants masqués, vérification, e-mail de test) : `ConnexionPlugin.vue`
  * avec `emailApi`, route `/api/admin/email`, logique `src/lib/email.ts`).
  */
@@ -14,10 +15,12 @@ import { computed, inject, onMounted, ref } from 'vue';
 import { ApiError, emailApi, installationApi, maintenanceApi, type MaintenanceEtat } from '../client';
 import ConnexionPlugin from './plugins/ConnexionPlugin.vue';
 import FormTabs from '../FormTabs.vue';
+import AdresseSite from './site/AdresseSite.vue';
 
 const TABS = [
 	{ id: 'maintenance', label: 'Maintenance', icon: 'fa-screwdriver-wrench' },
 	{ id: 'email', label: 'E-mails', icon: 'fa-envelope' },
+	{ id: 'adresse', label: 'Adresse', icon: 'fa-globe' },
 ] as const;
 const tab = ref<(typeof TABS)[number]['id']>('maintenance');
 import { ADMIN_CONTEXT, inputClass } from '../context';
@@ -243,5 +246,9 @@ const dateFr = (iso: string) =>
 			<p v-if="testErreur" class="mt-3 alerte-erreur" role="alert">{{ testErreur }}</p>
 			<p v-if="testSucces" class="mt-3 alerte-succes" role="status">{{ testSucces }}</p>
 		</form>
+	</section>
+
+	<section v-if="tab === 'adresse'" id="site-panel-adresse" role="tabpanel" aria-labelledby="site-tab-adresse">
+		<AdresseSite @session-expiree="sessionExpired" />
 	</section>
 </template>

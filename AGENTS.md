@@ -80,8 +80,23 @@ docs/deploiement.md partie B).
 `scripts/serveur.mjs` (`node --env-file-if-exists=.env` : construit le site si
 l'empreinte version + `SITE_URL` + `src/content/` diffère de
 `dist/build-info.json`, puis lance le serveur HTTP de `dist/server/entry.mjs`
-derrière la porte du mode maintenance). Docker : même
-script (`CMD`), image sans site construit. Versions publiées et mises à jour :
+derrière la porte du mode maintenance ; serveur à l'écoute **avant** la
+construction : page « en cours de préparation » avec progression, nature
+`preparation`). Docker : même script (`CMD`), image sans site construit,
+**complète et autonome** (« image seule », NAS : `docker run -p 8080:4321 -v
+zerucms:/app/data ghcr.io/openpixl/zerucms`, docs/deploiement.md partie F) :
+`ENTRYPOINT` tini + `scripts/docker-entrypoint.sh`, qui range tout dans le
+**seul volume `/app/data`** par liens (`src/content` → `data/contenu`,
+`extensions` → `data/extensions`, `.releases` → `data/releases` ; dossier
+déjà monté à part = ancien `docker-compose.yml`, laissé tel quel) ; `VOLUME`,
+`HEALTHCHECK` (`/__maintenance`), images `amd64` + `arm64` (`release.yml`,
+QEMU). Sans `SITE_URL` nulle part : adresse **provisoire**
+`http://localhost:<port>` (`ZERUCMS_ADRESSE_PROVISOIRE`), demandée par
+l'assistant d'installation (champ « Adresse du site ») puis modifiable dans
+le module « Site », onglet Adresse (`/api/admin/adresse-site`, garde
+`admin`, reconstruction en maintenance, journal `site.adresse`) ; gardée
+dans `<DATA_DIR>/installation/secrets.env` (`ecrireAdresse()` de
+`src/lib/installation.ts`), le `.env` l'emporte. Versions publiées et mises à jour :
 [docs/mise-a-jour.md](docs/mise-a-jour.md).
 
 ### Variables d'environnement
@@ -96,7 +111,7 @@ non configurée se désactive. Changer le `.env` = redémarrer, pas rebuild.
 lire le secret à l'usage avec `getSecret('X')`, pas par import nommé : en
 dev, le middleware est chargé avant le `.env` et l'import vaudrait `undefined`.
 Exception : `DATA_DIR` (`process.env`, `src/lib/data-dir.ts`, partagé avec le
-CLI). Autre exception, **`SITE_URL`** (domaine public, obligatoire pour
+CLI). Autre exception, **`SITE_URL`** (domaine public, sinon provisoire, cf. image seule ; obligatoire pour
 `build`, sinon `http://localhost:4321`) : lu **à la construction** par
 `astro.config.mjs` (`loadEnv`) pour `site` et `security.allowedDomains` ;
 le changer puis redémarrer suffit (`scripts/start.mjs` reconstruit). Détail : [docs/api.md](docs/api.md#variables-denvironnement).
@@ -402,7 +417,7 @@ depot)` puis ouverture du module, dont le formulaire de création se remplit
   actualiser ») puis rechargement de la page, module rouvert
   (`reopenAfterReload` → `takeModuleToReopen` dans `AdminRoot`) ; page en
   404 (supprimée, déplacée) → `status.href` ou l'accueil.
-- Modules : Pages réservées (masqué pour qui a « Pages » : `replacedBy`), **Pages**, **Activités**, **Actualités**, **Annonces**, **Association** (bureau), **Charte graphique** (bureau, onglets), **Sauvegardes** (bureau ; restauration super admin : `SauvegardesModule.vue`, `scripts/sauvegarde.mjs`, routes `/api/admin/sauvegardes*`, docs/sauvegarde.md), **Site** (bureau, onglets Maintenance / E-mails : mode maintenance + **compte e-mail** du site : SMTP saisi dans `SiteModule.vue` via `ConnexionPlugin.vue` prop `api` = `emailApi`, écrit dans `<DATA_DIR>/connexions/email.yaml` (mot de passe masqué), vérifié par `nodemailer`, e-mail de test ; `src/lib/email.ts` : `envoyerEmail({ a, sujet, texte, titre?, bouton?, raison?, html?, repondreA? })` pour tout envoi du site (mis en forme par `src/lib/email-modele.ts` : HTML aux couleurs de la charte, logo `images/logo.*` en PNG joint `cid:` (sinon le nom) + version texte, pied de page de la structure, EHLO = domaine du site, `Auto-Submitted` ; expéditeur d'un autre domaine que le compte signalé), `CHAMPS_EMAIL` ; route `/api/admin/email` garde `admin`, journal `email.connexion` / `email.test`), Comptes, Journal et **Plugins** (`exclusive`,
+- Modules : Pages réservées (masqué pour qui a « Pages » : `replacedBy`), **Pages**, **Activités**, **Actualités**, **Annonces**, **Association** (bureau), **Charte graphique** (bureau, onglets), **Sauvegardes** (bureau ; restauration super admin : `SauvegardesModule.vue`, `scripts/sauvegarde.mjs`, routes `/api/admin/sauvegardes*`, docs/sauvegarde.md), **Site** (bureau, onglets Maintenance / E-mails / Adresse : mode maintenance + **compte e-mail** du site : SMTP saisi dans `SiteModule.vue` via `ConnexionPlugin.vue` prop `api` = `emailApi`, écrit dans `<DATA_DIR>/connexions/email.yaml` (mot de passe masqué), vérifié par `nodemailer`, e-mail de test ; `src/lib/email.ts` : `envoyerEmail({ a, sujet, texte, titre?, bouton?, raison?, html?, repondreA? })` pour tout envoi du site (mis en forme par `src/lib/email-modele.ts` : HTML aux couleurs de la charte, logo `images/logo.*` en PNG joint `cid:` (sinon le nom) + version texte, pied de page de la structure, EHLO = domaine du site, `Auto-Submitted` ; expéditeur d'un autre domaine que le compte signalé), `CHAMPS_EMAIL` ; route `/api/admin/email` garde `admin`, journal `email.connexion` / `email.test`), Comptes, Journal et **Plugins** (`exclusive`,
   `superadmin` seul ; Plugins : `PluginsModule.vue`, `src/lib/plugin-writer.ts`
   écrit `plugins.<id>` de `reglages.yaml` en place puis publie, activation
   refusée si un fichier `requis` du catalogue manque, `env` absentes
@@ -572,6 +587,16 @@ RSS, JSON-LD (`src/lib/seo.ts` : `Organization` + `WebSite` sur l'accueil,
 `BreadcrumbList`, `NewsArticle` via la prop `jsonLd`). `src/pages/robots.txt.ts`,
 `src/pages/sitemap.xml.ts` (pages publiques seulement ; nouvelle page de
 service = l'y ajouter). Détail : [docs/referencement.md](docs/referencement.md).
+
+**Adresses e-mail masquées aux robots** : `src/lib/courriels-masques.ts`
+(`masquerCourriels`), appliqué par `src/middleware.ts` à toute réponse HTML
+(pages prérendues : au build) : dans le `<body>` (hors script, style,
+textarea, template), `href="mailto:…"` → `data-courriel` (adresse à
+l'envers en base64) et adresse du texte → `<span data-courriel>nom
+[arobase] domaine [point] fr</span>` ; script en ligne en fin de page
+(seulement s'il y a des adresses) qui remet adresse et `mailto:`. Le
+`<head>` n'est pas touché : jamais d'adresse e-mail dedans (JSON-LD sans
+`email`). Rien à faire dans les composants : écrire l'adresse normalement.
 
 ## Composants réutilisables
 

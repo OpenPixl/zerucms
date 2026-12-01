@@ -13,6 +13,7 @@ import ConfirmIconButton from '../ConfirmIconButton.vue';
 import PublishStatus from '../PublishStatus.vue';
 import { ApiError, sauvegardesApi, type SauvegardeItem } from '../client';
 import { ADMIN_CONTEXT, iconButtonClass, inputClass, rememberOpenModule, takeModuleToReopen } from '../context';
+import { rejoindreSuiviMaintenance } from '../maintenance';
 import { usePublication } from '../usePublication';
 
 const { user, sessionExpired } = inject(ADMIN_CONTEXT)!;
@@ -117,7 +118,7 @@ async function lancerRestauration(nom: string) {
 	const result = await sauvegardesApi.restore(nom);
 	restoring.value = null;
 	if (result.maintenance) {
-		window.location.assign('/');
+		await rejoindreSuiviMaintenance();
 		return;
 	}
 	afterSave(`Restauration : ${nom}`, result);
