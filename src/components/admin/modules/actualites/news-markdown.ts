@@ -92,6 +92,7 @@ author: ""
 # blocs:
 #   galerie:
 #     type: photos              # ou carrousel (2 photos au moins)
+#     legende: "Légende générale facultative"
 #     items:
 #       - { photo: "photo-1.jpg", alt: "Ce que montre la photo" }
 #       - { photo: "photo-2.jpg", alt: "Ce que montre la photo", legende: "Légende facultative" }

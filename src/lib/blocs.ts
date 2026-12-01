@@ -192,7 +192,7 @@ const BLOCS_DU_CMS = {
 	},
 	photos: {
 		label: 'Photos',
-		description: 'Une ou plusieurs photos, en grille, avec légende facultative.',
+		description: 'Une ou plusieurs photos, en grille, avec légendes facultatives (par photo et générale).',
 		icon: 'fa-images',
 		fields: [
 			{
@@ -206,6 +206,7 @@ const BLOCS_DU_CMS = {
 					{ value: '3', label: '3 colonnes' },
 				],
 			},
+			{ name: 'legende', label: 'Légende générale', type: 'text', help: 'Facultative : affichée sous l’ensemble des photos.' },
 		],
 		items: {
 			label: 'Photo',
@@ -236,7 +237,7 @@ const BLOCS_DU_CMS = {
 	},
 	carrousel: {
 		label: 'Carrousel',
-		description: 'Plusieurs photos qui défilent une à une.',
+		description: 'Plusieurs photos qui défilent une à une, avec légendes facultatives (par photo et générale).',
 		icon: 'fa-panorama',
 		fields: [
 			{ name: 'fleches', label: 'Flèches de navigation', type: 'interrupteur', defaut: true },
@@ -254,6 +255,7 @@ const BLOCS_DU_CMS = {
 					{ value: '12', label: '12 secondes' },
 				],
 			},
+			{ name: 'legende', label: 'Légende générale', type: 'text', help: 'Facultative : affichée sous le carrousel.' },
 		],
 		items: {
 			label: 'Photo',
