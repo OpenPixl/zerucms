@@ -153,8 +153,8 @@ Fonctionnement technique :
   `BlocsEditor.vue` dans l'onglet Contenu des trois formulaires (photos des blocs en grille de 4 vignettes : `PhotosGrille.vue`, glisser pour l'ordre, clic = description)
   ; champ du texte `src/components/admin/texte/ChampTexte.vue` (barre de
   mise en forme Markdown `mise-en-forme.ts`, icône d'agrandissement →
-  `EditeurPleinEcran.vue` : toute la fenêtre par-dessus le module, colonne
-  variables / liens / blocs + texte + aperçu `apercu.ts` ; repère d'un bloc
+  `EditeurPleinEcran.vue` : la fenêtre à gauche du panneau du module (resté accessible dès `lg`), colonne
+  variables / liens / blocs + texte, ou à sa place l'aperçu `apercu.ts` (bouton « Aperçu » / « Modifier ») ; repère d'un bloc
   au curseur : `insererBloc(id)`) ; variables `{{association.…}}` aussi
   dans les actualités et activités) ; l'onglet « Partage » d'une activité copie ses
   blocs et leurs photos ; détail [docs/pages.md](docs/pages.md)). `.mdx` = page

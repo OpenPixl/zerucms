@@ -45,7 +45,8 @@ function touche(event: KeyboardEvent) {
 }
 
 function insererBloc(id: string) {
-	const zone = pleinEcran.value ? editeur.value?.champ : champ.value;
+	if (pleinEcran.value && editeur.value) return void editeur.value.insererBloc(id);
+	const zone = champ.value;
 	if (zone) insererAuCurseur(zone, blocMarker(id), true);
 	else texte.value = `${texte.value.replace(/\s*$/, '')}${texte.value.trim() ? '\n\n' : ''}${blocMarker(id)}\n`;
 }

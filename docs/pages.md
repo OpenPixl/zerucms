@@ -85,9 +85,9 @@ Deux mécanismes coexistent :
   `##`, `**`, `<u>`, listes, citation, lien, raccourcis Ctrl+B/I/U/K,
   `execCommand('insertText')` pour garder Ctrl+Z ; variables et liens
   insérés au curseur ; `insererBloc(id)` exposé pour `BlocsEditor`), et
-  `EditeurPleinEcran.vue` (toute la fenêtre sous la barre d'admin,
-  par-dessus le panneau du module, dans son DOM comme l'éditeur des RDV : colonne informations du site / liens / blocs, texte,
-  aperçu côte à côte dès l'ouverture `apercu.ts` = CommonMark + `sanitizeNewsHtml` + variables, repères
+  `EditeurPleinEcran.vue` (fenêtre sous la barre d'admin, à gauche
+  du panneau du module dès `lg` — blocs réglés à droite —, par-dessus en dessous, dans son DOM comme l'éditeur des RDV : colonne informations du site / liens / blocs, texte,
+  aperçu **à la place** du texte, bouton « Aperçu » / « Modifier » (ouverture sur le texte ; la colonne étroite y ramène) `apercu.ts` = CommonMark + `sanitizeNewsHtml` + variables, repères
   de blocs montrés). Le texte reste du Markdown (fichier `.md` inchangé).
 - **Blocs et sections** — deux notions distinctes :
   - **blocs** = éléments qui enrichissent un *contenu* (page, actualité,
