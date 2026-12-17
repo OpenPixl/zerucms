@@ -505,6 +505,12 @@ manque (`postinstall`, `npm run contenu:init`, `scripts/start.mjs` ; jamais
 d'écrasement). Nouveau fichier de contenu exigé par le code (import direct,
 lien en dur) = l'ajouter aussi dans `src/modeles/association/`.
 
+Cache de lecture des contenus (`data-store.json`) vidé au lancement quand
+le code des schémas change (`src/integrations/relecture-contenus.ts`,
+empreinte de `content.config.ts`, `src/lib/`, `src/plugins/`, `src/config/`,
+extensions) : sans cela, un champ ajouté à un bloc restait ignoré dans les
+contenus déjà lus. En dev : redémarrer après avoir modifié un schéma.
+
 - `news` — `src/content/news/<AAAA-MM-JJ-slug>/index.md`, id = nom du
   dossier, `cover: ./cover.jpg` validé par `image()`. `src/lib/news.ts` :
   `getAllNews()` (async, `getCollection`), `renderNews()` (`render()`).

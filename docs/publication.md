@@ -132,10 +132,22 @@ Lues au démarrage (`astro:env`, cf. [api.md](api.md#variables-denvironnement)).
 version de `.releases/` (il réécrit la version active). `.releases/` ne garde
 que les deux dernières versions.
 
+Astro garde la lecture des contenus en cache (`data-store.json`) et ne
+relit d'ordinaire que les fichiers modifiés : un champ ajouté à un bloc ou à
+une section par la nouvelle version serait ignoré dans les contenus
+existants. `src/integrations/relecture-contenus.ts` compare au lancement une
+empreinte du code des schémas (`src/content.config.ts`, `src/lib/`,
+`src/plugins/`, `src/config/`, `package.json`, `extension.json` et
+`definitions.ts` des extensions) à celle du lancement précédent
+(`node_modules/.astro/empreinte-schemas.txt`) : différente, le cache est
+supprimé et tout le contenu relu. Une publication de contenu seul garde le
+cache. En dev : redémarrer le serveur après avoir modifié un schéma.
+
 ## Fichiers
 
 - `src/lib/site-build.ts` — reconstruction, bascule, redémarrage, état (`readStatus()`, `publish()`, `canPublish()`)
 - `src/lib/news-writer.ts` — validation et écriture (`writeNews`), lecture des sources (`readNewsSource`), modification avec sauvegarde (`updateNews`), mise de côté pour suppression (`setAsideNews`)
 - `src/pages/api/admin/actualites/index.ts` (liste, ajout), `src/pages/api/admin/actualites/[slug].ts` (lecture, modification, suppression), `src/pages/api/admin/publication.ts` (état)
 - `src/components/admin/modules/NewsModule.vue`
+- `src/integrations/relecture-contenus.ts` — relecture de tout le contenu quand le code des schémas change
 - `astro.config.mjs` — `outDir` piloté par `ASTRO_OUT_DIR` (utilisé par la publication)
