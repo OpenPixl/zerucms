@@ -619,8 +619,8 @@ blocs :
 
 - **Page simple** : du texte mis en forme (titres `##`, listes, liens,
   tableaux), une photo de couverture facultative et des **blocs** placés
-  dans le texte (photos, carrousel, vidéo, grille de cartes, encadré
-  tarif, bouton, encadré d'information, et ceux des extensions installées,
+  dans le texte (photos, carrousel, vidéo, grille de cartes — image
+  en haut et bouton en bas de chaque carte, facultatifs —, encadré tarif, bouton, encadré d'information, et ceux des extensions installées,
   ex. prise de rendez-vous). Les blocs sont aussi disponibles dans les
   actualités et les activités ;
 - **Page enrichie** : une page composée de **sections**, des bandes pleine

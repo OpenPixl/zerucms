@@ -142,7 +142,7 @@ blocs:
     type: cartes
     colonnes: "3"          # "2" ou "3"
     items:
-      - icone: users       # nom Font Awesome sans « fa- »
+      - icone: users       # nom Font Awesome sans « fa- » ; image en haut : photo: "photo-1.jpg"
         titre: "Première carte"
         texte: "Texte de la carte : **gras** et [liens](/contact) acceptés."
       - icone: laptop
