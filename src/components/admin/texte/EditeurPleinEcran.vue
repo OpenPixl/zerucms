@@ -26,7 +26,7 @@ import { apercuHtml } from './apercu';
 import BarreMiseEnForme from './BarreMiseEnForme.vue';
 import { appliquer, insererAuCurseur, raccourci } from './mise-en-forme';
 
-const props = defineProps<{ titre: string; blocs?: Record<string, Bloc>; /** Position du curseur dans le formulaire. */ curseur?: number }>();
+const props = defineProps<{ titre: string; /** Repris du champ du formulaire, masqué pendant l'édition agrandie. */ required?: boolean; blocs?: Record<string, Bloc>; /** Position du curseur dans le formulaire. */ curseur?: number }>();
 const texte = defineModel<string>({ required: true });
 const emit = defineEmits<{ close: [] }>();
 
@@ -36,6 +36,12 @@ const apercu = ref(false);
 /** Retour au texte : avant toute insertion depuis la colonne étroite. */
 function editer() {
 	apercu.value = false;
+}
+const zoneTexte = ref<HTMLElement | null>(null);
+/** Texte requis vide pendant l'aperçu : zone rendue visible tout de suite, pour que le navigateur y amène. */
+function invalide() {
+	editer();
+	if (zoneTexte.value) zoneTexte.value.style.display = '';
 }
 async function basculer() {
 	apercu.value = !apercu.value;
@@ -189,14 +195,16 @@ defineExpose({ champ, insererBloc });
 			<div class="flex min-w-0 flex-1 flex-col px-6 py-5">
 				<div class="flex min-h-0 flex-1">
 					<!-- v-show : la zone reste dans la page (curseur, insertions) -->
-					<div v-show="!apercu" class="flex min-w-0 flex-1 flex-col">
+					<div v-show="!apercu" ref="zoneTexte" class="flex min-w-0 flex-1 flex-col">
 						<BarreMiseEnForme :field="champ" />
 						<textarea
 							ref="champ"
 							v-model="texte"
 							:aria-label="props.titre"
+							:required="props.required"
 							class="champ scrollbar-fin min-h-0 flex-1 resize-none rounded-t-none font-mono text-sm leading-relaxed"
 							@keydown="touche"
+							@invalid="invalide"
 						></textarea>
 					</div>
 					<div

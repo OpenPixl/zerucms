@@ -86,7 +86,8 @@ Deux mécanismes coexistent :
   `execCommand('insertText')` pour garder Ctrl+Z ; variables et liens
   insérés au curseur ; `insererBloc(id)` exposé pour `BlocsEditor`), et
   `EditeurPleinEcran.vue` (fenêtre sous la barre d'admin, à gauche
-  du panneau du module dès `lg` — blocs réglés à droite —, par-dessus en dessous, dans son DOM comme l'éditeur des RDV : colonne informations du site / liens / blocs, texte,
+  du panneau du module dès `lg` — blocs réglés à droite —, par-dessus en dessous ;
+  champ du formulaire masqué tant qu'il est ouvert, `required` reporté sur lui, dans son DOM comme l'éditeur des RDV : colonne informations du site / liens / blocs, texte,
   aperçu **à la place** du texte, bouton « Aperçu » / « Modifier » (ouverture sur le texte ; la colonne étroite y ramène) `apercu.ts` = CommonMark + `sanitizeNewsHtml` + variables, repères
   de blocs montrés). Le texte reste du Markdown (fichier `.md` inchangé).
 - **Blocs et sections** — deux notions distinctes :

@@ -559,7 +559,8 @@ italique, souligné, listes, citation, lien (raccourcis Ctrl+B, Ctrl+I,
 Ctrl+U, Ctrl+K ; Ctrl+Z annule). L'icône d'**agrandissement**, à droite du
 libellé « Texte », ouvre le texte en grand, à gauche du panneau du
 module, qui reste ouvert à droite pour régler les blocs (sur un petit
-écran, l'éditeur couvre le panneau) : une colonne étroite propose les **informations du site** (nom, adresse,
+écran, l'éditeur couvre le panneau ; dans le formulaire, le champ Texte
+laisse place à un rappel tant qu'il est ouvert) : une colonne étroite propose les **informations du site** (nom, adresse,
 e-mail… insérés au curseur), les liens vers les pages et les **blocs** (un
 clic place le repère d'un bloc ; « Ajouter » en crée un, réglé ensuite
 dans le formulaire, à droite) ; le reste de la fenêtre est
