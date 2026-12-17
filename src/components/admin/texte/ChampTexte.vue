@@ -28,6 +28,8 @@ const editeur = ref<InstanceType<typeof EditeurPleinEcran> | null>(null);
 /** Curseur du formulaire (gardé quand il perd le focus), repris par l'éditeur plein écran. */
 const curseur = ref(0);
 function agrandir() {
+	// Éditeur déjà ouvert (bouton resté visible à côté, dès `lg`) : le refermer.
+	if (pleinEcran.value) return void (pleinEcran.value = false);
 	curseur.value = champ.value?.selectionStart ?? 0;
 	pleinEcran.value = true;
 }
@@ -45,7 +47,8 @@ function touche(event: KeyboardEvent) {
 }
 
 function insererBloc(id: string) {
-	const zone = pleinEcran.value ? editeur.value?.champ : champ.value;
+	if (pleinEcran.value && editeur.value) return void editeur.value.insererBloc(id);
+	const zone = champ.value;
 	if (zone) insererAuCurseur(zone, blocMarker(id), true);
 	else texte.value = `${texte.value.replace(/\s*$/, '')}${texte.value.trim() ? '\n\n' : ''}${blocMarker(id)}\n`;
 }
@@ -68,20 +71,25 @@ defineExpose({ insererBloc });
 				<i class="fa-solid fa-up-right-and-down-left-from-center" aria-hidden="true"></i>
 			</button>
 		</div>
-		<div class="mt-1">
+		<!-- Éditeur agrandi ouvert : le champ du formulaire est masqué, rendu à la fermeture. -->
+		<p v-if="pleinEcran" class="mt-1 rounded-lg border border-dashed border-gray-300 bg-gray-50 px-3 py-2 text-xs text-gray-600">
+			<i class="fa-solid fa-up-right-and-down-left-from-center mr-1 text-primary" aria-hidden="true"></i>
+			Texte en cours de modification dans l'éditeur agrandi.
+		</p>
+		<div v-show="!pleinEcran" class="mt-1">
 			<BarreMiseEnForme :field="champ" />
 			<textarea
 				:id="props.id"
 				ref="champ"
 				v-model="texte"
 				rows="6"
-				:required="props.required"
+				:required="props.required && !pleinEcran"
 				:class="[inputClass, 'mt-0! rounded-t-none font-mono text-sm leading-relaxed']"
 				@keydown="touche"
 			></textarea>
 		</div>
-		<p class="champ-aide"><slot name="aide" /></p>
-		<details class="mt-2 text-xs text-gray-600">
+		<p v-show="!pleinEcran" class="champ-aide"><slot name="aide" /></p>
+		<details v-show="!pleinEcran" class="mt-2 text-xs text-gray-600">
 			<summary class="cursor-pointer font-medium text-primary">Insérer une information du site</summary>
 			<p class="mt-1 font-light">Placez le curseur dans le texte, puis choisissez : la variable est remplacée par la valeur réglée pour le site.</p>
 			<ul class="mt-1 flex flex-wrap gap-1">
@@ -98,8 +106,8 @@ defineExpose({ insererBloc });
 				</li>
 			</ul>
 		</details>
-		<LinkPicker v-model="texte" :field="champ" />
+		<LinkPicker v-show="!pleinEcran" v-model="texte" :field="champ" />
 
-		<EditeurPleinEcran v-if="pleinEcran" ref="editeur" v-model="texte" :titre="props.label" :blocs="props.blocs" :curseur="curseur" @close="pleinEcran = false" />
+		<EditeurPleinEcran v-if="pleinEcran" ref="editeur" v-model="texte" :titre="props.label" :blocs="props.blocs" :curseur="curseur" :required="props.required" @close="pleinEcran = false" />
 	</div>
 </template>

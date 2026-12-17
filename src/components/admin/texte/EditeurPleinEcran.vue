@@ -1,16 +1,20 @@
 <script setup lang="ts">
 /**
  * Éditeur plein écran du texte d'un contenu (page, actualité, activité),
- * ouvert par l'icône d'agrandissement de `ChampTexte.vue` : toute la fenêtre
- * sous la barre d'administration, par-dessus le panneau du module. Placé
+ * ouvert par l'icône d'agrandissement de `ChampTexte.vue` : la fenêtre sous
+ * la barre d'administration, à gauche du panneau du module (`max-w-xl` de
+ * `AdminOverlay`), qui reste accessible dès `lg` pour régler les blocs ;
+ * en dessous, par-dessus le panneau. Placé
  * dans le DOM du panneau (pas de Teleport, comme l'éditeur des RDV) pour
  * rester dans son piège de focus ; Échap le ferme sans fermer le module.
  *
  * Colonne étroite : informations du site (variables `{{…}}`), liens vers les
  * pages, blocs (insérer un repère, ajouter un bloc — réglé ensuite dans le
- * formulaire, une fois l'éditeur réduit). Colonne large (le reste de la fenêtre) : barre de mise en forme +
- * texte, et l'aperçu à côté s'il est demandé (`apercu.ts`). Même texte que
- * le formulaire (`v-model`) : rien à recopier en fermant.
+ * formulaire du panneau, à droite). Colonne large (le reste de la
+ * fenêtre) : barre de mise en forme + texte, ou l'aperçu (`apercu.ts`) à sa
+ * place — bouton « Aperçu » / « Modifier » ; toucher à la colonne étroite
+ * revient au texte. Même texte que le formulaire (`v-model`) : rien à
+ * recopier en fermant.
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { disponible } from '../../../plugins';
@@ -22,13 +26,29 @@ import { apercuHtml } from './apercu';
 import BarreMiseEnForme from './BarreMiseEnForme.vue';
 import { appliquer, insererAuCurseur, raccourci } from './mise-en-forme';
 
-const props = defineProps<{ titre: string; blocs?: Record<string, Bloc>; /** Position du curseur dans le formulaire. */ curseur?: number }>();
+const props = defineProps<{ titre: string; /** Repris du champ du formulaire, masqué pendant l'édition agrandie. */ required?: boolean; blocs?: Record<string, Bloc>; /** Position du curseur dans le formulaire. */ curseur?: number }>();
 const texte = defineModel<string>({ required: true });
 const emit = defineEmits<{ close: [] }>();
 
 const champ = ref<HTMLTextAreaElement | null>(null);
-/** Aperçu affiché d'emblée à côté du Markdown (bouton « Aperçu » pour le masquer). */
-const apercu = ref(true);
+/** Aperçu affiché à la place du texte (bascule) ; l'éditeur s'ouvre sur le texte. */
+const apercu = ref(false);
+/** Retour au texte : avant toute insertion depuis la colonne étroite. */
+function editer() {
+	apercu.value = false;
+}
+const zoneTexte = ref<HTMLElement | null>(null);
+/** Texte requis vide pendant l'aperçu : zone rendue visible tout de suite, pour que le navigateur y amène. */
+function invalide() {
+	editer();
+	if (zoneTexte.value) zoneTexte.value.style.display = '';
+}
+async function basculer() {
+	apercu.value = !apercu.value;
+	if (apercu.value) return;
+	await nextTick();
+	champ.value?.focus();
+}
 const html = computed(() => (apercu.value ? apercuHtml(texte.value, props.blocs ?? {}) : ''));
 
 const variables = Object.entries(PAGE_VARIABLES);
@@ -42,7 +62,12 @@ const nouveauType = ref<BlocType>(types[0][0]);
 const places = computed(() => new Set(blocMarkersIn(texte.value)));
 const listeBlocs = computed(() => Object.entries(props.blocs ?? {}).map(([id, b]) => ({ id, def: BLOC_TYPES[b.type] })));
 
-function insererBloc(id: string) {
+/** Aussi appelé depuis le formulaire du panneau (`ChampTexte.insererBloc`). */
+async function insererBloc(id: string) {
+	if (apercu.value) {
+		editer();
+		await nextTick();
+	}
 	if (champ.value) insererAuCurseur(champ.value, blocMarker(id), true);
 }
 function ajouterBloc() {
@@ -83,7 +108,7 @@ defineExpose({ champ, insererBloc });
 <template>
 	<section
 		aria-labelledby="editeur-plein-ecran-titre"
-		class="fixed bottom-0 left-0 right-0 top-10 z-10 flex flex-col bg-white"
+		class="fixed bottom-0 left-0 right-0 top-10 z-10 flex flex-col bg-white lg:right-[36rem] lg:border-r lg:border-gray-200 lg:shadow-xl"
 	>
 		<header class="flex items-center justify-between gap-4 border-b border-gray-100 px-6 py-3">
 			<h2 id="editeur-plein-ecran-titre" class="min-w-0 truncate font-heading text-lg font-semibold text-gray-900">{{ props.titre }}</h2>
@@ -93,11 +118,11 @@ defineExpose({ champ, insererBloc });
 				class="flex h-8 items-center gap-2 rounded-full px-3 text-sm"
 				:class="apercu ? 'bg-primary/10 text-primary' : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'"
 				:aria-pressed="apercu"
-				:title="apercu ? 'Masquer l\'aperçu' : 'Afficher l\'aperçu à côté du texte'"
-				@click="apercu = !apercu"
+				:title="apercu ? 'Revenir au texte' : 'Voir l\'aperçu à la place du texte'"
+				@click="basculer"
 			>
-				<i class="fa-solid fa-eye" aria-hidden="true"></i>
-				<span>Aperçu</span>
+				<i :class="['fa-solid', apercu ? 'fa-pen' : 'fa-eye']" aria-hidden="true"></i>
+				<span>{{ apercu ? 'Modifier' : 'Aperçu' }}</span>
 			</button>
 			<button
 				type="button"
@@ -113,7 +138,7 @@ defineExpose({ champ, insererBloc });
 
 		<div class="flex min-h-0 flex-1">
 			<!-- Colonne étroite : ce qui s'insère dans le texte -->
-			<aside class="scrollbar-fin hidden w-72 shrink-0 space-y-6 overflow-y-auto border-r border-gray-100 bg-gray-50 px-4 py-5 text-sm md:block">
+			<aside class="scrollbar-fin hidden w-72 shrink-0 space-y-6 overflow-y-auto border-r border-gray-100 bg-gray-50 px-4 py-5 text-sm md:block" @pointerdown.capture="editer" @focusin.capture="editer">
 				<section>
 					<h3 class="font-heading text-sm font-semibold text-gray-900">Informations du site</h3>
 					<p class="mt-1 text-xs font-light text-gray-500">Remplacées par la valeur réglée pour le site (module « Association »).</p>
@@ -139,7 +164,7 @@ defineExpose({ champ, insererBloc });
 
 				<section v-if="props.blocs">
 					<h3 class="font-heading text-sm font-semibold text-gray-900">Blocs</h3>
-					<p class="mt-1 text-xs font-light text-gray-500">Un clic place le repère du bloc au curseur ; ses réglages se font dans le formulaire, après « Réduire ».</p>
+					<p class="mt-1 text-xs font-light text-gray-500">Un clic place le repère du bloc au curseur ; ses réglages se font dans le formulaire, à droite.</p>
 					<ul v-if="listeBlocs.length" class="mt-2 space-y-0.5">
 						<li v-for="b in listeBlocs" :key="b.id">
 							<button
@@ -166,17 +191,20 @@ defineExpose({ champ, insererBloc });
 				</section>
 			</aside>
 
-			<!-- Colonne large : le texte (et son aperçu) -->
+			<!-- Colonne large : le texte, ou son aperçu à la place -->
 			<div class="flex min-w-0 flex-1 flex-col px-6 py-5">
-				<div class="flex min-h-0 flex-1 gap-4">
-					<div class="flex min-w-0 flex-1 flex-col">
+				<div class="flex min-h-0 flex-1">
+					<!-- v-show : la zone reste dans la page (curseur, insertions) -->
+					<div v-show="!apercu" ref="zoneTexte" class="flex min-w-0 flex-1 flex-col">
 						<BarreMiseEnForme :field="champ" />
 						<textarea
 							ref="champ"
 							v-model="texte"
 							:aria-label="props.titre"
+							:required="props.required"
 							class="champ scrollbar-fin min-h-0 flex-1 resize-none rounded-t-none font-mono text-sm leading-relaxed"
 							@keydown="touche"
+							@invalid="invalide"
 						></textarea>
 					</div>
 					<div
@@ -187,7 +215,7 @@ defineExpose({ champ, insererBloc });
 					></div>
 				</div>
 				<p class="champ-aide">
-					Ctrl+B gras, Ctrl+I italique, Ctrl+U souligné, Ctrl+K lien. L'aperçu donne la mise en forme ; le site publié fait foi.
+					Ctrl+B gras, Ctrl+I italique, Ctrl+U souligné, Ctrl+K lien. « Aperçu » montre la mise en forme à la place du texte ; le site publié fait foi.
 				</p>
 			</div>
 		</div>

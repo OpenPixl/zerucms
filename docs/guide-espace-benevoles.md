@@ -557,13 +557,15 @@ et des activités) : la barre au-dessus du texte met en forme sans connaître
 la syntaxe — **T1** / **T2** (titre et sous-titre de section), gras,
 italique, souligné, listes, citation, lien (raccourcis Ctrl+B, Ctrl+I,
 Ctrl+U, Ctrl+K ; Ctrl+Z annule). L'icône d'**agrandissement**, à droite du
-libellé « Texte », ouvre le texte sur toute la fenêtre, par-dessus le
-panneau : une colonne étroite propose les **informations du site** (nom, adresse,
+libellé « Texte », ouvre le texte en grand, à gauche du panneau du
+module, qui reste ouvert à droite pour régler les blocs (sur un petit
+écran, l'éditeur couvre le panneau ; dans le formulaire, le champ Texte
+laisse place à un rappel tant qu'il est ouvert) : une colonne étroite propose les **informations du site** (nom, adresse,
 e-mail… insérés au curseur), les liens vers les pages et les **blocs** (un
 clic place le repère d'un bloc ; « Ajouter » en crée un, réglé ensuite
-dans le formulaire, après « Réduire ») ; le texte Markdown et son
-**aperçu** mis en forme s'affichent côte à côte (bouton **Aperçu** pour
-masquer ce dernier). C'est le même texte que dans le formulaire : **Réduire** (ou Échap)
+dans le formulaire, à droite) ; le reste de la fenêtre est
+pour le texte ; le bouton **Aperçu** le remplace par son rendu mis en
+forme, **Modifier** y revient (cliquer dans la colonne étroite aussi). C'est le même texte que dans le formulaire : **Réduire** (ou Échap)
 pour revenir, puis enregistrer comme d'habitude.
 
 **Diffuser sur Facebook** (si le plugin « Diffusion sur les réseaux
@@ -617,8 +619,8 @@ blocs :
 
 - **Page simple** : du texte mis en forme (titres `##`, listes, liens,
   tableaux), une photo de couverture facultative et des **blocs** placés
-  dans le texte (photos, carrousel, vidéo, grille de cartes, encadré
-  tarif, bouton, encadré d'information, et ceux des extensions installées,
+  dans le texte (photos, carrousel, vidéo, grille de cartes — image
+  en haut et bouton en bas de chaque carte, facultatifs —, encadré tarif, bouton, encadré d'information, et ceux des extensions installées,
   ex. prise de rendez-vous). Les blocs sont aussi disponibles dans les
   actualités et les activités ;
 - **Page enrichie** : une page composée de **sections**, des bandes pleine

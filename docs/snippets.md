@@ -152,9 +152,13 @@ blocs:
     type: cartes
     colonnes: "2"            # ou "3"
     items:
-      - icone: cloud         # Font Awesome solid, sans « fa- »
+      - photo: "photo_1.jpg" # facultative, en haut de la carte (fichier déposé avec la page)
+        icone: cloud         # Font Awesome solid, sans « fa- »
         titre: "Titre de la carte"
         texte: "Texte **gras**, [liens](/contact) et listes « - » acceptés."
+        lien: "/contact"     # facultatif : bouton en bas de la carte
+        bouton: "Nous écrire" # défaut « En savoir plus »
+        style: primary       # primary | secondary | outline
   cotisation:
     type: tarif
     libelle: "Adhésion structure, valable de septembre à juin"

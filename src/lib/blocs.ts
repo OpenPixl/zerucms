@@ -147,7 +147,7 @@ const STYLE_BOUTON = [
 const BLOCS_DU_CMS = {
 	cartes: {
 		label: 'Grille de cartes',
-		description: 'Cartes avec icône, titre et texte, sur 2 ou 3 colonnes.',
+		description: 'Cartes avec image ou icône, titre, texte et bouton facultatif, sur 2 ou 3 colonnes.',
 		icon: 'fa-table-cells-large',
 		fields: [
 			{
@@ -164,10 +164,16 @@ const BLOCS_DU_CMS = {
 			label: 'Carte',
 			min: 1,
 			max: 12,
+			// Photo facultative parmi d'autres champs : formulaire par carte, pas de grille de vignettes.
+			liste: true,
 			fields: [
+				{ name: 'photo', label: 'Image', type: 'photo', help: 'Facultative : affichée en haut de la carte, recadrée en paysage.' },
 				{ name: 'icone', label: 'Icône', type: 'icon', help: 'Nom Font Awesome sans « fa- » : cloud, server, users…' },
 				{ name: 'titre', label: 'Titre', type: 'text', required: true },
 				{ name: 'texte', label: 'Texte', type: 'markdown', required: true, help: '**gras**, [liens](/contact) et listes « - » acceptés.' },
+				{ name: 'lien', label: 'Lien du bouton', type: 'url', help: 'Facultatif : affiche un bouton en bas de la carte. Ex. /contact ou https://…' },
+				{ name: 'bouton', label: 'Texte du bouton', type: 'text', help: 'Défaut : « En savoir plus ».' },
+				{ name: 'style', label: 'Style du bouton', type: 'select', options: STYLE_BOUTON },
 			],
 		},
 	},

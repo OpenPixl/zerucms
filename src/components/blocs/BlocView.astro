@@ -4,7 +4,7 @@
  * Ajouter un type de bloc = une entrée dans `BLOC_TYPES` + une branche ici
  * (bloc d'une extension : composant fourni par son `site.ts`).
  * Les champs `markdown` passent par `renderMarkdownFragment` (HTML nettoyé).
- * Photos (blocs « Photos », « Carrousel ») : fichiers du dossier du contenu
+ * Photos (blocs « Photos », « Carrousel », image des cartes) : fichiers du dossier du contenu
  * (`dossier`, relatif à `src/content/`), cf. `src/lib/bloc-images.ts` ;
  * vidéo : `videoEmbed()`. Texte + blocs d'un contenu : `ContenuBlocs.astro`.
  */
@@ -40,6 +40,8 @@ const photos = (bloc.items ?? [])
 	.map((item) => ({ image: blocImage(dossier, item.photo ?? ''), alt: text(item.alt), legende: text(item.legende) }))
 	.filter((p) => p.image);
 const colonnes = field('colonnes') === 'auto' || !field('colonnes') ? String(Math.min(photos.length, 3)) : field('colonnes');
+/** Image d'une carte (bloc « Grille de cartes »), fichier manquant = carte sans image. */
+const carteImage = (item: Record<string, string>) => (item.photo ? blocImage(dossier, item.photo) : undefined);
 const video = bloc.type === 'video' ? videoEmbed(field('lien')) : null;
 
 ---
@@ -47,16 +49,37 @@ const video = bloc.type === 'video' ? videoEmbed(field('lien')) : null;
 <!-- `.bloc` : hors des règles de texte de `.markdown-content` (global.css). -->
 <div class="bloc">
 	{bloc.type === 'cartes' && (
-		<div class:list={['mt-8 grid gap-6 sm:grid-cols-2', field('colonnes') === '3' && 'lg:grid-cols-3']}>
+		<div class:list={['mt-8 grid gap-4 sm:grid-cols-2', field('colonnes') === '3' && 'lg:grid-cols-3']}>
 			{(bloc.items ?? []).map((item) => (
-				<div class="rounded-2xl border border-gray-100 bg-surface p-6 shadow-sm transition-shadow hover:shadow-md">
-					{item.icone && (
-						<span class="mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-xl text-primary">
-							<i class={`fa-solid fa-${item.icone}`} aria-hidden="true"></i>
-						</span>
+				<div class="flex flex-col overflow-hidden rounded-2xl border border-gray-100 bg-surface shadow-sm transition-shadow hover:shadow-md">
+					{/* Image en haut de la carte, bord à bord (illustrative : le titre dit l'essentiel). */}
+					{carteImage(item) && (
+						<Image
+							src={carteImage(item)!}
+							alt=""
+							widths={[400, 800]}
+							sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
+							class="aspect-[16/9] w-full object-cover"
+							loading="lazy"
+						/>
 					)}
-					<p class="font-heading text-lg font-semibold text-gray-900">{text(item.titre)}</p>
-					<div class="bloc-texte mt-2 text-sm font-light text-gray-600" set:html={renderMarkdownFragment(item.texte ?? '')} />
+					<div class="flex flex-1 flex-col p-4">
+						{item.icone && (
+							<span class="mb-3 flex h-12 w-12 items-center justify-center rounded-full bg-primary/10 text-xl text-primary">
+								<i class={`fa-solid fa-${item.icone}`} aria-hidden="true"></i>
+							</span>
+						)}
+						<p class="font-heading text-lg font-semibold text-gray-900">{text(item.titre)}</p>
+						<div class="bloc-texte mt-1 text-sm font-light text-gray-600" set:html={renderMarkdownFragment(item.texte ?? '')} />
+						{/* Bouton facultatif, calé en bas : alignés d'une carte à l'autre. */}
+						{item.lien && (
+							<div class="mt-auto pt-4">
+								<Button href={item.lien} size="normal" variant={(item.style || 'primary') as 'primary' | 'secondary' | 'outline'}>
+									{text(item.bouton || 'En savoir plus')}
+								</Button>
+							</div>
+						)}
+					</div>
 				</div>
 			))}
 		</div>

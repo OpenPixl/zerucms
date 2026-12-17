@@ -75,6 +75,15 @@ const keep = (name: string) => (el: unknown) => {
 						@change="choisirPhoto(f.name, $event)"
 					/>
 				</label>
+				<!-- Photo facultative (image d'une carte, d'une personne…) : peut être retirée. -->
+				<button
+					v-if="value(f.name) && !f.required"
+					type="button"
+					class="ml-3 text-xs text-gray-500 hover:text-red-700 hover:underline"
+					@click="props.values[f.name] = ''"
+				>
+					Retirer
+				</button>
 				<span v-if="!value(f.name)" class="block text-xs font-light text-gray-500">{{ f.svg ? 'SVG, PNG, JPEG ou WebP' : 'JPEG, PNG ou WebP' }}</span>
 				<span v-if="erreurPhoto" class="block text-xs text-red-700" role="alert">{{ erreurPhoto }}</span>
 			</span>
