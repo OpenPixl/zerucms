@@ -262,7 +262,7 @@ function pagesDesSources(): number {
 			else if (/^index\.mdx?$/.test(e.name)) n++;
 		}
 	};
-	for (const d of ['news', 'pages', 'activites']) {
+	for (const d of ['news', 'pages', 'activites', 'membres']) {
 		try {
 			walk(join(root(), 'src', 'content', d));
 		} catch {

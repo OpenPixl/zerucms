@@ -22,6 +22,7 @@ import TexteSection from './TexteSection.astro';
 import TarifsSection from './TarifsSection.astro';
 import EquipeSection from './EquipeSection.astro';
 import DefilementSection from './DefilementSection.astro';
+import MembresSection from '../../plugins/membres/sections/MembresSection.astro';
 import { accueilImage, logo, presentationImage } from '../../lib/site-images';
 import { applyPageVariablesText } from '../../lib/page-variables';
 import { inactiveSiteHrefs } from '../../lib/site-pages-content';
@@ -121,6 +122,19 @@ type Fond = 'gris' | 'fond' | 'surface' | 'primaire' | 'secondaire' | 'accent';
 				fond={champ(m, 'fond')}
 				personnes={m.items ?? []}
 				dossier={dossier}
+				niveau={niveau(i)}
+			/>
+		)}
+		{m.type === 'membres' && (
+			<MembresSection
+				surtitre={txt(m, 'surtitre')}
+				titre={txt(m, 'titre')}
+				texte={txt(m, 'texte')}
+				affichage={champ(m, 'affichage')}
+				titresGroupes={txt(m, 'titres-groupes')}
+				intituleGroupe={txt(m, 'intitule-groupe')}
+				lienTexte={txt(m, 'lien-texte')}
+				fond={champ(m, 'fond')}
 				niveau={niveau(i)}
 			/>
 		)}

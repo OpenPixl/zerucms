@@ -38,6 +38,8 @@ const GUARDS: { prefix: string; groups: AuthGroup[]; message: string; noAdmin?: 
 	{ prefix: '/api/admin/facturation', groups: ['admin'], message: 'La facturation est réservée aux administrateur·rice·s.' },
 	// Plugin diffusion (réseaux sociaux) : celles et ceux qui publient les actualités.
 	{ prefix: '/api/admin/diffusion', groups: ['redacteur'], message: 'La diffusion des actualités est réservée aux rédacteur·rice·s.' },
+	// Plugin membres (présentation des membres).
+	{ prefix: '/api/admin/membres', groups: ['redacteur'], message: 'La gestion des membres est réservée aux rédacteur·rice·s.' },
 	{ prefix: '/api/admin/comptes', groups: ['admin'], message: 'La gestion des comptes est réservée au bureau.' },
 	{ prefix: '/api/admin/version', groups: ['admin'], message: 'Réservé au bureau.' },
 	{ prefix: '/api/admin/maintenance', groups: ['admin'], message: 'Le mode maintenance est réservé au bureau.' },

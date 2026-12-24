@@ -4,10 +4,12 @@
  * Champs `markdown` et `url` : bloc « Insérer un lien » / « Choisir une page du site » (`LinkPicker`).
  * `photo` : vignette + choix du fichier (`bloc-photos.ts`) ; `video` : lien vérifié
  * (`videoEmbed`) ; `interrupteur` : `Interrupteur.vue` (`oui` / `non`) ; `si` : champ
- * affiché seulement quand l'interrupteur nommé est allumé.
+ * affiché seulement quand l'interrupteur nommé est allumé (ou vaut `siVaut`) ;
+ * `titres-groupes` : un titre par groupe de membres (plugin `membres`).
  */
 import { ref, shallowReactive } from 'vue';
 import { videoEmbed, type BlocField } from '../../../../lib/blocs';
+import TitresGroupes from '../../../../plugins/membres/admin/TitresGroupes.vue';
 import Interrupteur from '../../Interrupteur.vue';
 import LinkPicker from '../../LinkPicker.vue';
 import { inputClass } from '../../context';
@@ -34,7 +36,7 @@ async function choisirPhoto(name: string, event: Event) {
 		erreurPhoto.value = (e as Error).message;
 	}
 }
-const visible = (f: BlocField) => !f.si || props.values[f.si] === 'oui';
+const visible = (f: BlocField) => !f.si || props.values[f.si] === (f.siVaut ?? 'oui');
 
 /** Zones de saisie par champ (curseur, pour `LinkPicker`). */
 const elements = shallowReactive<Record<string, HTMLTextAreaElement | HTMLInputElement | null>>({});
@@ -48,6 +50,14 @@ const keep = (name: string) => (el: unknown) => {
 		<template v-for="f in props.fields" :key="f.name">
 		<!-- Champ masqué tant que son interrupteur (`si`) est éteint -->
 		<template v-if="!visible(f)"></template>
+		<TitresGroupes
+			v-else-if="f.type === 'titres-groupes'"
+			:model-value="value(f.name)"
+			:id-prefix="`${props.idPrefix}-${f.name}`"
+			:label="f.label"
+			:help="f.help"
+			@update:model-value="(v: string) => (props.values[f.name] = v)"
+		/>
 		<!-- Interrupteur : libellé à gauche, bascule à droite -->
 		<div v-else-if="f.type === 'interrupteur'" class="flex items-center justify-between gap-3">
 			<span :id="`${props.idPrefix}-${f.name}`" class="text-sm text-gray-700">{{ f.label }}</span>

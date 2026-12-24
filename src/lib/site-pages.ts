@@ -21,6 +21,9 @@
 
 import { DEFAULT_HOME, validateHomeModules, type HomeModule } from './home-modules.ts';
 import { applyPageVariablesText } from './page-variables.ts';
+import { disponible, type PluginId } from '../plugins/index.ts';
+import { OPTIONS_AFFICHAGE, PAR_GROUPE } from '../plugins/membres/lib/affichage.ts';
+import { membresConfig } from '../plugins/membres/lib/config.ts';
 
 /** Aide des accroches (mise en forme rendue par `inlineMarkdownHtml()`). */
 const ACCROCHE_HELP = 'Mots clés en gras : **mot** ; italique : *mot*.';
@@ -32,6 +35,12 @@ export interface SitePageText {
 	/** Zone de texte sur plusieurs lignes. */
 	multiline?: boolean;
 	help?: string;
+	/** Réglage à choisir dans une liste (valeur enregistrée avec les textes) plutôt qu'un texte. */
+	options?: { value: string; label: string }[];
+	/** Titres des groupes de membres (`TitresGroupes.vue`) plutôt qu'un texte. */
+	titresGroupes?: boolean;
+	/** Affiché seulement si un autre réglage de la page a cette valeur. */
+	si?: { nom: string; vaut: string };
 	/** Texte repris dans la balise `<title>` ou la description : longueur indiquée (`SeoLength.vue`) ; `suffix` = « · nom de l'asso » ajouté. */
 	seo?: { kind: 'titre' | 'description'; suffix?: boolean };
 }
@@ -46,6 +55,8 @@ export interface SitePageDef {
 	canDisable: boolean;
 	/** Une phrase pour la bibliothèque du module. */
 	summary: string;
+	/** Apportée par un plugin : absente (menu, module « Pages », plan du site) s'il est inactif ; réglages gardés. */
+	plugin?: PluginId;
 	/** Page composée de modules (accueil, cf. `src/lib/home-modules.ts`) plutôt que de textes fixes. */
 	modules?: boolean;
 	sections: { title: string; texts: SitePageText[] }[];
@@ -124,6 +135,59 @@ export const SITE_PAGES: SitePageDef[] = [
 						label: 'Texte',
 						multiline: true,
 						default: 'Vous portez un projet associatif, scolaire ou de quartier en lien avec le numérique ? Parlons-en.',
+					},
+				],
+			},
+		],
+	},
+	{
+		id: 'membres',
+		label: 'Membres',
+		href: membresConfig.adresse,
+		order: 25,
+		canDisable: true,
+		plugin: 'membres',
+		summary: 'Les membres de l’association en cartes, avec une fiche pour chacun.',
+		sections: [
+			{
+				title: 'En-tête',
+				texts: [
+					{ name: 'titre', label: 'Titre', default: 'Les membres', seo: { kind: 'titre', suffix: true } },
+					{ name: 'accroche', label: 'Accroche', multiline: true, help: ACCROCHE_HELP, default: 'Celles et ceux qui font vivre {{association.nom}}.' },
+					{
+						name: 'description',
+						label: 'Description pour les moteurs de recherche',
+						multiline: true,
+						help: SEO_HELP,
+						seo: { kind: 'description' },
+						default: 'Découvrez les membres de {{association.nom}} : présentation, coordonnées et contacts.',
+					},
+				],
+			},
+			{
+				title: 'Cartes des membres',
+				texts: [
+					{
+						name: 'affichage',
+						label: 'Membres affichés',
+						help: 'Pour cette page seulement ; chaque section « Membres » a son propre réglage. Ordre : celui du module « Membres ».',
+						options: OPTIONS_AFFICHAGE,
+						default: PAR_GROUPE,
+					},
+					{
+						name: 'titres-groupes',
+						label: 'Titres des groupes',
+						help: 'Vide = nom du groupe. Pour changer ce nom partout : module « Membres ».',
+						titresGroupes: true,
+						si: { nom: 'affichage', vaut: PAR_GROUPE },
+						default: '',
+					},
+					{
+						name: 'intitule-groupe',
+						label: 'Intitulé au-dessus du nom de chaque groupe',
+						help: 'Ex. « La sphère », « Le pôle ». Vide = aucun.',
+						si: { nom: 'affichage', vaut: PAR_GROUPE },
+						default: '',
 					},
 				],
 			},
@@ -240,11 +304,14 @@ export interface SitePageState {
 }
 
 export function sitePagesState(settings: Record<string, SitePageSettings> = {}): SitePageState[] {
-	return SITE_PAGES.map((page) => {
+	return SITE_PAGES.filter(disponible).map((page) => {
 		const s = settings[page.id] ?? {};
 		const textes: Record<string, string> = {};
 		for (const section of page.sections) {
-			for (const t of section.texts) textes[t.name] = s.textes?.[t.name] ?? t.default;
+			for (const t of section.texts) {
+				const value = s.textes?.[t.name] ?? t.default;
+				textes[t.name] = t.options && !t.options.some((o) => o.value === value) ? t.default : value;
+			}
 		}
 		return {
 			id: page.id,

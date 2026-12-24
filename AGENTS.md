@@ -372,7 +372,7 @@ sources via `GET /api/admin/photos-contenu`, garde `redacteur`) ;
 `modules/pages/page-markdown.ts` (`pageMarkdownFile`, `parsePageMarkdown`),
 `modules/annonces/annonce-markdown.ts` (en-tête = champs d'une entrée d'`annonces.yaml` sans `id`, texte = message).
 En tête de chaque fichier `.md` d'échange (modèles, téléchargement) :
-`contenu: actualite | page | activite | annonce` (`buildMarkdownFile(kind, …)`,
+`contenu: actualite | page | activite | annonce | membre` (`buildMarkdownFile(kind, …)`,
 `src/components/admin/content-import.ts`, jamais écrit dans `src/content/`) ;
 fichier d'un autre type refusé au chargement (`contentKindProblem`).
 **Ajouter un contenu** = premier bouton du menu « Contenus »
@@ -820,6 +820,27 @@ Jusqu'à la 0.5.22, un seul plugin `adhesion` (+ `inscription`) : `heriteDe:
   boutons `Hero` / `CtaSection`) : `lienPluginIndisponible(href)` de
   `src/lib/liens-plugins.ts` (masqués si plugin inactif ou outil éteint) ;
   plan du site et `SERVICE_PAGES` : `pluginActif` / `outilActif`.
+
+### Présentation des membres (plugin `membres`)
+
+`src/plugins/membres/` ([README](src/plugins/membres/README.md)),
+`structures: ['association']`, inactif par défaut. Fiches
+`src/content/membres/<slug>/index.md` (collection `membres`, champs
+`lib/schema.ts` ; vide si plugin inactif), groupes facultatifs
+`_groupes.yaml`, adresse de la page dans `src/content/membres.yaml` (défaut
+`/membres`, fiches `<adresse>/<slug>`). Page du site `membres` de
+`SITE_PAGES` (champ `plugin` : absente si inactif ; textes, menu, activation
+dans « Pages »), section `membres` du catalogue commun (`sections/`). Page et
+sections ont chacune leurs réglages (`lib/affichage.ts`) : `affichage` (4, 8,
+`tous`, `groupes`) et, pour `groupes` seulement (`si` / `siVaut` des champs),
+`titres-groupes` (une ligne `<slug>: Titre`, `admin/TitresGroupes.vue`, vide =
+nom du groupe) et `intitule-groupe`. Carte `composants/MembreCard.astro` : `cover`, sinon `logo`,
+sinon initiales. Module « Membres » (`redacteur`, menu Contenus) :
+`admin/MembresModule.vue` + `MembreForm.vue`, routes `/api/admin/membres*`,
+`lib/writer.ts`, contenu `.md` de type `membre` (`cover:` + `logo:`).
+Création : choix facultatif parmi les adhérent·e·s à jour (`lib/adherents.ts`,
+Grist : `Adhesions.Regle` + saison de la cotisation, pas
+`Adhesion_en_cours`), numéro de ligne gardé dans `adherent:`.
 
 ### Devis et facturation (plugin `facturation`, auto-entrepreneur)
 

@@ -15,6 +15,7 @@ remplacer), personnalisable ensuite depuis l'Espace Admin.
 | `pages/` | Pages « éditoriales » (présentation, statuts, mentions légales…), photo citée par `cover:` ; `pages/espace-benevoles/` = pages réservées |
 | `news/` | Articles d'actualité (un dossier par article ; photo citée par `cover: ./cover.jpg` dans le frontmatter) — voir `docs/actualites.md` |
 | `activites/` | Fiches d'activité (un dossier par fiche) et leurs catégories (`_categories.yaml`) ; aussi gérables depuis le module « Activités » de l'Espace Admin — voir `docs/activites.md` |
+| `membres/` | Fiches des membres (plugin `membres`, un dossier par membre) et leurs groupes (`_groupes.yaml`) ; aussi gérables depuis le module « Membres » — voir `src/plugins/membres/README.md` |
 | `annonces.yaml` | Annonces de la bannière en haut du site (liste, ordre = ordre de défilement) — voir `docs/annonces.md` |
 | `reglages.yaml` | Couleurs du site, bouton « Adhérer » (modifiable depuis le module « Charte graphique », onglet En-tête), lien « Je participe », partage, ouverture/fermeture des formulaires, plugins activés (`plugins:`, ex. prise de RDV) (commentaires dans le fichier) — couleurs modifiables aussi depuis l'Espace Admin, module « Charte graphique » (menu Paramètres) |
 | `partenaires.yaml` | Partenaires (cartes de la page Adhérer et de l'accueil), relais d'adhésion, avantages adhérent·e·s (commentaires dans le fichier) |

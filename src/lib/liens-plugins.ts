@@ -6,11 +6,13 @@
 import { outilActif, pluginActif } from '../plugins';
 import { ADHESION_HREF } from '../plugins/adhesion';
 import { INSCRIPTION_HREF } from '../plugins/activites';
+import { MEMBRES_HREF } from '../plugins/membres';
 import { PRESENCE_HREF } from '../plugins/presence';
 
 const PAGES: { href: string; disponible: () => boolean }[] = [
 	{ href: ADHESION_HREF, disponible: () => pluginActif('adhesion') },
 	{ href: PRESENCE_HREF, disponible: () => pluginActif('presence') },
+	{ href: MEMBRES_HREF, disponible: () => pluginActif('membres') },
 	{ href: INSCRIPTION_HREF, disponible: () => outilActif('activites', 'inscription') },
 ];
 

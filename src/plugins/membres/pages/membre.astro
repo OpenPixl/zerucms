@@ -1,0 +1,86 @@
+---
+/** Fiche d'un membre : `<adresse de la page>/<slug>` (absente si la page « Membres » est désactivée). */
+import ArticleLayout from '../../../layouts/ArticleLayout.astro';
+import PageHeader from '../../../components/sections/PageHeader.astro';
+import FigureImage from '../../../components/article/FigureImage.astro';
+import PrevNextNav from '../../../components/article/PrevNextNav.astro';
+import ShareTools from '../../../components/article/ShareTools.astro';
+import ContenuBlocs from '../../../components/blocs/ContenuBlocs.astro';
+import { Image } from 'astro:assets';
+import { association } from '../../../lib/association';
+import { typographie } from '../../../lib/markdown-fragment';
+import { getSitePage } from '../../../lib/site-pages-content';
+import Coordonnees from '../composants/Coordonnees.astro';
+import { MEMBRES_HREF } from '../index';
+import { getMembres, renderMembre } from '../lib/membres';
+
+export async function getStaticPaths() {
+	if (!(await getSitePage('membres')).active) return [];
+	const membres = await getMembres();
+	return membres.map((membre, i) => ({
+		params: { slug: membre.slug },
+		props: { membre, prev: membres[i - 1] ?? null, next: membres[i + 1] ?? null },
+	}));
+}
+
+const { membre, prev, next } = Astro.props;
+const page = await getSitePage('membres');
+const parts = renderMembre(membre);
+const voisin = (m: typeof prev) => (m ? { href: m.href, title: m.nom } : null);
+const estLien = (v: string) => /^https?:\/\/\S+$/i.test(v);
+---
+
+<ArticleLayout
+	title={`${membre.nom} · ${association.name}`}
+	description={membre.accroche ?? `${membre.nom}, membre de ${association.name}.`}
+	image={membre.cover ?? membre.logo}
+	breadcrumbs={[{ label: 'Accueil', href: '/' }, { label: page.label, href: MEMBRES_HREF }, { label: membre.nom }]}
+>
+	<PageHeader slot="page-header" title={membre.nom} description={membre.accroche} />
+
+	<Fragment slot="sidebar">
+		{membre.cover && membre.logo && <Image src={membre.logo} alt={`Logo : ${membre.nom}`} width={240} class="mx-auto mb-6 max-h-32 w-auto object-contain" />}
+		<Coordonnees membre={membre} class="mb-6" />
+		<ShareTools title={membre.nom} />
+	</Fragment>
+
+	{membre.cover ? (
+		<FigureImage image={membre.cover} alt={membre.nom} caption={membre.imageCredit} loading="eager" class="mb-8" />
+	) : membre.logo ? (
+		<div class="mb-8 flex h-56 items-center justify-center rounded-2xl bg-gray-100 p-6">
+			<Image src={membre.logo} alt={`Logo : ${membre.nom}`} width={480} loading="eager" class="max-h-full w-auto object-contain" />
+		</div>
+	) : null}
+
+	<Coordonnees membre={membre} class="mb-8 lg:hidden" />
+
+	{parts.length > 0 && (
+		<div class="markdown-content font-light text-gray-700">
+			<ContenuBlocs parts={parts} dossier={`membres/${membre.slug}`} />
+		</div>
+	)}
+
+	{membre.infos.length > 0 && (
+		<dl class="mt-8 divide-y divide-gray-100 rounded-2xl border border-gray-200 px-5">
+			{membre.infos.map((info) => (
+				<div class="gap-4 py-3 sm:grid sm:grid-cols-3">
+					<dt class="font-heading text-sm font-semibold text-gray-900">{typographie(info.label)}</dt>
+					<dd class="mt-1 whitespace-pre-line break-words text-sm font-light text-gray-700 sm:col-span-2 sm:mt-0">
+						{estLien(info.valeur) ? <a href={info.valeur} target="_blank" rel="noopener" class="text-primary hover:underline">{info.valeur}</a> : info.valeur}
+					</dd>
+				</div>
+			))}
+		</dl>
+	)}
+
+	<ShareTools title={membre.nom} class="mt-12 lg:hidden" />
+
+	<div class="mt-12 border-t border-gray-100 pt-8">
+		<PrevNextNav prev={voisin(prev)} next={voisin(next)} />
+		<div class="mt-8 text-center">
+			<a href={MEMBRES_HREF} class="font-heading text-sm font-semibold text-primary transition-colors hover:text-secondary">
+				<i class="fa-solid fa-arrow-left mr-1.5" aria-hidden="true"></i>{page.label}
+			</a>
+		</div>
+	</div>
+</ArticleLayout>

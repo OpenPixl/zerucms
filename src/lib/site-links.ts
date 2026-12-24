@@ -22,6 +22,8 @@ import { outilActif, pluginActif } from '../plugins';
 import { pagesExtensions } from './extensions-site';
 import { ADHESION_HREF, FORMULAIRE_HREF } from '../plugins/adhesion';
 import { INSCRIPTION_HREF } from '../plugins/activites';
+import { membreHref } from '../plugins/membres';
+import { listMembreSources } from '../plugins/membres/lib/writer';
 import { PRESENCE_HREF } from '../plugins/presence';
 
 export interface SiteLink {
@@ -102,6 +104,14 @@ export async function listSiteLinks(): Promise<SiteLinkGroup[]> {
 				})),
 		]),
 	});
+
+	if (pluginActif('membres') && sitePages.some((p) => p.id === 'membres' && p.active)) {
+		groups.push({
+			id: 'membres',
+			label: 'Membres',
+			links: (await listMembreSources()).map((m) => ({ title: m.nom || m.slug, href: membreHref(m.slug), ...(m.isPublish ? {} : { note: 'brouillon' }) })),
+		});
+	}
 
 	const names = (await readdir(newsSourceDir()).catch(() => [] as string[])).filter((n) => NEWS_SLUG.test(n));
 	const today = new Date().toISOString().slice(0, 10);

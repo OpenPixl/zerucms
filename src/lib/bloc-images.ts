@@ -17,6 +17,7 @@ const fichiers = import.meta.glob<ImageMetadata>(
 		'../content/pages/**/photo_*.{jpg,jpeg,png,webp,svg}',
 		'../content/news/*/photo_*.{jpg,jpeg,png,webp,svg}',
 		'../content/activites/*/photo_*.{jpg,jpeg,png,webp,svg}',
+		'../content/membres/*/photo_*.{jpg,jpeg,png,webp,svg}',
 	],
 	{ eager: true, import: 'default' },
 );

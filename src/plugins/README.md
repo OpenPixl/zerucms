@@ -16,6 +16,7 @@ qui l'utilise — voir [docs/extensions.md](../../docs/extensions.md).
 | `adhesion` | [`adhesion/`](adhesion/README.md) | Adhésion en ligne et bulletin PDF — **actif par défaut**, associations seulement |
 | `activites` | [`activites/`](activites/README.md) | Outils : planning Grist de `/activites`, inscription aux activités — **actif par défaut**, associations seulement |
 | `presence` | [`presence/`](presence/README.md) | « Je participe » (`/je-participe`) — **actif par défaut**, associations seulement |
+| `membres` | [`membres/`](membres/README.md) | Membres en cartes : page `/membres`, fiches, section « Membres » — associations |
 | `facturation` | [`facturation/`](facturation/README.md) | Devis et factures dans Grist, PDF, page « Demander un devis » — **auto-entrepreneur seulement** |
 | `diffusion` | [`diffusion/`](diffusion/README.md) | Outil `facebook` : onglet « Diffusion » des actualités, publication sur la Page Facebook — tous types de structure |
 

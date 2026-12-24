@@ -13,6 +13,7 @@
 import type { ChampConnexion, ChampPlugin } from './champs';
 import type { Structure } from '../lib/structure';
 import { ADRESSE_DEFAUT as DEVIS_ADRESSE_DEFAUT } from './facturation/lib/adresse';
+import { ADRESSE_DEFAUT as MEMBRES_ADRESSE_DEFAUT } from './membres/lib/adresse';
 
 /**
  * Secret demandé par l'assistant d'installation (écrit dans
@@ -177,6 +178,27 @@ export const PLUGINS = {
 			{ nom: 'GRIST_DOC_ID', label: 'Identifiant du document de l’association', type: 'identifiant', obligatoire: true, aide: 'Dans l’adresse du document Grist : https://…/o/…/<identifiant>/… (le même pour l’adhésion, les activités et la présence)' },
 			{ nom: 'GRIST_API_KEY', label: 'Clé d’API Grist', type: 'cle', obligatoire: true, aide: 'Grist → Paramètres du compte → Clé d’API.' },
 		],
+	},
+	membres: {
+		label: 'Présentation des membres',
+		description:
+			'Les membres de l’association en cartes (photo, logo, coordonnées), rangés par groupe si besoin : page /membres, fiche détaillée de chaque membre et section « Membres » pour l’accueil et les pages enrichies.',
+		structures: ['association'],
+		icon: 'fa-address-card',
+		doc: 'src/plugins/membres/README.md',
+		reglages: {
+			fichier: 'membres.yaml',
+			champs: [
+				{
+					cle: 'adresse',
+					label: 'Adresse de la page des membres',
+					groupe: 'Page publique',
+					type: 'adresse',
+					defaut: MEMBRES_ADRESSE_DEFAUT,
+					aide: 'Ses textes et son lien dans le menu se règlent dans « Pages ».',
+				},
+			],
+		},
 	},
 	facturation: {
 		label: 'Devis et facturation',
