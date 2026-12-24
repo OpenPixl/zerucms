@@ -3,7 +3,7 @@
  * (donc à chaque publication) : pages du site actives, pages de service
  * (adhésion, inscription si le plugin est actif, pages des extensions actives), pages de contenu publiques, catégories et
  * fiches d'activité publiées (catégorie listée si elle en a au moins une),
- * actualités publiées (avec leur date).
+ * fiches des membres (plugin `membres`), actualités publiées (avec leur date).
  * Jamais : pages réservées, brouillons, pages désactivées. Adresses sans
  * « / » final, comme l'adresse canonique des pages (`src/lib/seo.ts`).
  */
@@ -19,6 +19,7 @@ import { outilActif, pluginActif } from '../plugins';
 import { pagesExtensions } from '../lib/extensions-site';
 import { ADHESION_HREF } from '../plugins/adhesion';
 import { INSCRIPTION_HREF } from '../plugins/activites';
+import { getMembres } from '../plugins/membres/lib/membres';
 
 const escapeXml = (text: string) => text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
@@ -41,6 +42,7 @@ export const GET: APIRoute = async ({ site }) => {
 					...activities.map((a) => ({ path: `/activites/${a.category}/${a.slug}` })),
 				]
 			: []),
+		...(sitePages.some((p) => p.id === 'membres') ? (await getMembres()).map((m) => ({ path: m.href })) : []),
 		...(await getAllNews()).map((n) => ({ path: n.href, lastmod: n.publishAt })),
 	];
 	const seen = new Set<string>();

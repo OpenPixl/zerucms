@@ -29,6 +29,7 @@
 
 import { checkBlocField, elementsVides, photosDesChamps, validerElements, type BlocField, type ElementsDef } from './blocs.ts';
 import { disponible, type PluginId } from '../plugins/index.ts';
+import { SECTIONS_MEMBRES } from '../plugins/membres/sections/definitions.ts';
 import { DEFINITIONS_EXTENSIONS } from './extensions.ts';
 import { OPTIONS_FOND, type FondSection } from './section-fonds.ts';
 
@@ -289,6 +290,7 @@ const MODULES_DU_CMS = {
 			],
 		},
 	},
+	...SECTIONS_MEMBRES,
 	defilement: {
 		label: 'Bandeau défilant',
 		description: 'Logos ou illustrations qui défilent en continu : partenaires, soutiens, logiciels, marques…',

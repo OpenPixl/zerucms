@@ -13,6 +13,7 @@ import { CONTENT_KEY, CONTENT_KIND_IDS, CONTENT_KINDS, contentKindOf, setPending
 import { lireDepot, DEPOT_ACCEPT, type Depot } from './depot';
 import { readMarkdownFile, textField } from './markdown-file';
 import { downloadActivityTemplate } from './modules/activites/activity-markdown';
+import { downloadMembreTemplate } from '../../plugins/membres/admin/membre-markdown';
 import { downloadAnnonceTemplate } from './modules/annonces/annonce-markdown';
 import { downloadNewsTemplate } from './modules/actualites/news-markdown';
 import { downloadPageTemplate } from './modules/pages/page-markdown';
@@ -143,6 +144,7 @@ function open() {
 				<button type="button" class="font-medium text-primary hover:underline" @click="downloadPageTemplate('enrichie')">page enrichie</button>
 			</template>
 			<button v-if="props.kinds.includes('activite')" type="button" class="font-medium text-primary hover:underline" @click="downloadActivityTemplate">activité</button>
+			<button v-if="props.kinds.includes('membre')" type="button" class="font-medium text-primary hover:underline" @click="downloadMembreTemplate">membre</button>
 			<button v-if="props.kinds.includes('annonce')" type="button" class="font-medium text-primary hover:underline" @click="downloadAnnonceTemplate">annonce</button>
 		</p>
 	</div>

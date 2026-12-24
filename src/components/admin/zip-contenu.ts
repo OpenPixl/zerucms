@@ -45,10 +45,12 @@ export async function telechargerContenu(options: {
 	sections?: HomeModule[];
 	photos: BlocPhotos | null;
 	couverture?: Couverture;
+	/** Logo (fiche d'un membre) : comme la couverture, `logo.<ext>` dans le `.zip`. */
+	logo?: Couverture;
 	/** `.md` du contenu avec ces blocs, ces sections et cette couverture (`cover:` = nom dans le `.zip`). */
-	construire: (blocs: Record<string, Bloc>, cover?: string, sections?: HomeModule[]) => string;
+	construire: (blocs: Record<string, Bloc>, cover?: string, sections?: HomeModule[], logo?: string) => string;
 }): Promise<void> {
-	const { nom, dossier, photos, couverture } = options;
+	const { nom, dossier, photos } = options;
 	const fichiers: Record<string, Uint8Array> = {};
 	const noms = new Map<string, string>();
 	let nouvelles = 0;
@@ -77,23 +79,31 @@ export async function telechargerContenu(options: {
 		return def ? (remplacerPhotos(def, m, `Section ${i + 1}`, renommer) as HomeModule) : m;
 	});
 
-	let cover: string | undefined;
-	if (couverture?.nouvelle) {
-		cover = `couverture.${extension(couverture.nouvelle.name)}`;
-		const file = couverture.nouvelle;
-		attente.push(file.arrayBuffer().then((data) => void (fichiers[cover!] = new Uint8Array(data))));
-	} else if (couverture?.actuelle && !couverture.retiree && dossier) {
-		const source = couverture.actuelle.replace(/^\.\//, '');
-		cover = `couverture.${extension(source)}`;
-		attente.push(lireSource(dossier, source).then((data) => void (fichiers[cover!] = data)));
-	}
+	/** Couverture ou logo : ajouté au `.zip` sous `<base>.<ext>`, `undefined` sans image. */
+	const joindre = (image: Couverture | undefined, base: string): string | undefined => {
+		if (image?.nouvelle) {
+			const file = image.nouvelle;
+			const fichier = `${base}.${extension(file.name)}`;
+			attente.push(file.arrayBuffer().then((data) => void (fichiers[fichier] = new Uint8Array(data))));
+			return fichier;
+		}
+		if (image?.actuelle && !image.retiree && dossier) {
+			const source = image.actuelle.replace(/^\.\//, '');
+			const fichier = `${base}.${extension(source)}`;
+			attente.push(lireSource(dossier, source).then((data) => void (fichiers[fichier] = data)));
+			return fichier;
+		}
+		return undefined;
+	};
+	const cover = joindre(options.couverture, 'couverture');
+	const logo = joindre(options.logo, 'logo');
 
 	if (!attente.length) {
 		downloadMarkdown(`${nom}.md`, options.construire(options.blocs, undefined, options.sections));
 		return;
 	}
 	await Promise.all(attente);
-	fichiers[`${nom}.md`] = new TextEncoder().encode(options.construire(blocs, cover, sections));
+	fichiers[`${nom}.md`] = new TextEncoder().encode(options.construire(blocs, cover, sections, logo));
 	// Photos déjà compressées : stockées sans recompression.
 	const zip = zipSync(Object.fromEntries(Object.entries(fichiers).map(([n, d]) => [n, [d, { level: n.endsWith('.md') ? 6 : 0 }]])));
 	const url = URL.createObjectURL(new Blob([zip as BlobPart], { type: 'application/zip' }));

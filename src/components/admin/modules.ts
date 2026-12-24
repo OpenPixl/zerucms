@@ -98,6 +98,15 @@ export const ADMIN_MODULES: AdminModule[] = [
 		menu: 'contenu',
 		component: defineAsyncComponent(() => import('./modules/AnnoncesModule.vue')),
 	},
+	{
+		id: 'membres',
+		label: 'Membres',
+		icon: 'fa-address-card',
+		groups: ['redacteur'],
+		menu: 'contenu',
+		plugin: 'membres',
+		component: defineAsyncComponent(() => import('../../plugins/membres/admin/MembresModule.vue')),
+	},
 	...MODULES_EXTENSIONS,
 	{
 		id: 'facturation',

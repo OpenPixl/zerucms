@@ -9,8 +9,9 @@
  */
 import { computed, inject, onBeforeUnmount, reactive, ref, toRaw } from 'vue';
 import { PAGE_VARIABLES } from '../../../../lib/page-variables';
-import { SITE_PAGES } from '../../../../lib/site-pages';
+import { SITE_PAGES, type SitePageText } from '../../../../lib/site-pages';
 import { ApiError, sitePagesApi, type SaveResult, type SitePageView } from '../../client';
+import TitresGroupes from '../../../../plugins/membres/admin/TitresGroupes.vue';
 import { isDeferredSubmit } from '../../lot';
 import PublishButtons from '../../PublishButtons.vue';
 import { ADMIN_CONTEXT, fileToBase64, inputClass, rememberOpenModule } from '../../context';
@@ -55,7 +56,8 @@ onBeforeUnmount(() => {
 	if (illustration.change.action === 'replace') URL.revokeObjectURL(illustration.change.url);
 });
 
-const defaults = Object.fromEntries(def.sections.flatMap((s) => s.texts.map((t) => [t.name, t.default])));
+/** Textes seulement : les réglages à choix (`options`) ne sont ni comptés ni rétablis. */
+const defaults = Object.fromEntries(def.sections.flatMap((s) => s.texts.filter((t) => !t.options && !t.titresGroupes).map((t) => [t.name, t.default])));
 /** Textes différents de l'origine (un texte vide compte comme l'origine). */
 const changed = computed(
 	() =>
@@ -64,6 +66,8 @@ const changed = computed(
 			return value !== '' && value !== defaults[name];
 		}).length,
 );
+
+const visible = (t: SitePageText) => !t.si || form.textes[t.si.nom] === t.si.vaut;
 
 function resetTexts() {
 	Object.assign(form.textes, defaults);
@@ -134,10 +138,21 @@ const variables = Object.entries(PAGE_VARIABLES).map(([name, v]) => ({ token: `{
 		<!-- Textes, par section -->
 		<fieldset v-for="section in def.sections" :key="section.title" class="space-y-3">
 			<legend class="font-heading text-sm font-semibold text-gray-900">{{ section.title }}</legend>
-			<div v-for="t in section.texts" :key="t.name">
+			<template v-for="t in section.texts" :key="t.name">
+			<TitresGroupes
+				v-if="t.titresGroupes && visible(t)"
+				v-model="form.textes[t.name]"
+				:id-prefix="`sp-${t.name}`"
+				:label="t.label"
+				:help="t.help"
+			/>
+			<div v-else-if="visible(t)">
 				<label :for="`sp-${t.name}`" class="champ-libelle">{{ t.label }}</label>
+				<select v-if="t.options" :id="`sp-${t.name}`" v-model="form.textes[t.name]" :class="inputClass">
+					<option v-for="o in t.options" :key="o.value" :value="o.value">{{ o.label }}</option>
+				</select>
 				<textarea
-					v-if="t.multiline"
+					v-else-if="t.multiline"
 					:id="`sp-${t.name}`"
 					v-model="form.textes[t.name]"
 					rows="6"
@@ -148,6 +163,7 @@ const variables = Object.entries(PAGE_VARIABLES).map(([name, v]) => ({ token: `{
 				<SeoLength v-if="t.seo" :text="form.textes[t.name] || t.default" :kind="t.seo.kind" :suffix="t.seo.suffix" />
 				<p v-if="t.help" class="champ-aide">{{ t.help }}</p>
 			</div>
+			</template>
 		</fieldset>
 
 		<details class="text-sm">

@@ -591,6 +591,7 @@ export async function saveSitePage(id: string, input: SitePageInput): Promise<{ 
 		for (const t of section.texts) {
 			const value = (input.textes[t.name] ?? '').replace(/\r\n?/g, '\n').trim();
 			if (!value || value === t.default) continue;
+			if (t.options && !t.options.some((o) => o.value === value)) errors.push(`« ${t.label} » : choix inconnu.`);
 			if (value.length > SITE_TEXT_MAX) errors.push(`« ${t.label} » (${section.title}) est trop long.`);
 			const unknown = unknownPageVariables(value);
 			if (unknown.length) errors.push(`« ${t.label} » : variable(s) inconnue(s) ${unknown.map((v) => `{{${v}}}`).join(', ')}.`);

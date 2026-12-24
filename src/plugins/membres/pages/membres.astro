@@ -1,0 +1,36 @@
+---
+/**
+ * Page publique « Les membres » (route ajoutée par
+ * `src/integrations/plugins.ts`, adresse : `src/content/membres.yaml`).
+ * Activation, lien du menu, textes et membres affichés : module « Pages » (page du site `membres`).
+ */
+import Layout from '../../../layouts/Layout.astro';
+import PageHeader from '../../../components/sections/PageHeader.astro';
+import { association } from '../../../lib/association';
+import { getSitePage } from '../../../lib/site-pages-content';
+import GrilleMembres from '../composants/GrilleMembres.astro';
+import { getLotsMembres } from '../lib/membres';
+
+const page = await getSitePage('membres');
+// Désactivée : 404 (HTML prérendu retiré par src/integrations/site-pages.ts).
+if (!page.active) return new Response(null, { status: 404 });
+const { t } = page;
+const lots = await getLotsMembres(t.affichage);
+---
+
+<Layout
+	title={`${t.titre} · ${association.name}`}
+	description={t.description}
+	noindex={lots.length === 0}
+	breadcrumbs={[{ label: 'Accueil', href: '/' }, { label: page.label }]}
+>
+	<PageHeader slot="page-header" title={t.titre} description={t.accroche} markdown />
+
+	<section class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+		{lots.length > 0 ? (
+			<GrilleMembres lots={lots} intitule={t['intitule-groupe']} titres={t['titres-groupes']} />
+		) : (
+			<p class="text-center font-light text-gray-600">Les membres seront bientôt présentés ici.</p>
+		)}
+	</section>
+</Layout>

@@ -38,7 +38,7 @@ import { DEFINITIONS_EXTENSIONS } from './extensions.ts';
  * `src/lib/bloc-images.ts`) ; `video` : lien YouTube, Vimeo ou PeerTube
  * (`videoEmbed`) ; `interrupteur` : `oui` / `non` (défaut : `defaut`).
  */
-export type BlocFieldType = 'text' | 'textarea' | 'markdown' | 'url' | 'icon' | 'select' | 'photo' | 'video' | 'interrupteur';
+export type BlocFieldType = 'text' | 'textarea' | 'markdown' | 'url' | 'icon' | 'select' | 'photo' | 'video' | 'interrupteur' | 'titres-groupes';
 
 export interface BlocField {
 	name: string;
@@ -49,8 +49,9 @@ export interface BlocField {
 	options?: { value: string; label: string }[];
 	/** Valeur par défaut d'un champ `interrupteur`. */
 	defaut?: boolean;
-	/** Champ affiché seulement si un autre champ (interrupteur) vaut `oui`. */
+	/** Champ affiché seulement si un autre champ vaut `siVaut` (défaut `oui` : interrupteur allumé). */
 	si?: string;
+	siVaut?: string;
 	/** Champ `photo` : SVG accepté en plus (logos ; contenus actifs refusés, cf. `svgProblem()`). */
 	svg?: boolean;
 	help?: string;

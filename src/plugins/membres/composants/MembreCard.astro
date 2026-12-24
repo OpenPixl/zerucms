@@ -1,0 +1,77 @@
+---
+/**
+ * Carte d'un membre : image en haut (photo, sinon logo entier, sinon
+ * initiales) avec le logo en médaillon sur la photo, nom, accroche,
+ * coordonnées, puis personne à contacter en bas. Toute la carte mène à la
+ * fiche ; e-mail et téléphones restent cliquables.
+ */
+import { Image } from 'astro:assets';
+import { typographie } from '../../../lib/markdown-fragment';
+import { numeros, type Membre } from '../lib/membres';
+
+interface Props {
+	membre: Membre;
+	/** Niveau du titre selon la page (`h2` sans groupe, `h3` sous un titre). */
+	titre?: 'h2' | 'h3';
+	/** Faux : page des membres désactivée, pas de fiche. */
+	lien?: boolean;
+	loading?: 'lazy' | 'eager';
+}
+
+const { membre: m, titre: Titre = 'h3', lien = true, loading = 'lazy' } = Astro.props;
+const zoom = 'transition-transform duration-500 ease-out motion-safe:group-hover:scale-110';
+const icone = 'fa-solid mt-0.5 w-3.5 shrink-0 text-center text-primary';
+---
+
+<article class="group relative flex h-full flex-col rounded-2xl border border-gray-100 bg-surface shadow-sm transition-shadow hover:shadow-md">
+	<div class="relative h-52 shrink-0 overflow-hidden rounded-t-[calc(1rem-1px)] bg-gray-100">
+		{m.cover ? (
+			<Image src={m.cover} alt="" width={480} height={360} fit="cover" loading={loading} class:list={['h-full w-full object-cover', zoom]} />
+		) : m.logo ? (
+			<Image src={m.logo} alt="" width={400} loading={loading} class:list={['h-full w-full object-contain p-6', zoom]} />
+		) : (
+			<span class="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/10 to-secondary/10 font-heading text-5xl font-semibold text-primary" aria-hidden="true">
+				{m.initiales}
+			</span>
+		)}
+		{m.cover && m.logo && (
+			<span class="absolute left-3 top-3 flex h-16 w-16 items-center justify-center rounded-lg bg-surface/90 p-1 shadow-sm">
+				<Image src={m.logo} alt="" width={128} loading={loading} class="max-h-full w-auto max-w-full object-contain" />
+			</span>
+		)}
+	</div>
+	<div class="flex flex-1 flex-col px-4 pb-3 pt-4">
+		<Titre class="break-words text-lg leading-snug text-gray-900">
+			{lien ? <a href={m.href} class="after:absolute after:inset-0 after:rounded-2xl hover:text-primary">{typographie(m.nom)}</a> : typographie(m.nom)}
+		</Titre>
+		{m.accroche && <p class="mt-1 text-sm font-light text-gray-600">{typographie(m.accroche)}</p>}
+		{(m.adresse || m.email || m.telephone) && (
+			<div class="mt-3 space-y-1.5 text-xs text-gray-500">
+				{m.adresse && <p class="flex gap-2"><i class:list={[icone, 'fa-location-dot']} aria-hidden="true"></i><span class="min-w-0 whitespace-pre-line break-words">{m.adresse}</span></p>}
+				{m.email && (
+					<p class="flex gap-2">
+						<i class:list={[icone, 'fa-envelope']} aria-hidden="true"></i>
+						<a href={`mailto:${m.email}`} class="relative z-10 min-w-0 break-words hover:text-primary">{m.email}</a>
+					</p>
+				)}
+				{m.telephone && (
+					<p class="flex gap-2">
+						<i class:list={[icone, 'fa-phone']} aria-hidden="true"></i>
+						<span class="flex min-w-0 flex-wrap gap-x-3 gap-y-1">
+							{numeros(m.telephone).map((n) => <a href={n.href} class="relative z-10 whitespace-nowrap hover:text-primary">{n.texte}</a>)}
+						</span>
+					</p>
+				)}
+			</div>
+		)}
+		<div class="min-h-4 flex-1"></div>
+		{m.contact && (
+			<p class="flex items-center gap-2 border-t border-gray-100 pt-3 text-sm text-gray-800">
+				<span class="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-primary/10 text-xs text-primary" aria-hidden="true">
+					<i class="fa-solid fa-user"></i>
+				</span>
+				<span class="line-clamp-2">{m.contact}</span>
+			</p>
+		)}
+	</div>
+</article>

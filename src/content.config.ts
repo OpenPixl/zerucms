@@ -5,7 +5,7 @@
  *
  * Collections : `news` (actualités), `pages` + `pageGroups` (pages
  * éditoriales et menus déroulants), `activites` (fiches d'activité),
- * `annonces` (bannière en haut du site).
+ * `annonces` (bannière en haut du site), `membres` (plugin `membres`).
  */
 
 import { defineCollection } from 'astro:content';
@@ -17,6 +17,8 @@ import { validateBloc, type Bloc } from './lib/blocs';
 import { validateHomeModules } from './lib/home-modules';
 import { SITE_PAGE_IDS, SITE_PAGES, sitePageTextNames } from './lib/site-pages';
 import { categories } from './lib/categories';
+import { pluginActif } from './plugins';
+import { membreFields } from './plugins/membres/lib/schema';
 import { annonceFields, END_AFTER_START, endAfterStart } from './lib/annonce-schema';
 
 /** Types de blocs ou de modules inconnus (extension retirée ou pas installée) : ignorés, signalés une fois. */
@@ -266,6 +268,25 @@ const activites = defineCollection({
 });
 
 /**
+ * Membres présentés par le plugin `membres` : `src/content/membres/<slug>/index.md`
+ * → `/membres/<slug>`. Champs : `src/plugins/membres/lib/schema.ts`. Plugin
+ * inactif : collection vide (dossier souvent absent), fiches gardées.
+ */
+const membres = defineCollection({
+	loader: pluginActif('membres')
+		? glob({ pattern: '*/index.md', base: './src/content/membres', generateId: ({ entry }) => entry.replace(/\/index\.md$/, '') })
+		: () => [],
+	schema: ({ image }) =>
+		membreFields.extend({
+			/** Photo du haut de la carte. */
+			cover: image().optional(),
+			logo: image().optional(),
+			/** Blocs placés dans le texte (photos, vidéo, carrousel…). */
+			blocs: blocsSchema(),
+		}),
+});
+
+/**
  * Annonces de la bannière : `src/content/annonces.yaml`, une liste d'entrées
  * (`id` obligatoire). Le filtrage par dates est fait dans le navigateur
  * (`AnnonceBanner.astro`) pour rester juste sans reconstruire le site.
@@ -283,4 +304,4 @@ const annonces = defineCollection({
 	schema: annonceFields.extend({ position: z.number() }).refine(endAfterStart, { message: END_AFTER_START }),
 });
 
-export const collections = { news, pages, pageGroups, sitePages, activites, annonces };
+export const collections = { news, pages, pageGroups, sitePages, activites, membres, annonces };

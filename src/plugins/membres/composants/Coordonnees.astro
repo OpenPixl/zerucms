@@ -1,0 +1,53 @@
+---
+/** Encart « Coordonnées » de la fiche d'un membre (colonne de droite, ou sous l'image sur petit écran) ; absent sans coordonnée. */
+import { SOCIAL_NETWORKS } from '../../../lib/association';
+import { numeros, type Membre } from '../lib/membres';
+
+interface Props {
+	membre: Membre;
+	class?: string;
+}
+
+const { membre: m, class: className } = Astro.props;
+const reseaux = SOCIAL_NETWORKS.filter((r) => m.reseaux[r.key]);
+const present = Boolean(m.contact || m.adresse || m.email || m.telephone || m.site || reseaux.length);
+/** `https://www.exemple.fr/` → `exemple.fr`. */
+const domaine = m.site?.replace(/^https?:\/\/(www\.)?/i, '').replace(/\/$/, '');
+const icone = 'fa-solid mt-1 w-4 shrink-0 text-center text-primary';
+---
+
+{present && (
+	<div class:list={['rounded-2xl border border-gray-200 p-4', className]}>
+		<h2 class="text-base text-gray-900">Coordonnées</h2>
+		<ul class="mt-3 space-y-2.5 text-sm font-light text-gray-700">
+			{m.contact && <li class="flex gap-2"><i class:list={[icone, 'fa-user']} aria-hidden="true"></i><span>{m.contact}</span></li>}
+			{m.adresse && <li class="flex gap-2"><i class:list={[icone, 'fa-location-dot']} aria-hidden="true"></i><span class="whitespace-pre-line">{m.adresse}</span></li>}
+			{m.email && (
+				<li class="flex gap-2">
+					<i class:list={[icone, 'fa-envelope']} aria-hidden="true"></i>
+					<a href={`mailto:${m.email}`} class="min-w-0 break-words hover:text-primary">{m.email}</a>
+				</li>
+			)}
+			{numeros(m.telephone).map((n) => (
+				<li class="flex gap-2"><i class:list={[icone, 'fa-phone']} aria-hidden="true"></i><a href={n.href} class="hover:text-primary">{n.texte}</a></li>
+			))}
+			{m.site && (
+				<li class="flex gap-2">
+					<i class:list={[icone, 'fa-globe']} aria-hidden="true"></i>
+					<a href={m.site} target="_blank" rel="noopener" class="min-w-0 break-words hover:text-primary">{domaine}</a>
+				</li>
+			)}
+		</ul>
+		{reseaux.length > 0 && (
+			<ul class="mt-4 flex flex-wrap gap-3 border-t border-gray-100 pt-3">
+				{reseaux.map((r) => (
+					<li>
+						<a href={m.reseaux[r.key]} target="_blank" rel="noopener" aria-label={`${m.nom} sur ${r.label} (nouvel onglet)`} title={r.label} class="text-2xl leading-none text-gray-700 hover:text-primary">
+							<i class={r.icon} aria-hidden="true"></i>
+						</a>
+					</li>
+				))}
+			</ul>
+		)}
+	</div>
+)}

@@ -9,6 +9,7 @@ import type { PluginId } from './catalogue';
 import adhesion from './adhesion/plugin';
 import activites from './activites/plugin';
 import presence from './presence/plugin';
+import membres from './membres/plugin';
 import facturation from './facturation/plugin';
 import diffusion from './diffusion/plugin';
 
@@ -29,4 +30,4 @@ export interface PluginManifest {
 	env: Record<string, ReturnType<typeof envField.string>>;
 }
 
-export const PLUGIN_MANIFESTS: PluginManifest[] = [adhesion, activites, presence, facturation, diffusion];
+export const PLUGIN_MANIFESTS: PluginManifest[] = [adhesion, activites, presence, membres, facturation, diffusion];

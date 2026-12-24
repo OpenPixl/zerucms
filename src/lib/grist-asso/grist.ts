@@ -63,7 +63,8 @@ export const COLS = {
 		statut: 'Statut', // Choice: Payé | Partiellement | Impayé
 		montantDu: 'Montant_du', // Numeric
 		bulletinHtml: 'Formule', // FORMULE (lecture seule) : HTML complet du bulletin d'adhésion, cf. docs/bulletin-pdf.md
-		// Autres colonnes FORMULE (ne pas écrire) : Saison, Tarif, Regle, Renouvellement
+		regle: 'Regle', // Bool FORMULE (lecture seule) : règlement lié « Payé », « Trop perçu » ou « Gratuit » (`Statut` n'est pas tenu à jour)
+		// Autres colonnes FORMULE (ne pas écrire) : Saison, Tarif, Renouvellement
 	},
 	inscription: {
 		membre: 'Membre', // Ref:Membres  -> rowId

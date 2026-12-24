@@ -1,0 +1,44 @@
+---
+/** Section « Membres » (`definitions.ts`) : absente sans membre publié ; ses liens disparaissent si la page est désactivée. */
+import EnTeteSection from '../../../components/sections/EnTeteSection.astro';
+import { classeFond } from '../../../lib/section-fonds';
+import { getSitePage } from '../../../lib/site-pages-content';
+import GrilleMembres from '../composants/GrilleMembres.astro';
+import { MEMBRES_HREF } from '../index';
+import { getLotsMembres } from '../lib/membres';
+
+interface Props {
+	surtitre?: string;
+	titre?: string;
+	texte?: string;
+	affichage?: string;
+	titresGroupes?: string;
+	intituleGroupe?: string;
+	lienTexte?: string;
+	fond?: string;
+	niveau?: 1 | 2;
+}
+
+const { surtitre, titre, texte, affichage = '4', titresGroupes, intituleGroupe, lienTexte, fond = 'fond', niveau } = Astro.props;
+const page = await getSitePage('membres');
+const lots = await getLotsMembres(affichage);
+const enTete = Boolean(surtitre || titre || texte);
+---
+
+{lots.length > 0 && (
+	<section class:list={[classeFond(fond, 'fond'), 'py-16']}>
+		<div class="mx-auto max-w-6xl px-4 sm:px-6">
+			<EnTeteSection surtitre={surtitre} titre={titre} texte={texte} niveau={niveau} />
+			<div class:list={[enTete && 'mt-10']}>
+				<GrilleMembres lots={lots} intitule={intituleGroupe} titres={titresGroupes} niveau={3} lien={page.active} />
+			</div>
+			{lienTexte && page.active && (
+				<p class="mt-8 text-center">
+					<a href={MEMBRES_HREF} class="font-heading text-sm font-semibold text-primary hover:text-secondary">
+						{lienTexte}<i class="fa-solid fa-arrow-right ml-1.5" aria-hidden="true"></i>
+					</a>
+				</p>
+			)}
+		</div>
+	</section>
+)}

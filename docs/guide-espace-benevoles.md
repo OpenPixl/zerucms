@@ -312,6 +312,7 @@ Les modules visibles dépendent de votre groupe :
 | Actualités | ✅ | ✅ | ✅ | — |
 | Annonces | ✅ | ✅ | ✅ | — |
 | Rendez-vous (si l'extension `rdv` est installée) | ✅ | ✅ | — | ✅ |
+| Membres (si le plugin `membres` est actif) | ✅ | ✅ | ✅ | — |
 | Facturation (si le plugin `facturation` est actif) | ✅ | ✅ | — | — |
 | Association (menu Paramètres) | ✅ | ✅ | — | — |
 | Sauvegardes (menu Paramètres ; restauration : super admin) | ✅ | ✅ | — | — |
@@ -876,6 +877,35 @@ a sa carte sur l'accueil et sur la page Activités, et sa propre page
 
 Une fiche dont la catégorie a disparu (fichier modifié à la main) est
 signalée en rouge en haut du module : ouvrez-la et choisissez-en une autre.
+
+### Présenter les membres
+
+Module **Membres** (menu « Contenus », plugin `membres`, à activer dans
+« Plugins »). Chaque membre a une **carte** sur la page « Membres » et une
+**fiche détaillée** à sa propre adresse.
+
+- **Choisir parmi les adhérent·e·s à jour** (si Grist est configuré) : en tête
+  d'une nouvelle fiche, seules les personnes dont la cotisation de la saison est
+  réglée sont proposées. Cochez les coordonnées à reprendre : elles seront publiques.
+- **Nouveau membre** : seul le nom est obligatoire. Onglets *Informations*
+  (nom, accroche, groupe), *Coordonnées*, *Images* (photo du haut de la carte,
+  logo) et *Fiche détaillée* (informations libres comme « Horaires », texte de
+  présentation, blocs). Sans photo, la carte montre le logo, sinon les initiales.
+- **Groupes** (facultatifs) : « Nouveau groupe », puis choisir le groupe dans
+  chaque fiche. Un groupe se supprime une fois vide. L'intitulé commun
+  au-dessus de leur nom (« La sphère »…) se règle dans « Pages », page « Membres ».
+- **Ordre** des groupes et des membres : glisser-déposer ou flèches, puis enregistrer.
+- **Membres affichés sur la page dédiée** : « Pages », page « Membres »
+  (crayon), rubrique « Cartes des membres » : les 4 ou 8 premiers, tous en une
+  seule grille, ou tous rangés par groupe (par défaut). Dans ce dernier cas,
+  les **titres des groupes** se modifient juste en dessous, pour cette page
+  seulement (vide = nom du groupe) ; de même dans chaque section « Membres ».
+- **Section « Membres »** : à ajouter à l'accueil ou à une page enrichie ; son
+  réglage « Membres affichés » est indépendant de celui de la page dédiée.
+- Par fichier : modèle « membre » de « Ajouter un contenu », `.md` seul, avec
+  ses images ou en `.zip`.
+
+Ces coordonnées sont publiques : ne publiez que ce que le membre a accepté.
 
 ### Gérer les annonces
 
