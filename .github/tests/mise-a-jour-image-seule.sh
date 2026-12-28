@@ -24,7 +24,12 @@ nettoyer() {
 	rm -rf "$T"
 }
 trap nettoyer EXIT
-echec() { echo "✗ $*" >&2; exit 1; }
+# GITHUB_ACTIONS : raison affichée dans le résumé de la CI, sans ouvrir le journal.
+echec() { echo "✗ $*" >&2; [ -z "${GITHUB_ACTIONS:-}" ] || echo "::error::$*"; exit 1; }
+trap 'echec "commande en échec, ligne $LINENO : $BASH_COMMAND"' ERR
+# Le texte est lu en entier avant la recherche : avec `pipefail`, `… | grep -q`
+# échoue parfois à tort (grep ferme le tube avant la fin de l'écriture).
+contient() { local texte; texte=$(cat); [[ "$texte" == *"$1"* ]]; }
 ok() { echo "✓ $*"; }
 
 # ── Versions ────────────────────────────────────────────────────────────────
@@ -97,15 +102,15 @@ ok "mise à jour refusée à la rédaction, bureau connecté"
 mettre_a_jour 0.9.2
 verifier 0.9.2 reussie
 [ "$(sauvegardes)" = 1 ] || echec "une sauvegarde (et une seule) attendue"
-docker logs $NOM 2>&1 | grep -q "version déjà construite" || echec "la version aurait dû être déjà construite"
+docker logs $NOM 2>&1 | contient "version déjà construite" || echec "la version aurait dû être déjà construite"
 ok "0.9.1 → 0.9.2 par le bouton (compte du bureau), sans recréer le conteneur"
 [ -z "${RAPIDE:-}" ] || exit 0
 
 lancer 0.9.1
 attendre
 verifier 0.9.2 reussie
-docker exec $NOM node dist/cli/auth-user.mjs list | grep -q test || echec "commande des comptes indisponible"
-if docker logs $NOM 2>&1 | grep -q "construction du site"; then echec "reconstruit pour rien"; fi
+docker exec $NOM node dist/cli/auth-user.mjs list | contient test || echec "commande des comptes indisponible"
+if docker logs $NOM 2>&1 | contient "construction du site"; then echec "reconstruit pour rien"; fi
 ok "conteneur recréé sur l'ancienne image : toujours en 0.9.2"
 
 mettre_a_jour 0.9.3
