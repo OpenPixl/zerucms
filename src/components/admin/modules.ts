@@ -160,8 +160,8 @@ export const ADMIN_MODULES: AdminModule[] = [
 		id: 'mise-a-jour',
 		label: 'Mise à jour',
 		icon: 'fa-circle-arrow-up',
-		groups: ['superadmin'],
-		exclusive: true,
+		groups: ['admin'],
+		menu: 'parametres',
 		component: defineAsyncComponent(() => import('./modules/MiseAJourModule.vue')),
 	},
 	{

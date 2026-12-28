@@ -100,14 +100,15 @@ Le bureau est prévenu dans l'Espace Admin : badge **Mise à jour X.Y.Z**
 dans la barre dès qu'une version plus récente est publiée
 (`src/lib/model-version.ts`, vérifié au plus toutes les 6 h).
 
-**Sans commande (installation Node.js)** : le super admin clique sur ce
+**Sans commande (installation Node.js)** : le bureau (groupe `admin`) ou le super admin clique sur ce
 badge (ou ouvre le module **« Mise à jour »**) puis **Mettre à jour** ; le
 site passe en maintenance (page avec barre de progression), se met à jour
 et revient tout seul dans sa nouvelle version, ou reste tel qu'il était en
 cas d'échec (message dans le module). Même procédure que `./update.sh`
 ci-dessous (`src/lib/mise-a-jour.ts` lance `scripts/update.mjs --suivi`),
-journal `modele.mise-a-jour`. Docker : pas de bouton, `./update.sh` sur le
-serveur.
+journal `modele.mise-a-jour`. **Image Docker seule** (NAS) : même bouton,
+voir [plus bas](#image-docker-seule-bouton-de-lespace-admin). Docker avec le
+`docker-compose.yml` du modèle : pas de bouton, `./update.sh` sur le serveur.
 
 Dans le dossier du site, sur le serveur :
 
@@ -231,6 +232,53 @@ Le principe est le même dans les deux modes :
 Testé par la CI à chaque envoi (tâche « Mise à jour Docker ») : 0.0.1 →
 0.0.2 en sondant le site (0.0.1 lancée sous l'ancienne adresse de l'image,
 migration vérifiée), puis une 0.0.3 cassée qui doit être refusée.
+
+### Image Docker seule (bouton de l'Espace Admin)
+
+Un conteneur ne peut pas remplacer sa propre image sans accès au démon
+Docker (`docker.sock`, équivalent à un accès root sur l'hôte : écarté). Le
+bouton installe donc la nouvelle version du **code dans le volume** :
+
+```
+/app/data/modele/
+├── en-ligne.json      dernière version servie
+└── 0.5.38/            code, node_modules, .releases/, dist
+    ├── src/content →  /app/data/contenu
+    ├── extensions  →  /app/data/extensions
+    └── .pret          écrit en dernier : version complète
+```
+
+1. **Installation** (`miseAJourImage()` de `scripts/update.mjs`) : place
+   libre (1,5 Go), téléchargement de l'archive de la Release, version de
+   Node demandée (`engines` de `package.json`) comparée à celle de l'image,
+   sauvegarde du contenu, `npm ci`, construction. Un échec supprime le
+   dossier : rien n'a changé.
+2. **Choix au démarrage et à chaque relance** (`scripts/start.mjs`, logique
+   `scripts/versions-image.mjs`) : la version la plus récente entre l'image
+   et le volume. Une mise à jour survit donc au remplacement du conteneur, et
+   une image plus récente reprend la main.
+3. **Version qui ne démarre pas** : le serveur annonce « prêt » au
+   superviseur (message IPC) une fois le site chargé. S'il s'arrête avant,
+   la version est retirée du volume, la suivante est lancée et le module
+   « Mise à jour » affiche l'échec.
+4. **Image remplacée à la main** : version différente de `en-ligne.json` =
+   sauvegarde « avant mise à jour » avant le démarrage.
+5. **Ménage** : une fois le site prêt, seules restent la version en ligne et
+   la précédente ; aucune si l'image est la plus récente.
+
+Le superviseur et le point d'entrée restent ceux de l'**image** : une
+version qui en change le fonctionnement doit rester compatible avec les
+anciens (`<version>/scripts/serveur.mjs` lancé dans son dossier, message
+`pret`, code de sortie 75). **Augmenter `engines.node`** oblige tous ces
+sites à remplacer leur image à la main : à éviter hors nécessité.
+
+Mécanisme réservé au volume unique (`ZERUCMS_IMAGE_SEULE`, posée par
+`scripts/docker-entrypoint.sh`) : avec des dossiers montés à part,
+`NUMERIK_VERSION` et `./update.sh` décident de la version.
+
+Testé par `.github/tests/mise-a-jour-image-seule.sh` (aussi en local, Docker
+requis) : réussite, conteneur recréé, version qui ne se construit pas,
+version qui ne démarre pas, image plus récente.
 
 ### Node seul, installé par `git clone`
 

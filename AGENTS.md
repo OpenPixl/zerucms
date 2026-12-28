@@ -64,11 +64,12 @@ autres que la version en ligne et la version visée (+ `image prune`), sauf
 `docker-compose.yml.avant-<version>`, image en ligne ré-étiquetée).
 Production sans Docker = **`git clone` + `npm install` + `npm start`**
 (souhait explicite : rien d'exotique, pas de PM2 ; mise à jour = bouton
-**« Mettre à jour »** (module « Mise à jour », super admin, badge de la
+**« Mettre à jour »** (module « Mise à jour », bureau et super admin, menu Paramètres, badge de la
 barre : `MiseAJourModule.vue`, route `/api/admin/mise-a-jour`,
 `src/lib/mise-a-jour.ts` → `scripts/update.mjs --suivi` en maintenance
 nature `mise-a-jour`, progression `@@<n>|<étape>`, relance `restartServer`,
-`lancerTacheExclusive` de `site-build.ts` ; Docker : pas de bouton) ou
+`lancerTacheExclusive` de `site-build.ts` ; image Docker seule : même
+bouton, voir plus bas ; `docker-compose.yml` du modèle : pas de bouton) ou
 `./update.sh` (même script) : installation git reconnue, fichiers du modèle
 modifiés sur le serveur mis de côté (`git stash`), avance rapide sinon
 `checkout --detach`, `npm install`, construction à côté, retour exact en cas
@@ -89,7 +90,17 @@ zerucms:/app/data ghcr.io/openpixl/zerucms`, docs/deploiement.md partie F) :
 **seul volume `/app/data`** par liens (`src/content` → `data/contenu`,
 `extensions` → `data/extensions`, `.releases` → `data/releases` ; dossier
 déjà monté à part = ancien `docker-compose.yml`, laissé tel quel) ; `VOLUME`,
-`HEALTHCHECK` (`/__maintenance`), images `amd64` + `arm64` (`release.yml`,
+`HEALTHCHECK` (`/__maintenance`) ; **mise à jour de l'image seule** par le
+bouton, sans `docker.sock` ni recréer le conteneur (`ZERUCMS_IMAGE_SEULE`
+posée par l'entrypoint) : `miseAJourImage()` d'`update.mjs` installe la
+version dans `<DATA_DIR>/modele/<X.Y.Z>/` (code, `node_modules`,
+`.releases/`, `.pret` en dernier), `start.mjs` + `scripts/versions-image.mjs`
+lancent la plus récente entre image et volume, écartent une version arrêtée
+avant le message `pret` de `serveur.mjs`, sauvegardent le contenu quand
+l'image a été remplacée (`en-ligne.json`), gardent deux versions ;
+superviseur = celui de l'image (rester compatible), ne pas augmenter
+`engines.node` sans nécessité ; test
+`.github/tests/mise-a-jour-image-seule.sh`), images `amd64` + `arm64` (`release.yml`,
 QEMU). Sans `SITE_URL` nulle part : adresse **provisoire**
 `http://localhost:<port>` (`ZERUCMS_ADRESSE_PROVISOIRE`), demandée par
 l'assistant d'installation (champ « Adresse du site ») puis modifiable dans
@@ -441,7 +452,7 @@ depot)` puis ouverture du module, dont le formulaire de création se remplit
   du nom, en fin de barre (pleine largeur, badge serveur juste avant).
   Pages, Activités, Actualités et Annonces (dans cet ordre, celui du registre) sont regroupées sous **Contenus ▾** (`menu: 'contenu'`,
   `ADMIN_MENUS` / `barEntries()` dans `modules.ts`, sous-liens côte à côte ;
-  un seul module visible du menu = bouton direct) ; de même Association, Charte graphique, Comptes, Sauvegardes et Site sous **Paramètres ▾**
+  un seul module visible du menu = bouton direct) ; de même Association, Charte graphique, Comptes, Sauvegardes, Site et Mise à jour sous **Paramètres ▾**
   (`menu: 'parametres'`).
 
 ### HTML des actualités
@@ -989,7 +1000,8 @@ réglages de la structure dans `src/content/rdv.yaml`.
 répondre). Ne déploie rien. Détail : [docs/ci.md](docs/ci.md).
 Job `mise-a-jour-docker` : images locales 0.0.1/0.0.2/0.0.3 (cassée),
 `./update.sh` sondé pendant la bascule (0.0.1 sous l'ancienne adresse
-d'image, migration vérifiée), version cassée refusée.
+d'image, migration vérifiée), version cassée refusée. Job
+`mise-a-jour-image-seule` : bouton de l'image seule de bout en bout.
 Tag `vX.Y.Z` (créé par `npm version` sur master) →
 `.github/workflows/release.yml` : contrôles du tag, CI (`workflow_call`),
 image `ghcr.io/<propriétaire>/<dépôt>` en minuscules, soit

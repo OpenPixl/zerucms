@@ -104,6 +104,9 @@ manuelles ne le sont jamais). Si la sauvegarde échoue, la mise à jour
 s'arrête sans rien changer ; `./update.sh --sans-sauvegarde` pour passer
 outre. Rien à faire de plus pour un·e novice : lancer `./update.sh` suffit.
 
+Même sauvegarde avec le bouton **Mettre à jour** de l'Espace Admin, et au
+démarrage d'une image Docker seule remplacée à la main.
+
 En ligne de commande, la même rotation : `./sauvegarde.sh "motif" --garder 5`.
 
 ## Déménager un site

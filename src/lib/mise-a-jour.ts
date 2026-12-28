@@ -1,6 +1,6 @@
 /**
- * Mise à jour du modèle depuis l'Espace Admin (module « Mise à jour », super
- * admin ; route `/api/admin/mise-a-jour`). Même logique que `./update.sh` en
+ * Mise à jour du modèle depuis l'Espace Admin (module « Mise à jour »,
+ * bureau et super admin ; route `/api/admin/mise-a-jour`). Même logique que `./update.sh` en
  * SSH : `scripts/update.mjs <version> --suivi`, lancé ici, qui reconnaît une
  * installation par git (modifications locales mises de côté) ou par archive.
  *
@@ -14,8 +14,11 @@
  * maintenance. Échec : le script a tout remis en place, la maintenance est
  * levée, le site n'a pas changé.
  *
- * Docker (le code est dans l'image) : pas de bouton, `./update.sh` sur le
- * serveur. Dernier résultat dans `<DATA_DIR>/publication/mise-a-jour.json`,
+ * Image Docker seule (NAS, `docker run` avec un volume) : même bouton, la
+ * version est installée dans le volume et lancée à la place de celle de
+ * l'image (`scripts/versions-image.mjs`). Docker avec le
+ * `docker-compose.yml` du modèle : pas de bouton, `./update.sh` sur le
+ * serveur (`NUMERIK_VERSION` y fixe la version). Dernier résultat dans `<DATA_DIR>/publication/mise-a-jour.json`,
  * sortie complète dans `mise-a-jour.log` ; journal `modele.mise-a-jour`.
  *
  * Code serveur uniquement.
@@ -33,7 +36,7 @@ import { readLot } from './publication-lot';
 import { canPublish, isPublishing, lancerTacheExclusive, restartServer, root, suiviDuBuild } from './site-build';
 
 /** Façon dont le site est installé : décide de ce que le bouton peut faire. */
-export type ModeInstallation = 'git' | 'archive' | 'docker' | 'dev';
+export type ModeInstallation = 'git' | 'archive' | 'image' | 'docker' | 'dev';
 
 export interface ResultatMiseAJour {
 	etat: 'en-cours' | 'reussie' | 'echec';
@@ -61,6 +64,7 @@ const fichierLog = () => join(dataDir(), 'publication', 'mise-a-jour.log');
 
 export function modeInstallation(): ModeInstallation {
 	if (import.meta.env.DEV) return 'dev';
+	if (process.env.ZERUCMS_IMAGE_SEULE) return 'image';
 	if (existsSync('/.dockerenv') || process.env.ZERUCMS_DOCKER) return 'docker';
 	return existsSync(join(root(), '.git')) ? 'git' : 'archive';
 }

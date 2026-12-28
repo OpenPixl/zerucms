@@ -185,6 +185,8 @@ await buildIfNeeded();
 process.env.ASTRO_NODE_AUTOSTART = 'disabled';
 ({ handler } = await import(pathToFileURL(join(root, 'dist/server/entry.mjs')).href));
 log('site prêt.');
+// Image Docker seule : le superviseur garde cette version (scripts/start.mjs).
+process.send?.('pret');
 // Fin du redémarrage qui suit une restauration ou de la préparation (ou reste
 // d'un serveur arrêté en cours de route). Une maintenance manuelle (Espace
 // Admin) est gardée.

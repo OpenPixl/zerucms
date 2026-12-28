@@ -262,15 +262,15 @@ On reste connecté·e **14 jours** sur cet appareil (prolongé à chaque visite)
   serveur de test, modifications visibles aussitôt, sans reconstruction.
 - **Bureau seulement** : quand une version plus récente du modèle est
   publiée, un badge bleu **Mise à jour X.Y.Z** apparaît avant ce badge.
-  Pour le **super admin**, un clic ouvre le module **« Mise à jour »** :
+  Un clic ouvre le module **« Mise à jour »** :
   nouveautés, puis **Mettre à jour vers X.Y.Z** (confirmé en deux clics).
   Le contenu est sauvegardé, le site passe en maintenance quelques minutes
   (page avec barre de progression) puis revient seul dans sa nouvelle
   version ; en cas d'échec, il reste tel qu'il était et le module dit
   pourquoi. Des fichiers du modèle modifiés sur le serveur sont mis de côté
-  (liste affichée, rien n'est perdu). Site sous Docker : `./update.sh` sur
-  le serveur. Pour le reste du bureau, un clic ouvre les nouveautés
-  (Release GitHub) ([mise-a-jour.md](mise-a-jour.md)). Le site fonctionne
+  (liste affichée, rien n'est perdu). Image Docker seule
+  (NAS) : même bouton. Site installé avec le `docker-compose.yml` du
+  modèle : `./update.sh` sur le serveur. Détail : [mise-a-jour.md](mise-a-jour.md). Le site fonctionne
   normalement en attendant. Le
   badge **Production** (ou **Développement**) affiche la version en place
   (ex. « Production v0.2.0 »), visible du bureau seulement.
@@ -280,7 +280,7 @@ On reste connecté·e **14 jours** sur cet appareil (prolongé à chaque visite)
   clic les affiche côte à côte, juste en dessous (fermé par un clic ailleurs
   ou **Échap**). Avec le droit d'en voir un seul, il a son propre bouton.
 - **Paramètres ▾** (bureau) regroupe de même **Association**, **Comptes**,
-  **Sauvegardes** et **Site** (mode maintenance).
+  **Sauvegardes**, **Site** (mode maintenance) et **Mise à jour**.
 - **Maintenance** (pastille rouge) : le site est en maintenance pour les
   visiteurs ; un clic ouvre le module **Site** pour la lever.
 - Premier bouton de **Contenus ▾** : **Ajouter un contenu**. Une

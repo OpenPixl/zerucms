@@ -9,6 +9,9 @@
 #   /app/extensions   → /app/data/extensions   (extensions installées)
 #   /app/.releases    → /app/data/releases     (versions construites)
 #
+# S'y ajoute /app/data/modele : versions du modèle installées par le bouton
+# « Mettre à jour » de l'Espace Admin (scripts/versions-image.mjs).
+#
 # Un dossier déjà monté à part (ancien docker-compose.yml : ./src/content,
 # ./extensions, ./.releases) est laissé tel quel. Les versions construites
 # restent sous /app : `dist/server/entry.mjs` y retrouve `node_modules`.
@@ -52,5 +55,12 @@ relier() {
 relier src/content contenu
 relier extensions extensions
 relier .releases releases
+
+# Image seule (tout dans le volume) : les mises à jour se font depuis l'Espace
+# Admin, dans /app/data/modele (cf. scripts/versions-image.mjs). Avec des
+# dossiers montés à part (docker-compose.yml du modèle), c'est ./update.sh.
+if [ -L /app/src/content ] && [ -L /app/extensions ] && [ -L /app/.releases ]; then
+	export DATA_DIR ZERUCMS_IMAGE_SEULE=/app
+fi
 
 exec "$@"

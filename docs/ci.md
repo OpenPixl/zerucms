@@ -33,6 +33,10 @@ Deux tâches indépendantes, lancées en parallèle :
 2. **Image Docker** — `docker build` du `Dockerfile` (sans publier l'image),
    puis **démarrage d'un conteneur** comme sur un serveur : le site doit être
    construit par `scripts/start.mjs` et répondre en moins de 5 minutes.
+3. **Mise à jour de l'image seule** — `.github/tests/mise-a-jour-image-seule.sh` :
+   le bouton « Mettre à jour » de bout en bout (réussite, conteneur recréé,
+   versions cassées, image plus récente), voir
+   [mise-a-jour.md](mise-a-jour.md#image-docker-seule-bouton-de-lespace-admin).
 
 Publication d'une version (tag `vX.Y.Z`) : `.github/workflows/release.yml`
 réutilise cette CI puis publie l'image et la Release — voir
