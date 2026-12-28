@@ -127,6 +127,18 @@ jobs:
           docker logs site
           exit 1
 
+  mise-a-jour-image-seule:
+    name: Mise à jour de l'image seule (bouton)
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      # Réussite, conteneur recréé, version cassée, version qui ne démarre
+      # pas, image plus récente : cf. docs/mise-a-jour.md.
+      - name: Mises à jour par l'Espace Admin
+        run: .github/tests/mise-a-jour-image-seule.sh
+
   mise-a-jour-docker:
     name: Mise à jour Docker (update.sh)
     runs-on: ubuntu-latest

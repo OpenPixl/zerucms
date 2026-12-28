@@ -1,12 +1,13 @@
 <script setup lang="ts">
 /**
- * Module « Mise à jour » (super admin seul, ouvert aussi par le badge
+ * Module « Mise à jour » (bureau et super admin, ouvert aussi par le badge
  * « Mise à jour X.Y.Z » de la barre) : version du site et dernière version
  * publiée, bouton « Mettre à jour » confirmé en deux clics. Le site passe en
  * maintenance (page avec barre de progression) puis redémarre sur la
  * nouvelle version ; on rejoint cette page aussitôt. Serveur : route
  * `/api/admin/mise-a-jour`, logique `src/lib/mise-a-jour.ts` (même script
- * que `./update.sh`). Docker : consigne seulement (mise à jour sur le serveur).
+ * que `./update.sh`). Image Docker seule (NAS) : même bouton. Docker avec
+ * docker-compose.yml du modèle : consigne seulement (`./update.sh`).
  */
 import { computed, inject, onMounted, ref } from 'vue';
 import { ApiError, miseAJourApi } from '../client';
@@ -29,6 +30,7 @@ const installation = computed(
 		({
 			git: 'installé avec git (Node.js)',
 			archive: 'installé sans git (Node.js)',
+			image: 'installé avec Docker',
 			docker: 'installé avec Docker',
 			dev: 'serveur de développement',
 		})[etat.value?.mode ?? 'archive'],
@@ -149,7 +151,7 @@ const dateFr = (iso: string) =>
 			</template>
 		</template>
 
-		<p class="mt-4 text-xs font-light text-gray-500">
+		<p v-if="etat.mode === 'git' || etat.mode === 'archive'" class="mt-4 text-xs font-light text-gray-500">
 			Aussi possible sur le serveur, dans le dossier du site : <code>./update.sh</code> (même procédure).
 		</p>
 	</template>

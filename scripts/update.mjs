@@ -43,7 +43,16 @@
  * 5. `npm ci` puis construction à côté ;
  * 6. échec en 5 → code d'origine restauré, `npm ci`, rien n'a changé.
  *
- * Fin (les deux cas) : redémarrage par `UPDATE_RESTART` (.env, ex.
+ * **Image Docker seule** (`ZERUCMS_IMAGE_SEULE`, bouton de l'Espace Admin) :
+ * le code de l'image n'est pas touché, la version est installée dans le
+ * volume (`<DATA_DIR>/modele/<X.Y.Z>/`, cf. scripts/versions-image.mjs) :
+ * téléchargement, contrôles (Node de l'image, place libre), sauvegarde,
+ * `npm ci`, construction. Échec = dossier supprimé, rien n'a changé.
+ *
+ * `UPDATE_ARCHIVES` (tests) : adresse ou dossier où prendre `vX.Y.Z.tar.gz`
+ * au lieu de GitHub.
+ *
+ * Fin (dans tous les cas) : redémarrage par `UPDATE_RESTART` (.env, ex.
  * « systemctl restart monsite ») ou consigne affichée : au redémarrage,
  * `serveur.mjs` trouve la version déjà construite et bascule sans
  * reconstruire. Avec `--suivi` (bouton de l'Espace Admin), le serveur qui a
@@ -56,10 +65,11 @@
 
 import { spawnSync } from 'node:child_process';
 import { existsSync } from 'node:fs';
-import { cp, mkdir, mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, statfs, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
 import { RELEASES_DIR, releaseStamp } from './releases.mjs';
+import { PRET, dossierModele, menageVersions, nodeSuffisant, noterEnLigne, racineImage, relierDonnees } from './versions-image.mjs';
 
 const root = resolve(process.env.SITE_ROOT || process.cwd());
 // Le Node qui exécute ce script d'abord dans le PATH : `npm` (et le `node`
@@ -94,8 +104,8 @@ function echec(message) {
 	console.error(`✗ ${message}`);
 	process.exit(1);
 }
-function run(command, args, env = {}) {
-	const result = spawnSync(command, args, { cwd: root, stdio: 'inherit', env: { ...process.env, ...env } });
+function run(command, args, env = {}, cwd = root) {
+	const result = spawnSync(command, args, { cwd, stdio: 'inherit', env: { ...process.env, PWD: cwd, ...env } });
 	return result.status === 0;
 }
 /** Commande silencieuse : sortie rendue, rien d'affiché. */
@@ -132,14 +142,14 @@ function sauvegarderContenu() {
 }
 
 /** Construit la version à côté du site en ligne ; `false` si elle ne se construit pas (dossier retiré). */
-async function construire(cible) {
+async function construire(cible, dossier = root) {
 	const release = releaseStamp();
 	etape(`Construction de la version ${cible} à côté du site en ligne (${RELEASES_DIR}/${release})`, 30);
-	if (run('npm', ['run', '-s', 'build'], { ASTRO_OUT_DIR: join(RELEASES_DIR, release) })) {
+	if (run('npm', ['run', '-s', 'build'], { ASTRO_OUT_DIR: join(RELEASES_DIR, release) }, dossier)) {
 		etape(`Version ${cible} construite`, 92);
 		return true;
 	}
-	await rm(join(root, RELEASES_DIR, release), { recursive: true, force: true });
+	await rm(join(dossier, RELEASES_DIR, release), { recursive: true, force: true });
 	return false;
 }
 
@@ -237,6 +247,28 @@ async function miseAJourGit() {
 	terminer(cible);
 }
 
+/** Télécharge l'archive des sources de la version visée dans `fichier`. */
+async function telecharger(fichier) {
+	const base = process.env.UPDATE_ARCHIVES || `https://github.com/${REPO}/archive/refs/tags`;
+	etape(`Téléchargement de la version ${tag.slice(1)}`, 3);
+	console.log(`  ${base}/${tag}.tar.gz`);
+	if (base.startsWith('/')) return copyFile(join(base, `${tag}.tar.gz`), fichier);
+	// Coupure passagère (GitHub, box) : quelques essais avant d'abandonner.
+	const essais = 4;
+	for (let essai = 1; essai <= essais; essai++) {
+		try {
+			const response = await fetch(`${base}/${tag}.tar.gz`);
+			if (response.ok) return await writeFile(fichier, Buffer.from(await response.arrayBuffer()));
+			if (response.status < 500) echec(`version ${tag} introuvable (HTTP ${response.status}).`);
+			console.error(`  essai ${essai}/${essais} : HTTP ${response.status}`);
+		} catch (err) {
+			console.error(`  essai ${essai}/${essais} : ${err.cause?.message ?? err.message}`);
+		}
+		if (essai < essais) await new Promise((r) => setTimeout(r, essai * 5000));
+	}
+	echec('Téléchargement impossible : vérifiez la connexion à Internet de l’appareil qui héberge le site, puis réessayez. Rien n’a été changé.');
+}
+
 // ── Installation par archive (ni Docker ni git) ──────────────────────────────
 async function miseAJourArchive() {
 	if (!lire('npm', ['--version']).ok) echec('la commande npm est introuvable sur ce serveur : rien n’a été changé.');
@@ -246,12 +278,8 @@ async function miseAJourArchive() {
 	await mkdir(nouvelle);
 	let archive = archiveArg && resolve(archiveArg);
 	if (!archive) {
-		const url = `https://github.com/${REPO}/archive/refs/tags/${tag}.tar.gz`;
-		etape(`Téléchargement de ${url}`, 3);
-		const response = await fetch(url);
-		if (!response.ok) echec(`version ${tag} introuvable (HTTP ${response.status}).`);
 		archive = join(work, 'archive.tar.gz');
-		await writeFile(archive, Buffer.from(await response.arrayBuffer()));
+		await telecharger(archive);
 	}
 	if (!run('tar', ['-xzf', archive, '-C', nouvelle, '--strip-components=1'])) echec(`archive illisible : ${archive}`);
 	const cible = await version(nouvelle);
@@ -303,5 +331,60 @@ async function miseAJourArchive() {
 	terminer(cible);
 }
 
-if (existsSync(join(root, '.git'))) await miseAJourGit();
+// ── Image Docker seule : version installée dans le volume ───────────────────
+/** Place demandée : code et dépendances (~500 Mo), cache de npm, site construit. */
+const PLACE_REQUISE = 1.5e9;
+
+async function miseAJourImage() {
+	const dataDir = resolve(process.env.DATA_DIR);
+	const modele = dossierModele(dataDir);
+	const cible = tag.slice(1);
+	const dossier = join(modele, cible);
+	const travail = join(modele, '.travail');
+
+	// Restes d'une mise à jour interrompue et versions qui ne servent plus ;
+	// celle en ligne reste (celle de l'image n'est pas ici).
+	menageVersions(dataDir, [actuelle]);
+	await mkdir(travail, { recursive: true });
+	const annuler = async (raison) => {
+		await rm(dossier, { recursive: true, force: true });
+		await rm(travail, { recursive: true, force: true });
+		echec(`${raison} Le site reste en version ${actuelle}, rien n’a été changé.`);
+	};
+
+	const { bavail, bsize } = await statfs(modele);
+	if (bavail * bsize < PLACE_REQUISE) {
+		await annuler(`Il n’y a pas assez de place sur le disque : ${Math.floor((bavail * bsize) / 1e6)} Mo libres, il en faut ${PLACE_REQUISE / 1e6}. Supprimez des fichiers sur l’appareil qui héberge le site, puis réessayez.`);
+	}
+
+	const archive = join(travail, 'archive.tar.gz');
+	await telecharger(archive);
+	// Directement à sa place définitive : la construction note des chemins complets.
+	await mkdir(dossier, { recursive: true });
+	if (!run('tar', ['-xzf', archive, '-C', dossier, '--strip-components=1'])) await annuler('Le téléchargement est incomplet : réessayez.');
+	if ((await version(dossier)) !== cible) await annuler(`L’archive ne contient pas la version ${cible}.`);
+	if (!nodeSuffisant(dossier)) {
+		await annuler(`La version ${cible} demande une image Docker plus récente : dans l’application Docker de votre appareil (NAS, Portainer…), téléchargez la dernière image ghcr.io/openpixl/zerucms puis recréez le conteneur avec le même dossier de données. Le contenu est conservé.`);
+	}
+	// Comme dans l'image (.dockerignore) : Tailwind sauterait les dossiers ignorés par git.
+	await rm(join(dossier, '.gitignore'), { force: true });
+	relierDonnees(dossier, dataDir);
+
+	sauvegarderContenu();
+
+	etape('Installation des dépendances', 12);
+	// `--include=dev` : NODE_ENV=production dans l'image, la construction a besoin de tout.
+	const npm = ['ci', '--include=dev', '--no-audit', '--no-fund', '--cache', join(travail, 'npm')];
+	if (!run('npm', npm, {}, dossier)) await annuler('Le téléchargement des composants de la nouvelle version a échoué : vérifiez la connexion à Internet, puis réessayez.');
+	await rm(travail, { recursive: true, force: true });
+	if (!(await construire(cible, dossier))) await annuler(`La version ${cible} n’a pas pu être préparée avec le contenu de votre site.`);
+
+	await writeFile(join(dossier, PRET), new Date().toISOString());
+	// Sauvegarde déjà faite : pas de seconde au redémarrage.
+	noterEnLigne(dataDir, cible);
+	terminer(cible);
+}
+
+if (racineImage()) await miseAJourImage();
+else if (existsSync(join(root, '.git'))) await miseAJourGit();
 else await miseAJourArchive();

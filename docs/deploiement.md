@@ -592,7 +592,7 @@ passez à la [partie D](#partie-d--paramétrer-le-site-dans-le-navigateur).
 
 ### E7. Mettre à jour
 
-Depuis l'Espace Admin (super admin) : badge **« Mise à jour X.Y.Z »** →
+Depuis l'Espace Admin (bureau ou super admin) : badge **« Mise à jour X.Y.Z »** →
 **Mettre à jour**. Passenger relance l'application tout seul à la fin.
 
 Ou en SSH :
@@ -696,6 +696,7 @@ volume** (ou ce dossier), et sauvegardez-le.
 | `sauvegardes/` | archives du module « Sauvegardes » |
 | `installation/` | adresse du site et clés saisies dans l'assistant, `AUTH_SECRET` généré |
 | `releases/` | versions construites du site (rien à y faire) |
+| `modele/` | versions installées par le bouton « Mettre à jour », deux au plus, environ 500 Mo chacune (rien à y faire) |
 
 Remplacer le conteneur (nouvelle image, réglage changé) avec le même volume
 ne perd rien et ne reconstruit pas le site si rien n'a changé.
@@ -727,11 +728,32 @@ puis indiquez l'adresse `https://…` dans **Paramètres → Site → Adresse**.
 
 ### F6. Mettre à jour
 
-Pour l'instant : téléchargez la nouvelle image et recréez le conteneur
-**avec le même volume** (`docker compose pull && docker compose up -d`, ou
-« Recréer » / « Mettre à jour » dans l'interface du NAS). Au démarrage, le
-site est reconstruit pour la nouvelle version, page de préparation à
-l'appui. Pensez à faire une sauvegarde avant (module « Sauvegardes »).
+**Depuis le site, sans aucune commande** : connecté·e avec un compte du
+bureau (ou le compte super admin de l'installation), cliquez sur le badge **« Mise à jour
+X.Y.Z »** de la barre, puis sur **Mettre à jour**. Votre contenu est
+sauvegardé, le site affiche une page de maintenance quelques minutes, puis
+revient dans sa nouvelle version. En cas de problème, il reste (ou
+revient) tout seul dans la version précédente.
+
+À prévoir : 1,5 Go libres sur le disque et une connexion à Internet. Le
+conteneur n'est ni arrêté ni recréé, il n'y a rien à toucher dans
+l'interface du NAS.
+
+> **Conteneur créé avec la 0.5.36 ou une version plus ancienne** : le bouton
+> n'y est pas encore. Remplacez l'image **une dernière fois** à la main,
+> comme ci-dessous.
+
+**En remplaçant l'image** : téléchargez la nouvelle image et recréez le
+conteneur **avec le même volume** (`docker compose pull && docker compose up
+-d`, ou « Recréer » / « Mettre à jour » dans l'interface du NAS). Le contenu
+est sauvegardé au démarrage, puis le site est reconstruit. À faire de temps
+en temps (une ou deux fois par an) pour les correctifs du système contenu
+dans l'image, ou quand le bouton le demande (nouvelle version de Node.js).
+
+Le conteneur lance toujours la version **la plus récente** entre celle de
+l'image et celle installée par le bouton. Pour revenir volontairement à une
+version plus ancienne : supprimez le dossier `modele/` du volume, puis
+recréez le conteneur avec l'image voulue.
 
 ### En cas de problème (image seule)
 
@@ -793,11 +815,15 @@ l'Espace Admin au quotidien : [guide-espace-benevoles.md](guide-espace-benevoles
 Quand une nouvelle version est publiée, un badge **« Mise à jour X.Y.Z »**
 apparaît dans la barre de l'Espace Admin.
 
-**Avec Node.js** : connecté·e en super admin, cliquez sur le badge puis
+**Avec Node.js** : connecté·e avec un compte du bureau, cliquez sur le badge puis
 **Mettre à jour** — ou `./update.sh` dans le dossier du site
 ([B6](#b6-mettre-à-jour-nodejs)).
 
-**Avec Docker**, depuis le dossier du site :
+**Avec l'image Docker seule** (NAS, un seul volume) : le même bouton
+**Mettre à jour** ([F6](#f6-mettre-à-jour)).
+
+**Avec Docker et le `docker-compose.yml` du modèle** (partie A), depuis le
+dossier du site :
 
 ```bash
 ./update.sh             # dernière version

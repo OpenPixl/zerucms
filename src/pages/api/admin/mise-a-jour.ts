@@ -1,5 +1,5 @@
 /**
- * Mise à jour du modèle depuis l'Espace Admin (super admin seul, garde dans
+ * Mise à jour du modèle depuis l'Espace Admin (bureau et super admin, garde dans
  * `src/middleware.ts` ; logique `src/lib/mise-a-jour.ts`) :
  *  - GET : `{ mode, version, bloquee, dernier }` (installation git / archive /
  *          Docker, versions en ligne et publiée, raison d'attendre, dernier résultat) ;
