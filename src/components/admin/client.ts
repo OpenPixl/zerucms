@@ -9,6 +9,7 @@ import type { TypeChamp } from '../../plugins/champs';
 import type { Association } from '../../lib/association';
 import type { AuthGroup } from '../../lib/auth/groups';
 import type { LinkToggle, ThemeColors } from '../../config/site';
+import type { ReglageConfidentialite } from '../../lib/coordonnees-masquees';
 import type { ReglageSombre } from '../../lib/mode-sombre';
 import type { PiedResolu, ReglagePied } from '../../lib/pied';
 import type { Diffusion } from '../../lib/diffusion';
@@ -762,6 +763,15 @@ export interface AdresseSiteEtat {
 export const adresseSiteApi = {
 	get: () => request<AdresseSiteEtat>('GET', '/api/admin/adresse-site'),
 	changer: (adresse: string) => request<{ ok: true; adresse: string }>('PUT', '/api/admin/adresse-site', { adresse }),
+};
+
+/** E-mails et téléphones masqués aux robots, module « Site » : cf. src/pages/api/admin/confidentialite.ts. */
+export type { ReglageConfidentialite };
+export const confidentialiteApi = {
+	get: () =>
+		request<{ reglage: ReglageConfidentialite; status: PublishStatus; availability: { ok: boolean; reason?: string } }>('GET', '/api/admin/confidentialite'),
+	update: (reglage: ReglageConfidentialite, options?: SaveOptions) =>
+		request<SaveResult>('PUT', saveUrl('/api/admin/confidentialite', options), reglage),
 };
 
 /** Modifications enregistrées sans publier (lot en attente). */

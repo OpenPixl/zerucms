@@ -12,9 +12,13 @@ import {
 } from '../../../lib/grist-asso/grist';
 import { isBulletinEnabled, signBulletinToken } from '../lib/bulletin';
 import { json, toNumberOrNull } from '../../../lib/http';
+import { limiter } from '../../../lib/limite';
 import type { AdhesionResult, GroupeMembre } from '../../../lib/grist-asso/types';
 
 export const prerender = false;
+
+/** La réponse contient des noms, retrouvés par numéro de fiche : nombre d'appels limité. */
+const LIMITE = { parVisiteur: 40, parJour: 150, total: 500 };
 
 /**
  * Étape 2 — crée l'adhésion (table Adhesions) : membre + type de cotisation.
@@ -22,7 +26,10 @@ export const prerender = false;
  * Si le membre a déjà des personnes rattachées (Responsable_de), on les reporte
  * d'emblée dans Adhesions.Membres (cas renouvellement d'une adhésion multiple).
  */
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async (context) => {
+	const refus = limiter('cotisation', LIMITE, context);
+	if (refus) return refus;
+	const { request } = context;
 	const body = await request.json().catch(() => null);
 	if (!body || typeof body !== 'object') {
 		return json({ error: 'Requête invalide.' }, 400);

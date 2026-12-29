@@ -428,7 +428,7 @@ depot)` puis ouverture du module, dont le formulaire de création se remplit
   actualiser ») puis rechargement de la page, module rouvert
   (`reopenAfterReload` → `takeModuleToReopen` dans `AdminRoot`) ; page en
   404 (supprimée, déplacée) → `status.href` ou l'accueil.
-- Modules : Pages réservées (masqué pour qui a « Pages » : `replacedBy`), **Pages**, **Activités**, **Actualités**, **Annonces**, **Association** (bureau), **Charte graphique** (bureau, onglets), **Sauvegardes** (bureau ; restauration super admin : `SauvegardesModule.vue`, `scripts/sauvegarde.mjs`, routes `/api/admin/sauvegardes*`, docs/sauvegarde.md), **Site** (bureau, onglets Maintenance / E-mails / Adresse : mode maintenance + **compte e-mail** du site : SMTP saisi dans `SiteModule.vue` via `ConnexionPlugin.vue` prop `api` = `emailApi`, écrit dans `<DATA_DIR>/connexions/email.yaml` (mot de passe masqué), vérifié par `nodemailer`, e-mail de test ; `src/lib/email.ts` : `envoyerEmail({ a, sujet, texte, titre?, bouton?, raison?, html?, repondreA? })` pour tout envoi du site (mis en forme par `src/lib/email-modele.ts` : HTML aux couleurs de la charte, logo `images/logo.*` en PNG joint `cid:` (sinon le nom) + version texte, pied de page de la structure, EHLO = domaine du site, `Auto-Submitted` ; expéditeur d'un autre domaine que le compte signalé), `CHAMPS_EMAIL` ; route `/api/admin/email` garde `admin`, journal `email.connexion` / `email.test`), Comptes, Journal et **Plugins** (`exclusive`,
+- Modules : Pages réservées (masqué pour qui a « Pages » : `replacedBy`), **Pages**, **Activités**, **Actualités**, **Annonces**, **Association** (bureau), **Charte graphique** (bureau, onglets), **Sauvegardes** (bureau ; restauration super admin : `SauvegardesModule.vue`, `scripts/sauvegarde.mjs`, routes `/api/admin/sauvegardes*`, docs/sauvegarde.md), **Site** (bureau, onglets Maintenance / E-mails / Adresse / Confidentialité : mode maintenance + **compte e-mail** du site : SMTP saisi dans `SiteModule.vue` via `ConnexionPlugin.vue` prop `api` = `emailApi`, écrit dans `<DATA_DIR>/connexions/email.yaml` (mot de passe masqué), vérifié par `nodemailer`, e-mail de test ; `src/lib/email.ts` : `envoyerEmail({ a, sujet, texte, titre?, bouton?, raison?, html?, repondreA? })` pour tout envoi du site (mis en forme par `src/lib/email-modele.ts` : HTML aux couleurs de la charte, logo `images/logo.*` en PNG joint `cid:` (sinon le nom) + version texte, pied de page de la structure, EHLO = domaine du site, `Auto-Submitted` ; expéditeur d'un autre domaine que le compte signalé), `CHAMPS_EMAIL` ; route `/api/admin/email` garde `admin`, journal `email.connexion` / `email.test`), Comptes, Journal et **Plugins** (`exclusive`,
   `superadmin` seul ; Plugins : `PluginsModule.vue`, `src/lib/plugin-writer.ts`
   écrit `plugins.<id>` de `reglages.yaml` en place puis publie, activation
   refusée si un fichier `requis` du catalogue manque, `env` absentes
@@ -605,15 +605,33 @@ RSS, JSON-LD (`src/lib/seo.ts` : `Organization` + `WebSite` sur l'accueil,
 `src/pages/sitemap.xml.ts` (pages publiques seulement ; nouvelle page de
 service = l'y ajouter). Détail : [docs/referencement.md](docs/referencement.md).
 
-**Adresses e-mail masquées aux robots** : `src/lib/courriels-masques.ts`
-(`masquerCourriels`), appliqué par `src/middleware.ts` à toute réponse HTML
-(pages prérendues : au build) : dans le `<body>` (hors script, style,
-textarea, template), `href="mailto:…"` → `data-courriel` (adresse à
-l'envers en base64) et adresse du texte → `<span data-courriel>nom
-[arobase] domaine [point] fr</span>` ; script en ligne en fin de page
-(seulement s'il y a des adresses) qui remet adresse et `mailto:`. Le
-`<head>` n'est pas touché : jamais d'adresse e-mail dedans (JSON-LD sans
-`email`). Rien à faire dans les composants : écrire l'adresse normalement.
+**E-mails et téléphones masqués aux robots** : `src/lib/coordonnees-masquees.ts`
+(`masquerCoordonnees`), appliqué par `src/middleware.ts` à toute réponse HTML
+(pages prérendues : au build). `<body>` (hors script, style, textarea,
+template) : `href="mailto:…"` / `"tel:…"` → `data-masque` (à l'envers en
+base64), adresse ou numéro français du texte → `<span data-masque>` avec
+une forme lisible sans JavaScript (`[arobase]`, `[point]`), adresse d'un
+`title` / `aria-label` / `alt` → forme lisible ; script en ligne en fin de
+page qui remet tout. `<head>` (titre, descriptions, JSON-LD) et flux RSS :
+e-mails → forme lisible (`sansCourriels()`) ; le téléphone de la structure
+reste dans le JSON-LD (référencement local). Réglage `confidentialite:
+{ masquer: true, clic: false }` de `reglages.yaml` (`clic` = « Afficher
+l'e-mail » / « le numéro » au clic), module « Site », onglet Confidentialité
+(`site/Confidentialite.vue`, `src/lib/confidentialite-writer.ts`, route
+`/api/admin/confidentialite`, garde `admin`, publication ou lot, journal
+`site.confidentialite`). Rien à faire dans les composants : écrire la
+coordonnée normalement ; jamais de coordonnée dans les props d'un îlot
+(non masquées).
+
+**Données des adhérent·e·s** (routes publiques `/api/adhesion/*`) :
+requêtes du site seulement (`vientDuSite()`, middleware ; sauf `bulletin`),
+nombre d'appels limité par visiteur (`limiter()` de `src/lib/limite.ts` :
+`membres`, `membre` en renouvellement, `cotisation`, `co-membre` ; adresse
+IP = `adresseVisiteur()`, dernière adresse publique de `X-Forwarded-For`,
+complété par `scripts/serveur.mjs`). Recherche par nom
+(`src/lib/grist-asso/recherche.ts`) : 3 lettres, début des mots, commune
+pour les homonymes seulement, jamais d'année de naissance. Nouvelle route
+publique qui renvoie des noms = `limiter()`.
 
 ## Composants réutilisables
 

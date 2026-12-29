@@ -11,9 +11,13 @@ import {
 } from '../grist';
 import { membreFieldsForGrist, readGenre, validateMembrePayload } from '../membre-fields';
 import { isNonEmptyString, json, normalize } from '../../http';
+import { limiter } from '../../limite';
 import type { GroupeMembre, MembreCandidat, MembreEtat, MembreResult } from '../types';
 
 export const prerender = false;
+
+/** Recherches par nom + prénom exacts (elles renvoient l'état d'adhésion et le foyer). */
+const LIMITE = { parVisiteur: 40, parJour: 150, total: 500 };
 
 /** Indice de désambiguïsation (« né·e en 19•• · ville »), vide si rien d'exploitable. */
 function indiceOf(m: GristRecord): string {
@@ -132,7 +136,8 @@ async function retrouverMembre(nom: string, prenom: string): Promise<MembreResul
 }
 
 /** Étape 1 — création (nouveau) ou rapprochement (renouvellement) du membre. */
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async (context) => {
+	const { request } = context;
 	const body = await request.json().catch(() => null);
 	if (!body || typeof body !== 'object') {
 		return json({ error: 'Requête invalide.' }, 400);
@@ -145,6 +150,8 @@ export const POST: APIRoute = async ({ request }) => {
 			if (!isNonEmptyString(data.nom) || !isNonEmptyString(data.prenom)) {
 				return json({ error: 'Nom et prénom requis.' }, 400);
 			}
+			const refus = limiter('membre', LIMITE, context);
+			if (refus) return refus;
 			return json(await retrouverMembre(data.nom, data.prenom));
 		}
 

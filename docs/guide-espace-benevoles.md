@@ -1101,6 +1101,20 @@ encore payées ; une échéance dépassée est signalée en rouge.
 Ce n'est pas une protection : le contenu reste public (qui connaît le
 mécanisme peut passer) ; seul l'affichage est suspendu.
 
+### Protéger les e-mails et les téléphones des robots
+
+**Paramètres ▾** → module **Site** → onglet **Confidentialité** :
+
+- **Masquer les e-mails et les téléphones aux robots** (activé d'origine) :
+  rien ne change pour les visiteurs, mais les robots qui récoltent des
+  adresses ne les trouvent plus dans les pages, fiches des membres comprises.
+- **Cliquer pour afficher** (désactivé d'origine) : les pages montrent
+  « Afficher l'e-mail » ou « Afficher le numéro ». Plus efficace, au prix d'un
+  clic de plus.
+
+Le site est reconstruit à l'enregistrement. Aucune protection n'est totale :
+ne publiez que les coordonnées que la personne accepte de rendre publiques.
+
 ### Envoi des e-mails (bureau)
 
 **Paramètres ▾** → module **Site** → onglet **E-mails** : le compte avec

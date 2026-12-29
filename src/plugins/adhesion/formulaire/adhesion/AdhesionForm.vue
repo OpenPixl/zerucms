@@ -6,6 +6,7 @@ import SectionCotisation from './SectionCotisation.vue';
 import SectionMembres from './SectionMembres.vue';
 import SectionActivite from './SectionActivite.vue';
 import SectionRecap from './SectionRecap.vue';
+import { rechercheAssezLongue } from '../../../../lib/grist-asso/recherche';
 import type {
 	ActiviteOption,
 	ContactPayload,
@@ -348,14 +349,16 @@ async function retirerMembre(id: number) {
 }
 
 async function rechercherMembres(q: string) {
-	if (q.trim().length < 2) {
+	if (!rechercheAssezLongue(q)) {
 		resultatsRecherche.value = [];
 		return;
 	}
 	try {
+		error.value = '';
 		resultatsRecherche.value = await adhesionApi.rechercherMembres(q);
-	} catch {
+	} catch (e) {
 		resultatsRecherche.value = [];
+		error.value = messageOf(e);
 	}
 }
 

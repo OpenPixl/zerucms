@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from 'vue';
 import { membresApi } from '../../../lib/grist-asso/client';
+import { RECHERCHE_MIN, rechercheAssezLongue } from '../../../lib/grist-asso/recherche';
 import type { MembreRecherche, PresenceStatut, SeanceCourante } from '../../../lib/grist-asso/types';
 import { presenceApi } from './client';
 
@@ -38,12 +39,14 @@ try {
 const recherche = ref('');
 const candidats = ref<MembreRecherche[]>([]);
 const rechercheEnCours = ref(false);
+const erreurRecherche = ref('');
 let debounce: ReturnType<typeof setTimeout> | undefined;
 
 watch(recherche, (q) => {
 	clearTimeout(debounce);
 	const requete = q.trim();
-	if (requete.length < 2) {
+	erreurRecherche.value = '';
+	if (!rechercheAssezLongue(requete)) {
 		candidats.value = [];
 		return;
 	}
@@ -51,8 +54,9 @@ watch(recherche, (q) => {
 		rechercheEnCours.value = true;
 		try {
 			candidats.value = await membresApi.rechercherMembres(requete);
-		} catch {
+		} catch (e) {
 			candidats.value = [];
+			erreurRecherche.value = (e as Error).message;
 		} finally {
 			rechercheEnCours.value = false;
 		}
@@ -147,7 +151,7 @@ function message(s: SeanceCourante): string {
 		<div v-if="!membre" class="rounded-2xl border border-gray-100 bg-surface p-6 shadow-sm">
 			<h2 class="font-heading text-lg text-gray-900">Qui êtes-vous ?</h2>
 			<p class="mt-1 text-sm text-gray-600">
-				Tapez votre nom pour vous retrouver — on s'en souviendra la prochaine fois sur cet appareil.
+				Tapez votre nom ({{ RECHERCHE_MIN }} lettres au moins) pour vous retrouver — on s'en souviendra la prochaine fois sur cet appareil.
 			</p>
 			<input
 				v-model="recherche"
@@ -164,10 +168,12 @@ function message(s: SeanceCourante): string {
 						@click="choisirMembre(c)"
 					>
 						<span class="font-medium text-gray-900">{{ c.prenom }} {{ c.nom }}</span>
+						<span v-if="c.indice" class="text-gray-500"> — {{ c.indice }}</span>
 					</button>
 				</li>
 			</ul>
-			<p v-else-if="recherche.trim().length >= 2" class="mt-3 text-sm text-gray-500">
+			<p v-else-if="erreurRecherche" class="mt-3 message-erreur" role="alert">{{ erreurRecherche }}</p>
+			<p v-else-if="rechercheAssezLongue(recherche)" class="mt-3 text-sm text-gray-500">
 				Aucun résultat. Vérifiez l'orthographe ou contactez-nous.
 			</p>
 		</div>

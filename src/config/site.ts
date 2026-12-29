@@ -30,6 +30,7 @@ import {
 } from '../plugins/catalogue';
 import { STRUCTURES } from '../lib/structure';
 import { DEFAULT_SOMBRE, sombreCss, type ReglageSombre } from '../lib/mode-sombre';
+import { DEFAULT_CONFIDENTIALITE, type ReglageConfidentialite } from '../lib/coordonnees-masquees';
 import { piedCss, piedResolu, type ReglagePied } from '../lib/pied';
 
 export interface FormToggle {
@@ -121,6 +122,12 @@ const DEFAULTS = {
 		/** « Copier le lien » : à coller dans une publication (ex. au nom d'une Page Facebook, que la fenêtre de partage bloque). */
 		copy: true,
 	},
+
+	/**
+	 * E-mails et téléphones des pages (`src/lib/coordonnees-masquees.ts`) :
+	 * `masquer` = illisibles pour les robots ; `clic` = affichés au clic.
+	 */
+	confidentialite: { ...DEFAULT_CONFIDENTIALITE } as ReglageConfidentialite,
 
 	/**
 	 * Ouverture/fermeture des formulaires du site.
@@ -235,6 +242,7 @@ const overridesSchema = z
 		cta: linkSchema,
 		presence: linkSchema,
 		share: z.strictObject(Object.fromEntries(Object.keys(DEFAULTS.share).map((k) => [k, bool])) as Record<ShareKey, z.ZodBoolean>).partial(),
+		confidentialite: z.strictObject({ masquer: bool, clic: bool }).partial(),
 		forms: z.strictObject(Object.fromEntries(Object.keys(DEFAULTS.forms).map((k) => [k, formSchema])) as Record<FormKey, typeof formSchema>).partial(),
 		plugins: z.preprocess(
 			// Ancien plugin devenu extension (ex. `rdv`) : clé laissée par les sites existants, ignorée ;
@@ -290,6 +298,7 @@ export function parseReglages(text: string) {
 		cta: { ...DEFAULTS.cta, ...o.cta },
 		presence: { ...DEFAULTS.presence, ...o.presence },
 		share: { ...DEFAULTS.share, ...o.share },
+		confidentialite: { ...DEFAULTS.confidentialite, ...o.confidentialite } as ReglageConfidentialite,
 		forms: Object.fromEntries(
 			Object.entries(DEFAULTS.forms).map(([k, d]) => [k, { ...d, ...o.forms?.[k as FormKey] }]),
 		) as Record<FormKey, FormToggle>,

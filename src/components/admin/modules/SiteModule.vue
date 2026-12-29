@@ -7,7 +7,8 @@
  * continuent de voir le site. Serveur : route `/api/admin/maintenance`,
  * logique `scripts/maintenance.mjs` (aucune reconstruction du site).
  * Onglets (`FormTabs`) : Adresse (adresse publique `SITE_URL` :
- * `site/AdresseSite.vue`, route `/api/admin/adresse-site`), Maintenance et E-mails (**compte e-mail** du site (envoi d'e-mails : serveur SMTP,
+ * `site/AdresseSite.vue`, route `/api/admin/adresse-site`), Confidentialité
+ * (e-mails et téléphones masqués aux robots : `site/Confidentialite.vue`), Maintenance et E-mails (**compte e-mail** du site (envoi d'e-mails : serveur SMTP,
  * identifiants masqués, vérification, e-mail de test) : `ConnexionPlugin.vue`
  * avec `emailApi`, route `/api/admin/email`, logique `src/lib/email.ts`).
  */
@@ -16,11 +17,13 @@ import { ApiError, emailApi, installationApi, maintenanceApi, type MaintenanceEt
 import ConnexionPlugin from './plugins/ConnexionPlugin.vue';
 import FormTabs from '../FormTabs.vue';
 import AdresseSite from './site/AdresseSite.vue';
+import Confidentialite from './site/Confidentialite.vue';
 
 const TABS = [
 	{ id: 'maintenance', label: 'Maintenance', icon: 'fa-screwdriver-wrench' },
 	{ id: 'email', label: 'E-mails', icon: 'fa-envelope' },
 	{ id: 'adresse', label: 'Adresse', icon: 'fa-globe' },
+	{ id: 'confidentialite', label: 'Confidentialité', icon: 'fa-user-shield' },
 ] as const;
 const tab = ref<(typeof TABS)[number]['id']>('maintenance');
 import { ADMIN_CONTEXT, inputClass } from '../context';
@@ -250,5 +253,9 @@ const dateFr = (iso: string) =>
 
 	<section v-if="tab === 'adresse'" id="site-panel-adresse" role="tabpanel" aria-labelledby="site-tab-adresse">
 		<AdresseSite @session-expiree="sessionExpired" />
+	</section>
+
+	<section v-if="tab === 'confidentialite'" id="site-panel-confidentialite" role="tabpanel" aria-labelledby="site-tab-confidentialite">
+		<Confidentialite @session-expiree="sessionExpired" />
 	</section>
 </template>

@@ -2,6 +2,7 @@
 import { computed, reactive, ref } from 'vue';
 import MembreFields from './MembreFields.vue';
 import { hasErrors, validateMembre } from '../../lib/validation';
+import { rechercheAssezLongue } from '../../../../lib/grist-asso/recherche';
 import type { Genre, MembrePayload, MembreRecherche } from '../../../../lib/grist-asso/types';
 
 defineProps<{
@@ -133,7 +134,7 @@ defineExpose({ reset });
 					<input
 						v-model.trim="recherche"
 						type="search"
-						placeholder="Nom ou prénom…"
+						placeholder="Nom ou prénom (3 lettres au moins)…"
 						class="mt-1 champ"
 						@input="onRecherche"
 					/>
@@ -152,7 +153,7 @@ defineExpose({ reset });
 						</button>
 					</li>
 				</ul>
-				<p v-else-if="recherche.length >= 2" class="mt-3 text-sm text-gray-500">Aucun membre trouvé.</p>
+				<p v-else-if="rechercheAssezLongue(recherche)" class="mt-3 text-sm text-gray-500">Aucun membre trouvé.</p>
 				<button type="button" class="mt-4 text-sm text-gray-500 hover:text-primary" @click="panneau = 'aucun'">
 					Fermer la recherche
 				</button>

@@ -2,6 +2,8 @@
  * Authentification : renseigne `Astro.locals.user` sur chaque requête rendue
  * à la demande et garde les routes de l'Espace Admin :
  *  - `/api/auth/*`, `/api/admin/*` : requêtes du site lui-même uniquement ;
+ *  - `/api/adhesion/*` (sauf le bulletin PDF, ouvert par un lien signé) :
+ *    requêtes du site lui-même uniquement aussi ;
  *  - `/api/admin/*` : connexion obligatoire (401) ;
  *  - préfixes de `GUARDS` : groupe requis (403), `admin` / `superadmin`
  *    passent toujours, sauf garde `noAdmin` (journal, plugins : `superadmin` seul) ;
@@ -11,17 +13,18 @@
  * (`src/components/admin/AdminRoot.vue`) ; les pages de contenu restreintes
  * par `access:` sont contrôlées par `src/pages/[...slug].astro`.
  * Les pages prérendues (statiques) ne passent pas ici à l'exécution, mais
- * au build : leurs adresses e-mail y sont masquées comme celles des pages
- * rendues à la demande (`src/lib/courriels-masques.ts`).
+ * au build : leurs coordonnées (e-mails, téléphones) y sont masquées comme
+ * celles des pages rendues à la demande (`src/lib/coordonnees-masquees.ts`).
  */
 
 import { defineMiddleware } from 'astro:middleware';
 import { isAdmin } from './lib/auth/access';
 import type { AuthGroup } from './lib/auth/groups';
-import { isSameOrigin, jsonError } from './lib/auth/api';
+import { isSameOrigin, jsonError, vientDuSite } from './lib/auth/api';
 import { readSession } from './lib/auth/session';
 import { EXTENSIONS } from './lib/extensions';
-import { masquerCourriels } from './lib/courriels-masques';
+import { masquerCoordonnees } from './lib/coordonnees-masquees';
+import { site } from './config/site';
 
 /** Routes réservées à certains groupes (en plus de la connexion). Tenir aligné avec `ADMIN_MODULES`. */
 const GUARDS: { prefix: string; groups: AuthGroup[]; message: string; noAdmin?: true }[] = [
@@ -44,6 +47,7 @@ const GUARDS: { prefix: string; groups: AuthGroup[]; message: string; noAdmin?: 
 	{ prefix: '/api/admin/version', groups: ['admin'], message: 'Réservé au bureau.' },
 	{ prefix: '/api/admin/maintenance', groups: ['admin'], message: 'Le mode maintenance est réservé au bureau.' },
 	{ prefix: '/api/admin/adresse-site', groups: ['admin'], message: "L'adresse du site est réservée au bureau." },
+	{ prefix: '/api/admin/confidentialite', groups: ['admin'], message: 'La confidentialité du site est réservée au bureau.' },
 	{ prefix: '/api/admin/email', groups: ['admin'], message: 'Le compte e-mail du site est réservé au bureau.' },
 	{ prefix: '/api/admin/association', groups: ['admin'], message: "Les informations de l'association sont réservées au bureau." },
 	{ prefix: '/api/admin/charte', groups: ['admin'], message: 'La charte graphique est réservée au bureau.' },
@@ -59,11 +63,11 @@ const GUARDS: { prefix: string; groups: AuthGroup[]; message: string; noAdmin?: 
 	{ prefix: '/api/admin/menus-deroulants', groups: ['redacteur'], message: 'La gestion des menus déroulants est réservée aux rédacteur·rice·s.' },
 ];
 
-/** Pages HTML : adresses e-mail masquées aux robots (`courriels-masques.ts`). */
-async function sansCourrielsEnClair(response: Response): Promise<Response> {
+/** Pages HTML : e-mails et téléphones masqués aux robots (`coordonnees-masquees.ts`). */
+async function sansCoordonneesEnClair(response: Response): Promise<Response> {
 	if (!response.headers.get('content-type')?.includes('text/html') || !response.body) return response;
 	const html = await response.text();
-	const masque = masquerCourriels(html);
+	const masque = masquerCoordonnees(html, site.confidentialite);
 	const headers = new Headers(response.headers);
 	headers.delete('content-length');
 	return new Response(masque, { status: response.status, statusText: response.statusText, headers });
@@ -74,13 +78,18 @@ function startsWithSegment(path: string, prefix: string): boolean {
 }
 
 export const onRequest = defineMiddleware(async (context, next) => {
-	if (context.isPrerendered) return sansCourrielsEnClair(await next());
+	if (context.isPrerendered) return sansCoordonneesEnClair(await next());
 
 	const path = context.url.pathname.replace(/\/+$/, '') || '/';
 	const isAuthApi = startsWithSegment(path, '/api/auth') || startsWithSegment(path, '/api/admin');
 	if (isAuthApi && !isSameOrigin(context)) {
 		// Souvent : site ouvert à une autre adresse que SITE_URL (IP, 127.0.0.1…).
 		console.warn(`[admin] requête refusée (origine) : ${context.request.method} ${path} depuis ${context.request.headers.get('origin') ?? context.request.headers.get('sec-fetch-site') ?? 'origine inconnue'}`);
+		return jsonError('Requête refusée.', 403);
+	}
+
+	// Données des adhérent·e·s : pas d'appel direct depuis un autre site ou un robot simple.
+	if (startsWithSegment(path, '/api/adhesion') && path !== '/api/adhesion/bulletin' && !vientDuSite(context)) {
 		return jsonError('Requête refusée.', 403);
 	}
 
@@ -98,7 +107,7 @@ export const onRequest = defineMiddleware(async (context, next) => {
 		}
 	}
 
-	const response = await sansCourrielsEnClair(await next());
+	const response = await sansCoordonneesEnClair(await next());
 	// Contenu personnalisé : jamais mis en cache par un proxy partagé.
 	if (user) response.headers.set('Cache-Control', 'private, no-store');
 	return response;

@@ -59,6 +59,14 @@ share:
   facebook: true
   copy: true # « Copier le lien »
 
+# E-mails et téléphones des pages, protégés des robots qui les récoltent.
+#   masquer  true = masqués aux robots, visibles des visiteurs (conseillé)
+#   clic     true = affichés seulement quand le visiteur clique
+# Modifiable depuis l’Espace Admin : Paramètres → Site, onglet Confidentialité.
+confidentialite:
+  masquer: true
+  clic: false
+
 # Plugins : volets du site à activer ou non (true / false). Tous inactifs
 # sur un site neuf : on les choisit dans l'assistant d'installation, puis
 # dans le module « Plugins » de l'Espace Admin. Changer une valeur demande

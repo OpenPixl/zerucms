@@ -158,7 +158,9 @@ soit une instance externe dont l'URL est renseignée dans `.env`. Voir
 Le jeton du bulletin est un cas particulier d'un besoin plus large : **aucune
 route `/api/adhesion/*` n'authentifie aujourd'hui l'appelant** (on peut créer un
 membre, rejouer un `adhesionId`, et surtout **rechercher des membres par nom**
-via `/api/adhesion/membres`).
+via `/api/adhesion/membres`). Depuis fin 2026, ces routes n'acceptent que les
+requêtes du site et limitent le nombre d'appels qui renvoient des noms
+(`src/lib/limite.ts`) : un frein aux robots, pas une authentification.
 
 La généralisation cohérente serait un **jeton de parcours signé**, émis à la
 création du membre (étape 1), portant les IDs que le serveur a accordés à ce
