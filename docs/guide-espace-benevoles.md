@@ -616,6 +616,13 @@ blocs :
 4. **Bibliothèque de pages du site** : les pages fournies par le site
    (Activités, Actualités, Contact) désactivées, avec un bouton **Activer**.
 
+**Préparer une page sans l'afficher** : décochez **Publiée** dans le
+formulaire (onglet Informations) avant d'enregistrer. La page porte la mention
+« brouillon » dans la liste et reste absente du site. Quand elle est prête,
+cliquez sur **Publier** dans sa ligne ; l'icône œil barré d'une page en ligne
+fait l'inverse (**Retirer du site**, rien n'est supprimé). « Plus tard »
+regroupe le changement avec les autres modifications à publier.
+
 **Nouvelle page** : choisir d'abord le type —
 
 - **Page simple** : du texte mis en forme (titres `##`, listes, liens,
@@ -1100,6 +1107,20 @@ encore payées ; une échéance dépassée est signalée en rouge.
 
 Ce n'est pas une protection : le contenu reste public (qui connaît le
 mécanisme peut passer) ; seul l'affichage est suspendu.
+
+### Protéger les e-mails et les téléphones des robots
+
+**Paramètres ▾** → module **Site** → onglet **Confidentialité** :
+
+- **Masquer les e-mails et les téléphones aux robots** (activé d'origine) :
+  rien ne change pour les visiteurs, mais les robots qui récoltent des
+  adresses ne les trouvent plus dans les pages, fiches des membres comprises.
+- **Cliquer pour afficher** (désactivé d'origine) : les pages montrent
+  « Afficher l'e-mail » ou « Afficher le numéro ». Plus efficace, au prix d'un
+  clic de plus.
+
+Le site est reconstruit à l'enregistrement. Aucune protection n'est totale :
+ne publiez que les coordonnées que la personne accepte de rendre publiques.
 
 ### Envoi des e-mails (bureau)
 

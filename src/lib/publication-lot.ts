@@ -34,6 +34,8 @@ export interface LotChange {
 	label: string;
 	/** Page concernée (badge « À publier » dans les listes des modules). */
 	href?: string;
+	/** Page absente du site une fois le lot publié (brouillon) : pas de lien vers elle dans le résultat. */
+	horsLigne?: boolean;
 }
 
 /** Dossiers de travail de la publication (`news-writer.ts`), jamais copiés ni remplacés. */

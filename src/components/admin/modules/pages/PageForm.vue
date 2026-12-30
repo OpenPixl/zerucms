@@ -74,6 +74,7 @@ const form = reactive({
 	type: editing?.type ?? ('classique' as PageInput['type']),
 	title: editing?.title ?? '',
 	description: editing?.description ?? '',
+	isPublish: editing?.isPublish ?? true,
 	placement: (editing ? emplacementOf(editing) : 'menu') as Emplacement,
 	/** Position dans le menu de navigation : `racine` (lien direct) ou `dropdown:<dossier>`. */
 	menuPosition: editing && editing.placement.kind === 'dropdown' ? placementKey(editing.placement) : 'racine',
@@ -143,6 +144,7 @@ async function pickMarkdown(entree: File[] | Depot | undefined) {
 		type: page.type,
 		title: page.title,
 		description: page.description,
+		isPublish: page.isPublish,
 		menuLabel: page.menuLabel,
 		imageCredit: page.imageCredit,
 		body: page.body,
@@ -185,6 +187,7 @@ async function downloadFile() {
 					type: form.type,
 					title: form.title,
 					description: form.description,
+					isPublish: form.isPublish,
 					menu: form.placement === 'reservee' ? null : { show: form.placement === 'menu', label: form.menuLabel },
 					pied: form.placement === 'pied',
 					imageCredit: form.imageCredit,
@@ -269,6 +272,7 @@ async function submit(event: Event) {
 			slug: slug.value,
 			title: form.title,
 			description: form.description,
+			isPublish: form.isPublish,
 			type: form.type,
 			// Position décidée par le serveur (dernière à la création ou en changeant d'emplacement).
 			menu: { show: form.placement === 'menu', order: editing?.menu.order ?? 0, label: form.menuLabel },
@@ -400,6 +404,11 @@ const groupChoices = ASSIGNABLE_GROUPS.map((g) => ({ value: g, label: AUTH_GROUP
 					<SeoLength :text="form.description" kind="description" />
 					<p class="champ-aide">Affichée sous le titre et dans les moteurs de recherche.</p>
 				</div>
+
+				<label class="flex items-center gap-2 text-sm text-gray-700">
+					<input v-model="form.isPublish" type="checkbox" class="rounded border-gray-300" />
+					<span>Publiée <span class="font-light text-gray-500">(décochée : brouillon, absente du site ; à publier ensuite depuis la liste des pages)</span></span>
+				</label>
 
 				<!-- Emplacement -->
 				<fieldset class="space-y-3 rounded-xl bg-gray-100 p-4">

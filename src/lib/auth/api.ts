@@ -30,6 +30,19 @@ export function isSameOrigin({ request, url }: Pick<APIContext, 'request' | 'url
 	return origin === url.origin;
 }
 
+/**
+ * Comme `isSameOrigin`, pour les routes publiques : un navigateur ancien
+ * n'envoie ni `Sec-Fetch-Site` ni, pour une lecture, `Origin` — la page
+ * d'origine (`Referer`) suffit alors.
+ */
+export function vientDuSite(context: Pick<APIContext, 'request' | 'url'>): boolean {
+	if (isSameOrigin(context)) return true;
+	const { headers } = context.request;
+	if (headers.get('sec-fetch-site') || headers.get('origin')) return false;
+	const page = headers.get('referer');
+	return Boolean(page && URL.canParse(page) && new URL(page).origin === context.url.origin);
+}
+
 /** Corps JSON (objet) de la requête, ou `null` s'il est absent / invalide. */
 export async function readJson(request: Request): Promise<Record<string, unknown> | null> {
 	try {

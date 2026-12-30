@@ -12,8 +12,12 @@ import {
 } from '../../../lib/grist-asso/grist';
 import { membreFieldsForGrist, validateMembrePayload } from '../../../lib/grist-asso/membre-fields';
 import { json } from '../../../lib/http';
+import { limiter } from '../../../lib/limite';
 
 export const prerender = false;
+
+/** La réponse contient des noms, retrouvés par numéro de fiche : nombre d'appels limité. */
+const LIMITE = { parVisiteur: 40, parJour: 150, total: 500 };
 
 /** Ajoute un id à une RefList si absent, puis renvoie le tableau. */
 function withId(ids: number[], id: number): number[] {
@@ -25,7 +29,10 @@ function withId(ids: number[], id: number): number[] {
  * - crée l'enregistrement Membres si `membreExistantId` absent
  * - l'ajoute à Adhesions.Membres et à Membres[responsable].Responsable_de
  */
-export const POST: APIRoute = async ({ request }) => {
+export const POST: APIRoute = async (context) => {
+	const refus = limiter('co-membre', LIMITE, context);
+	if (refus) return refus;
+	const { request } = context;
 	const body = await request.json().catch(() => null);
 	if (!body || typeof body !== 'object') {
 		return json({ error: 'Requête invalide.' }, 400);

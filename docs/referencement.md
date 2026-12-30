@@ -14,7 +14,7 @@ régler par association. Code : `src/lib/seo.ts`,
 | Adresse canonique | `SeoHead.astro` | `<link rel="canonical">` sur toutes les pages, domaine = `SITE_URL` |
 | Aperçus de partage | `SeoHead.astro` | Open Graph + `twitter:card` partout ; image = celle de la page, sinon photo d'accueil, sinon logo (hors SVG), recadrée 1,91:1 |
 | Flux RSS signalé | `SeoHead.astro` | `<link rel="alternate" type="application/rss+xml">` vers `/rss.xml` |
-| Données structurées (JSON-LD) | `src/lib/seo.ts` | Accueil : `Organization` (nom, adresse, téléphone, logo, réseaux sociaux ; pas d’email, masqué aux robots : `src/lib/courriels-masques.ts`) + `WebSite` ; fil d'Ariane : `BreadcrumbList` ; actualité : `NewsArticle` |
+| Données structurées (JSON-LD) | `src/lib/seo.ts` | Accueil : `Organization` (nom, adresse, téléphone, logo, réseaux sociaux ; pas d’email, masqué aux robots : `src/lib/coordonnees-masquees.ts`) + `WebSite` ; fil d'Ariane : `BreadcrumbList` ; actualité : `NewsArticle` |
 | Pages exclues | prop `noindex` des layouts | Pages réservées, `/je-participe` |
 | Titre et description de l'accueil | `index.astro` ← `getSitePage('accueil')` | Section « Référencement » de l'Accueil (module « Pages ») ; défaut `{{association.nom}}` / `{{association.description}}` |
 | Longueur conseillée | `src/components/admin/SeoLength.vue` | Sous les titres et descriptions des formulaires (pages, pages du site, actualités, activités) : titre 15–60, description 120–160 caractères, « · nom de l'asso » compté ; repère, jamais bloquant |
@@ -23,6 +23,27 @@ régler par association. Code : `src/lib/seo.ts`,
 Nouvelle page `.astro` : passer `title`, `description` (et `breadcrumbs`) au
 layout ; `image` et `jsonLd` facultatifs. Nouvelle page de service à
 référencer : l'ajouter dans `sitemap.xml.ts`.
+
+## E-mails et téléphones masqués aux robots
+
+`src/lib/coordonnees-masquees.ts`, appliqué à toutes les pages : la
+coordonnée n'est pas en clair dans le code de la page, un petit script la
+remet pour le visiteur. Sans JavaScript : « contact [arobase] exemple [point]
+fr ». Descriptions, titre, données structurées et flux RSS : e-mails sous
+cette forme aussi. Le téléphone de la structure reste dans les données
+structurées de l'accueil, utiles au référencement local.
+
+Réglages (module « Site », onglet Confidentialité, ou `reglages.yaml`) :
+
+```yaml
+confidentialite:
+  masquer: true # défaut
+  clic: false   # true = « Afficher l'e-mail » / « Afficher le numéro » au clic
+```
+
+Seuls les numéros français sont reconnus dans un texte ; un lien `tel:` est
+masqué quel que soit le numéro. Un robot qui se comporte comme un navigateur
+lit ce qu'un visiteur lit : aucune protection n'est totale.
 
 ## À faire sur le serveur
 

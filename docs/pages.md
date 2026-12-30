@@ -63,6 +63,9 @@ Deux mécanismes coexistent :
 
 ### Détails
 
+- **Brouillon** : `isPublish: false` = page absente du site (404, menu, pied
+  de page, plan du site, pages réservées), filtrée en un seul endroit,
+  `getContentPages()` ; défaut : publiée. Toujours visible dans le module.
 - **Hors menu mais accessible** : omettre le bloc `menu:` ou mettre
   `show: false`.
 - **Pied de page** (liens du bas : mentions légales, CGV, statuts…) :
@@ -297,7 +300,13 @@ ajoute la modification au lot en attente, publié plus tard en une fois :
   (`saveMenuOrder()` : liste complète du niveau exigée, positions
   renumérotées 0, 10, 20… dans `menu.order`, `_group.md` et
   `_pages-site.md`, une seule transaction et une seule publication).
-- Routes : `GET/POST /api/admin/pages`, `GET/PUT/DELETE /api/admin/pages/<chemin>`,
+- **Publier / Retirer du site** : bouton de chaque ligne (`PageRow.vue`,
+  `ConfirmIconButton`, tout de suite ou « Plus tard » = lot) →
+  `PATCH /api/admin/pages/<chemin>` `{ isPublish }` (`setPagePublished()` :
+  seul `isPublish` change dans l'en-tête, pages `.mdx` comprises ; journal
+  `page.publication` / `page.retrait`). Aussi : case « Publiée » du formulaire,
+  `isPublish` du fichier `.md`.
+- Routes : `GET/POST /api/admin/pages`, `GET/PUT/PATCH/DELETE /api/admin/pages/<chemin>`,
   `POST /api/admin/menus-deroulants`, `PUT/DELETE /api/admin/menus-deroulants/<dossier>`,
   `PUT /api/admin/pages-du-site/<id>`, `PUT /api/admin/ordre-menu` ; chaque
   action est consignée au journal.

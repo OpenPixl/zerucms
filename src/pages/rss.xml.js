@@ -1,6 +1,8 @@
 import rss from '@astrojs/rss';
 import { getAllNews } from '../lib/news';
 import { association } from '../lib/association';
+import { sansCourriels } from '../lib/coordonnees-masquees';
+import { site } from '../config/site';
 
 export async function GET(context) {
 	const articles = await getAllNews();
@@ -13,7 +15,8 @@ export async function GET(context) {
 		trailingSlash: false,
 		items: articles.map((article) => ({
 			title: article.title,
-			description: article.excerpt,
+			// Le flux est lu tel quel par les robots : pas d'adresse e-mail en clair.
+			description: site.confidentialite.masquer && article.excerpt ? sansCourriels(article.excerpt) : article.excerpt,
 			pubDate: new Date(article.publishAt),
 			link: article.href,
 			categories: article.tag ? [article.tag] : [],

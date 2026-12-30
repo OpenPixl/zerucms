@@ -128,5 +128,7 @@ lancer 0.9.5
 attendre
 verifier 0.9.5 echec
 [ "$(sauvegardes)" = $((avant + 1)) ] || echec "sauvegarde attendue avant la nouvelle image"
+# Ménage fait par le superviseur une fois le site en ligne (~500 Mo à effacer).
+for _ in $(seq 60); do docker exec $NOM test -e /app/data/modele/0.9.2 || break; sleep 1; done
 docker exec $NOM test ! -e /app/data/modele/0.9.2 || echec "0.9.2 aurait dû être supprimée du volume"
 ok "image 0.9.5 plus récente : elle reprend la main, contenu sauvegardé avant"

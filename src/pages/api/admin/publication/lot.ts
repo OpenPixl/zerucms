@@ -25,7 +25,7 @@ export const POST: APIRoute = withErrors(async ({ locals }) => {
 	const changes = await readLot();
 	if (changes.length === 0) return jsonError('Aucune modification en attente de publication.', 409);
 	const label = changes.length === 1 ? changes[0].label : `${changes.length} modifications en attente`;
-	const started = await publish({ label, href: changes.length === 1 ? changes[0].href : undefined, by: locals.user! });
+	const started = await publish({ label, href: changes.length === 1 && !changes[0].horsLigne ? changes[0].href : undefined, by: locals.user! });
 	if (!started.started) return jsonError(started.reason!, 409);
 	return json({ ok: true, label }, 202);
 });

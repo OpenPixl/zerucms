@@ -19,6 +19,8 @@ export interface ImportedPage {
 	type: PageKind;
 	title: string;
 	description: string;
+	/** `false` = brouillon, absente du site. */
+	isPublish: boolean;
 	/** `undefined` = pas de bloc `menu:` dans le fichier (le formulaire garde son choix). */
 	menuShow?: boolean;
 	menuLabel: string;
@@ -34,7 +36,7 @@ export interface ImportedPage {
 }
 
 /** Clés du frontmatter reprises ; les autres sont signalées puis ignorées. */
-const KNOWN = ['title', 'description', 'type', 'menu', 'pied', 'imageCredit', 'blocs', 'sections', 'cover'];
+const KNOWN = ['title', 'description', 'isPublish', 'type', 'menu', 'pied', 'imageCredit', 'blocs', 'sections', 'cover'];
 /** Clés connues du site mais réglées dans le formulaire (emplacement, photo…). */
 const SET_IN_FORM: Record<string, string> = {
 	access: "l'accès se règle avec l'emplacement « Page réservée »",
@@ -47,6 +49,7 @@ export function pageMarkdownFile(page: {
 	type: PageKind;
 	title: string;
 	description: string;
+	isPublish: boolean;
 	menu: { show: boolean; label: string } | null;
 	/** Lien du bas du pied de page (la position reste réglée dans le module). */
 	pied?: boolean;
@@ -63,6 +66,7 @@ export function pageMarkdownFile(page: {
 		{
 			title: page.title,
 			description: page.description,
+			isPublish: page.isPublish ? undefined : false,
 			type: page.type === 'enrichie' ? 'enrichie' : undefined,
 			menu: page.menu ? { show: page.menu.show, ...(page.menu.label ? { label: page.menu.label } : {}) } : undefined,
 			pied: page.pied ? { show: true } : undefined,
@@ -101,6 +105,7 @@ export function parsePageMarkdown(source: string, photo?: PhotoDeposee): { page?
 			type,
 			title: text(data.title),
 			description: text(data.description),
+			isPublish: data.isPublish !== false,
 			menuShow: menu ? menu.show === true : undefined,
 			menuLabel: text(menu?.label),
 			piedShow: pied?.show === true,
@@ -119,6 +124,7 @@ contenu: page
 title: "Titre de la page"
 description: "Une ou deux phrases, affichées sous le titre et dans les moteurs de recherche."
 # Facultatif — retirer les « # » en début de ligne pour activer :
+# isPublish: false        # brouillon : page absente du site
 # menu:
 #   show: true            # false = page accessible par son adresse, hors du menu
 #   label: "Libellé court dans le menu"
@@ -204,6 +210,7 @@ title: "Titre de la page"
 description: "Une ou deux phrases, affichées sous le titre et dans les moteurs de recherche."
 type: enrichie
 # Facultatif — retirer les « # » en début de ligne pour activer :
+# isPublish: false        # brouillon : page absente du site
 # menu:
 #   show: true
 #   label: "Libellé court dans le menu"

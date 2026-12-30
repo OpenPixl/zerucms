@@ -9,6 +9,7 @@ import type { TypeChamp } from '../../plugins/champs';
 import type { Association } from '../../lib/association';
 import type { AuthGroup } from '../../lib/auth/groups';
 import type { LinkToggle, ThemeColors } from '../../config/site';
+import type { ReglageConfidentialite } from '../../lib/coordonnees-masquees';
 import type { ReglageSombre } from '../../lib/mode-sombre';
 import type { PiedResolu, ReglagePied } from '../../lib/pied';
 import type { Diffusion } from '../../lib/diffusion';
@@ -159,6 +160,8 @@ export interface PageInput {
 	slug: string;
 	title: string;
 	description: string;
+	/** `false` = brouillon, absente du site. */
+	isPublish: boolean;
 	/** `classique` = page simple (texte + blocs) ; `enrichie` = page composée de sections. */
 	type: 'classique' | 'enrichie';
 	/** Sections d'une page enrichie (catalogue `src/lib/home-modules.ts`). */
@@ -334,6 +337,9 @@ export const pagesApi = {
 		request<SaveResult>('POST', saveUrl('/api/admin/pages', options), { page, cover: cover ?? undefined }),
 	update: (path: string, page: PageInput, cover: CoverUpdate, options?: SaveOptions) =>
 		request<SaveResult>('PUT', saveUrl(`/api/admin/pages/${path}`, options), { page, cover }),
+	/** Publie la page ou la retire du site (brouillon). */
+	setPublished: (path: string, isPublish: boolean, options?: SaveOptions) =>
+		request<SaveResult>('PATCH', saveUrl(`/api/admin/pages/${path}`, options), { isPublish }),
 	remove: (path: string, options?: SaveOptions) =>
 		request<SaveResult>('DELETE', saveUrl(`/api/admin/pages/${path}`, options), { confirm: path }),
 };
@@ -762,6 +768,15 @@ export interface AdresseSiteEtat {
 export const adresseSiteApi = {
 	get: () => request<AdresseSiteEtat>('GET', '/api/admin/adresse-site'),
 	changer: (adresse: string) => request<{ ok: true; adresse: string }>('PUT', '/api/admin/adresse-site', { adresse }),
+};
+
+/** E-mails et téléphones masqués aux robots, module « Site » : cf. src/pages/api/admin/confidentialite.ts. */
+export type { ReglageConfidentialite };
+export const confidentialiteApi = {
+	get: () =>
+		request<{ reglage: ReglageConfidentialite; status: PublishStatus; availability: { ok: boolean; reason?: string } }>('GET', '/api/admin/confidentialite'),
+	update: (reglage: ReglageConfidentialite, options?: SaveOptions) =>
+		request<SaveResult>('PUT', saveUrl('/api/admin/confidentialite', options), reglage),
 };
 
 /** Modifications enregistrées sans publier (lot en attente). */

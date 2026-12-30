@@ -173,7 +173,20 @@ const enPreparation = (_req, res) => {
 	res.writeHead(503, { 'content-type': 'text/plain; charset=utf-8', 'retry-after': '30', 'cache-control': 'no-store' });
 	res.end('Site en cours de préparation, réessayez dans un instant.');
 };
-const server = createServer(porteMaintenance((req, res) => (handler ?? enPreparation)(req, res), { dataDir, nom: () => nomAssociation(root) }));
+/**
+ * Adresse réelle de la connexion ajoutée à la fin de `X-Forwarded-For`, comme
+ * le ferait un proxy : l'en-tête reçu peut être inventé par le visiteur quand
+ * aucun proxy ne précède (cf. `adresseVisiteur()` de src/lib/limite.ts).
+ */
+const noterAdresse = (req) => {
+	const recu = req.headers['x-forwarded-for'];
+	req.headers['x-forwarded-for'] = [recu, req.socket.remoteAddress].filter(Boolean).join(', ');
+};
+const traiter = (req, res) => {
+	noterAdresse(req);
+	return (handler ?? enPreparation)(req, res);
+};
+const server = createServer(porteMaintenance(traiter, { dataDir, nom: () => nomAssociation(root) }));
 await new Promise((ok, ko) => {
 	server.once('error', ko);
 	server.listen(port, host, ok);

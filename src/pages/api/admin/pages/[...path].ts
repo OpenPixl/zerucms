@@ -4,6 +4,8 @@
  *  - PUT    : `{ page, cover: { action: keep|remove|replace, type?, data? } }`
  *             → nouvelle version (l'adresse change si l'emplacement ou
  *             l'adresse changent), site reconstruit, tout remis en place si échec ;
+ *  - PATCH  : `{ isPublish }` → page publiée ou retirée du site (brouillon),
+ *             bouton de la liste ; le reste de la page ne change pas ;
  *  - DELETE : `{ confirm: <chemin> }` → page supprimée, site reconstruit.
  */
 import type { APIRoute } from 'astro';
@@ -13,7 +15,7 @@ import { json, jsonError, readJson, withErrors } from '../../../../lib/auth/api'
 import { publishBlocked, publishChange } from '../../../../lib/admin-publish';
 import { readCover } from '../../../../lib/admin-cover';
 import { blocPhotoUrls as blocPhotoUrlsDe } from '../../../../lib/bloc-images';
-import { deletePage, readPageInput, readPageSource, savePage, type CoverChange } from '../../../../lib/page-writer';
+import { deletePage, readPageInput, readPageSource, savePage, setPagePublished, type CoverChange } from '../../../../lib/page-writer';
 import { sectionPhotos, type HomeModule } from '../../../../lib/home-modules';
 
 export const prerender = false;
@@ -42,7 +44,8 @@ export const PUT: APIRoute = withErrors(async ({ params, request, locals }) => {
 		coverChange = { action: 'replace', data: cover.data! };
 	}
 
-	const result = await savePage(readPageInput(body.page), path, coverChange);
+	const input = readPageInput(body.page);
+	const result = await savePage(input, path, coverChange);
 	if (!result.applied) return jsonError(result.errors.join(' '), result.errors[0]?.includes('introuvable') ? 404 : 422);
 	return publishChange({
 		request,
@@ -51,7 +54,29 @@ export const PUT: APIRoute = withErrors(async ({ params, request, locals }) => {
 		subject: result.title!,
 		label: `Modification : ${result.title}`,
 		href: `/${result.path}`,
-		message: result.path !== path ? `adresse : /${path} → /${result.path}` : undefined,
+		horsLigne: !input.isPublish,
+		message: [result.path !== path ? `adresse : /${path} → /${result.path}` : '', input.isPublish ? '' : 'brouillon'].filter(Boolean).join(' · ') || undefined,
+		applied: result.applied,
+	});
+});
+
+export const PATCH: APIRoute = withErrors(async ({ params, request, locals }) => {
+	const path = String(params.path ?? '');
+	const blocked = await publishBlocked(request);
+	if (blocked) return blocked;
+	const isPublish = (await readJson(request))?.isPublish;
+	if (typeof isPublish !== 'boolean') return jsonError('État de publication manquant.');
+
+	const result = await setPagePublished(path, isPublish);
+	if (!result.applied) return jsonError(result.errors.join(' '), result.errors[0]?.includes('introuvable') ? 404 : 409);
+	return publishChange({
+		request,
+		user: locals.user!,
+		action: isPublish ? 'page.publication' : 'page.retrait',
+		subject: result.title!,
+		label: `${isPublish ? 'Page publiée' : 'Page retirée du site'} : ${result.title}`,
+		href: `/${path}`,
+		horsLigne: !isPublish,
 		applied: result.applied,
 	});
 });

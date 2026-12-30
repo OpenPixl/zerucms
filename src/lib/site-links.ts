@@ -83,7 +83,7 @@ export async function listSiteLinks(): Promise<SiteLinkGroup[]> {
 			links: pages.map((p) => ({
 				title: p.title,
 				href: `/${p.path}`,
-				...(reserved(p.path) ? { note: 'réservée aux bénévoles' } : {}),
+				...(!p.isPublish ? { note: 'brouillon' } : reserved(p.path) ? { note: 'réservée aux bénévoles' } : {}),
 			})),
 		},
 	];

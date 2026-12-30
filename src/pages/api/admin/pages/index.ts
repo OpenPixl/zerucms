@@ -47,7 +47,8 @@ export const POST: APIRoute = withErrors(async ({ request, locals }) => {
 	const cover = readCover(body.cover);
 	if (cover.error) return jsonError(cover.error);
 
-	const result = await savePage(readPageInput(body.page), null, cover.data ? { action: 'replace', data: cover.data } : { action: 'keep' });
+	const input = readPageInput(body.page);
+	const result = await savePage(input, null, cover.data ? { action: 'replace', data: cover.data } : { action: 'keep' });
 	if (!result.applied) return jsonError(result.errors.join(' '), 422);
 	return publishChange({
 		request,
@@ -56,6 +57,8 @@ export const POST: APIRoute = withErrors(async ({ request, locals }) => {
 		subject: result.title!,
 		label: `Page : ${result.title}`,
 		href: `/${result.path}`,
+		horsLigne: !input.isPublish,
+		message: input.isPublish ? undefined : 'brouillon',
 		applied: result.applied,
 	});
 });
