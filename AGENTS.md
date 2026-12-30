@@ -195,7 +195,9 @@ Fonctionnement technique :
   `isPublish: false` (écarté par `getContentPages()`, donc absent partout),
   bouton « Publier » / « Retirer du site » de `PageRow.vue` → `PATCH
   /api/admin/pages/<chemin>` (`setPagePublished()`), case « Publiée » du
-  formulaire ; emplacement racine / menu déroulant / réservée ; menus déroulants =
+  formulaire, aperçu pour les personnes connectées
+  `/espace-benevoles/apercu/<chemin>` (`getPageOuBrouillon()`, dernière
+  version construite) ; emplacement racine / menu déroulant / réservée ; menus déroulants =
   `_group.md`, un seul niveau, suppression si vide. Vocabulaire : « menu »
   = menu de navigation (frontmatter `menu:`), « menu déroulant » = groupe
   type « Association » (code : `dropdown`). **Pages du site** :

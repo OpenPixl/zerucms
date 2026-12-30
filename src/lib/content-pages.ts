@@ -141,6 +141,15 @@ export async function getContentPages(): Promise<ContentPage[]> {
 	return entries.map(toPage).sort((a, b) => a.slug.localeCompare(b.slug));
 }
 
+/**
+ * Page publiée ou en brouillon, par son chemin : pour le seul aperçu réservé
+ * aux personnes connectées (`src/pages/espace-benevoles/apercu/`).
+ */
+export async function getPageOuBrouillon(slug: string): Promise<{ page: ContentPage; brouillon: boolean } | null> {
+	const [entry] = await getCollection('pages', ({ id }) => id === slug);
+	return entry ? { page: toPage(entry), brouillon: !entry.data.isPublish } : null;
+}
+
 /** Contenu rendu d'une page : composant `Content` et titres (sommaire). */
 export async function renderPage(page: ContentPage) {
 	return render(page.entry);

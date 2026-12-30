@@ -300,6 +300,13 @@ ajoute la modification au lot en attente, publié plus tard en une fois :
   (`saveMenuOrder()` : liste complète du niveau exigée, positions
   renumérotées 0, 10, 20… dans `menu.order`, `_group.md` et
   `_pages-site.md`, une seule transaction et une seule publication).
+- **Aperçu d'un brouillon** : œil de sa ligne →
+  `/espace-benevoles/apercu/<chemin>`
+  (`src/pages/espace-benevoles/apercu/[dossier]/[...page].astro`, à la
+  demande ; `getPageOuBrouillon()`) : toute personne connectée (brouillon
+  d'une page réservée : ses groupes), 401 sans révéler si la page existe,
+  redirection si elle est publiée. Montre la dernière version **construite** :
+  « Enregistrer sans publier » n'y paraît qu'après la publication (signalé).
 - **Publier / Retirer du site** : bouton de chaque ligne (`PageRow.vue`,
   `ConfirmIconButton`, tout de suite ou « Plus tard » = lot) →
   `PATCH /api/admin/pages/<chemin>` `{ isPublish }` (`setPagePublished()` :

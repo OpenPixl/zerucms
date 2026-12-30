@@ -619,7 +619,12 @@ blocs :
 **Préparer une page sans l'afficher** : décochez **Publiée** dans le
 formulaire (onglet Informations) avant d'enregistrer. La page porte la mention
 « brouillon » dans la liste et reste absente du site. Quand elle est prête,
-cliquez sur **Publier** dans sa ligne ; l'icône œil barré d'une page en ligne
+cliquez sur **Publier** dans sa ligne. L'icône **œil** d'un brouillon ouvre son
+**aperçu**, mis en page comme sur le site : toute personne connectée peut le
+voir (vous pouvez envoyer l'adresse à un·e collègue qui a un compte), personne
+d'autre. L'aperçu montre la page après « Enregistrer et publier » (elle reste en
+brouillon) ; avec « Enregistrer sans publier », il attend la prochaine
+publication. L'icône œil barré d'une page en ligne
 fait l'inverse (**Retirer du site**, rien n'est supprimé). « Plus tard »
 regroupe le changement avec les autres modifications à publier.
 
