@@ -32,10 +32,15 @@ export interface Client {
 
 export type ClientSaisie = Omit<Client, 'id'>;
 
-export interface Prestation {
+/** Ligne de la table Grist `Services` (`lib/catalogue.ts`). */
+export interface ServiceCatalogue {
 	id: number;
+	/** Adresse de la fiche du site ; vide = réservé aux devis. */
+	fiche: string;
 	libelle: string;
 	description: string;
+	/** Prix à fixer dans chaque devis. */
+	surDevis: boolean;
 	prixUnitaire: number;
 	unite: string;
 }

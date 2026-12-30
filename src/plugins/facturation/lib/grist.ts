@@ -9,8 +9,9 @@
  */
 import { GRIST_API_KEY, GRIST_API_KEY_FACTURATION, GRIST_BASE_URL, GRIST_DOC_ID_FACTURATION } from 'astro:env/server';
 import { clientGrist } from '../../../lib/grist-client';
+import type { Tarif } from '../../../lib/tarif';
 
-export { GristError, dateDepuisGrist, dateVersGrist } from '../../../lib/grist-client';
+export { GristError, dateDepuisGrist, dateVersGrist, type GristRecord } from '../../../lib/grist-client';
 
 export const grist = clientGrist(() => ({
 	url: GRIST_BASE_URL,
@@ -21,7 +22,7 @@ export const grist = clientGrist(() => ({
 
 export const TABLES = {
 	clients: 'Clients',
-	prestations: 'Prestations',
+	services: 'Services',
 	devis: 'Devis',
 	factures: 'Factures',
 	lignes: 'Lignes',
@@ -40,7 +41,15 @@ export const COLS = {
 		notes: 'Notes',
 		creeLe: 'Cree_le',
 	},
-	prestation: { libelle: 'Libelle', description: 'Description', prixUnitaire: 'Prix_unitaire', unite: 'Unite', active: 'Active' },
+	service: {
+		fiche: 'Fiche', // adresse de la fiche du site ; vide = réservé aux devis
+		libelle: 'Libelle',
+		description: 'Description',
+		tarif: 'Tarif', // Choice : TARIFS_GRIST
+		prixUnitaire: 'Prix_unitaire',
+		unite: 'Unite',
+		active: 'Active',
+	},
 	devis: {
 		numero: 'Numero',
 		client: 'Client', // Ref:Clients
@@ -79,6 +88,9 @@ export const COLS = {
 		montant: 'Montant',
 	},
 } as const;
+
+/** Choix de la colonne `Services.Tarif`. */
+export const TARIFS_GRIST: Record<Tarif, string> = { fixe: 'Prix fixe', 'a-partir': 'À partir de', devis: 'Sur devis' };
 
 /** Date du jour à Paris (yyyy-mm-dd). */
 export const aujourdhui = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Paris' }).format(new Date());

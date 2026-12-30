@@ -49,15 +49,31 @@ Créer un document avec ces tables et colonnes (identifiants exacts ; seul
 | `Notes` | Text | |
 | `Cree_le` | Date | |
 
-### `Prestations` (catalogue, tenu dans Grist)
+### `Services` (catalogue des devis et factures)
 
 | Colonne | Type | Remarque |
 | --- | --- | --- |
+| `Fiche` | Text | adresse de la fiche du site (`formation`) ; vide = réservé aux devis |
 | `Libelle` | Text | |
-| `Description` | Text | affichée dans la demande de devis |
-| `Prix_unitaire` | Numeric | en euros |
+| `Description` | Text | résumé de la fiche |
+| `Tarif` | Choice | `Prix fixe`, `À partir de`, `Sur devis` (ou vide) |
+| `Prix_unitaire` | Numeric | en euros ; 0 pour « Sur devis » |
 | `Unite` | Text | heure, forfait, jour… |
 | `Active` | Toggle | décochée = plus proposée |
+
+- **`Fiche` remplie** : ligne écrite par le site, la fiche fait référence. Un
+  changement fait dans Grist est remplacé à la synchronisation suivante ; fiche
+  supprimée ou retirée du site = `Active` décochée, ligne jamais supprimée.
+- **`Fiche` vide** : ligne à vous (déplacement, majoration…), jamais modifiée
+  par le site. Proposée dans les devis et factures du module ; sur `/devis`,
+  seulement si le site n'a aucun service publié.
+- **Quand** : au démarrage du serveur, donc après chaque publication (pas en
+  développement), et à l'ouverture du module « Facturation ». Seules les
+  différences sont écrites. Page « Services » désactivée : catalogue laissé
+  tel quel. Table absente ou incomplète : avertissement dans le module, devis
+  et factures restent utilisables.
+- Les devis et factures déjà enregistrés gardent leurs prix.
+- Prix des fiches = prix nets, sans TVA (franchise en base, seul régime géré).
 
 ### `Devis`
 
@@ -122,16 +138,17 @@ Créer un document avec ces tables et colonnes (identifiants exacts ; seul
 - **Demande en ligne** (`/devis`) : client retrouvé par email (coordonnées
   complétées, jamais effacées) ou créé ; devis « Demande » avec les
   services cochés (fiches du site, `src/content/activites/` ; aucune = table
-  `Prestations`), prix lu dans la fiche, jamais dans le navigateur ; champ piège anti-robots ; 5 demandes par quart
+  `Services`), prix lu dans la fiche, jamais dans le navigateur ; champ piège anti-robots ; 5 demandes par quart
   d'heure et par adresse IP.
 
 ## Fichiers
 
 - `plugin.ts` (routes, variables), `lib/config.ts` (`facturation.yaml`),
   `lib/grist.ts` (tables, colonnes ; client `src/lib/grist-client.ts`),
+  `lib/catalogue.ts` (table `Services` tenue à jour d'après les fiches),
   `lib/documents.ts` (règles), `lib/pdf.ts` (gabarit PDF), `lib/types.ts`
   (types et calculs partagés avec le navigateur).
-- `api/` : `prestations`, `demande` (public) ; `admin/api/` : `index` (GET),
+- `api/` : `services`, `demande` (public) ; `admin/api/` : `index` (GET),
   `clients`, `devis`, `factures` (POST avec `action`), `pdf`.
 - `admin/` : `FacturationModule.vue`, `DocumentForm.vue`,
   `LignesEditeur.vue`, `ClientForm.vue`, `client.ts`.

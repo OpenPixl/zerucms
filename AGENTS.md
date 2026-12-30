@@ -252,7 +252,7 @@ Fonctionnement technique :
   routes ajoutées par `src/integrations/services.ts` **seulement si la page
   « Services » est active** (sinon `/services` libre pour une page de contenu,
   et `getAllActivities()` vide). Demande de devis : services du site, prix de
-  la fiche (référence) ; sans service = table Grist `Prestations`.
+  la fiche (référence) ; sans service = table Grist `Services`.
 - `src/lib/navigation.ts` — `getNavTree()` fusionne les pages du site actives et les
   pages `menu.show: true`, l'arborescence de dossiers produisant les menus
   déroulants (libellé de dropdown non cliquable, enfants seuls cliquables).
@@ -897,10 +897,15 @@ Grist : `Adhesions.Regle` + saison de la cotisation, pas
 `structures: ['entreprise']`. Réglages `src/content/facturation.yaml`
 (`lib/config.ts`, modèle `facturation.exemple.yaml` : adresse de la page,
 textes, validité, délai, conditions, TVA, IBAN, numérotation). Document Grist
-(tables `Clients`, `Prestations`, `Devis`, `Factures`, `Lignes` : `lib/grist.ts`)
+(tables `Clients`, `Services`, `Devis`, `Factures`, `Lignes` : `lib/grist.ts`)
 via le client générique `src/lib/grist-client.ts` ; secrets
 `GRIST_DOC_ID_FACTURATION`, `GRIST_API_KEY_FACTURATION` (repli
-`GRIST_API_KEY`). Règles `lib/documents.ts` : devis numéroté hors « Demande »,
+`GRIST_API_KEY`). **Table `Services` = copie des fiches de services**
+(`lib/catalogue.ts` : colonne `Fiche` = slug, la fiche fait référence, retirée =
+`Active` décochée, jamais supprimée ; `Fiche` vide = ligne réservée aux devis,
+jamais touchée), synchronisée à l'ouverture du module et après chaque
+publication (`src/plugins/demarrage.ts` : tâches d'un plugin au démarrage du
+serveur, lancées par le middleware, jamais en dev). Règles `lib/documents.ts` : devis numéroté hors « Demande »,
 « Créer la facture » → brouillon, **émission** = numéro continu de l'année
 (file en mémoire), date du jour, échéance, plus modifiable ni supprimable ;
 montants recalculés serveur (`lib/types.ts`, partagé avec l'îlot). PDF

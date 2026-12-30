@@ -13,6 +13,7 @@
  * Code serveur uniquement.
  */
 import { getAllActivities } from '../../../lib/activites';
+import { listerServices } from './catalogue';
 import { facturationConfig } from './config';
 import { aujourdhui, COLS, dateDepuisGrist, dateVersGrist, grist, plusJours, TABLES } from './grist';
 import {
@@ -27,7 +28,6 @@ import {
 	type Devis,
 	type Facture,
 	type Ligne,
-	type Prestation,
 	type StatutDevis,
 } from './types';
 
@@ -60,20 +60,6 @@ export async function listerClients(): Promise<Client[]> {
 	return (await grist.lister(TABLES.clients)).map((r) => clientDepuis(r.id, r.fields)).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'));
 }
 
-export async function listerPrestations(): Promise<Prestation[]> {
-	const p = COLS.prestation;
-	return (await grist.lister(TABLES.prestations))
-		.filter((r) => r.fields[p.active] !== false)
-		.map((r) => ({
-			id: r.id,
-			libelle: texte(r.fields[p.libelle]),
-			description: texte(r.fields[p.description]),
-			prixUnitaire: nombre(r.fields[p.prixUnitaire]),
-			unite: texte(r.fields[p.unite]),
-		}))
-		.filter((p) => p.libelle);
-}
-
 /** Lignes regroupées par devis et par facture, dans l'ordre. */
 async function lignesParDocument() {
 	const l = COLS.ligne;
@@ -97,15 +83,13 @@ async function lignesParDocument() {
 
 export interface Donnees {
 	clients: Client[];
-	prestations: Prestation[];
 	devis: Devis[];
 	factures: Facture[];
 }
 
 export async function charger(): Promise<Donnees> {
-	const [clients, prestations, devisRecords, factureRecords, lignes] = await Promise.all([
+	const [clients, devisRecords, factureRecords, lignes] = await Promise.all([
 		listerClients(),
-		listerPrestations(),
 		grist.lister(TABLES.devis),
 		grist.lister(TABLES.factures),
 		lignesParDocument(),
@@ -151,7 +135,7 @@ export async function charger(): Promise<Donnees> {
 		};
 	});
 	const parDateDesc = <T extends { date: string; id: number }>(a: T, b: T) => b.date.localeCompare(a.date) || b.id - a.id;
-	return { clients, prestations, devis: devis.sort(parDateDesc), factures: factures.sort(parDateDesc) };
+	return { clients, devis: devis.sort(parDateDesc), factures: factures.sort(parDateDesc) };
 }
 
 // ---------------------------------------------------------------------------
@@ -496,12 +480,13 @@ export interface Demande {
 	codePostal: string;
 	ville: string;
 	message: string;
-	prestationIds: number[];
+	/** Lignes du catalogue Grist (site sans service publié). */
+	catalogue: number[];
 	/** Services du site (adresses de leurs fiches) : repris avec leur prix. */
 	services: string[];
 }
 
-/** Rapproche le client par email (sinon le crée) et ajoute un devis « Demande » avec les services ou prestations choisis. */
+/** Rapproche le client par email (sinon le crée) et ajoute un devis « Demande » avec les services choisis. */
 export async function enregistrerDemande(d: Demande): Promise<void> {
 	const c = COLS.client;
 	const existants = await grist.lister(TABLES.clients, { [c.email]: [d.email] });
@@ -524,10 +509,10 @@ export async function enregistrerDemande(d: Demande): Promise<void> {
 	}
 	// Le prix vient toujours de la fiche ou du catalogue, jamais du navigateur ; « sur devis » = 0, à compléter.
 	const services = d.services.length ? (await getAllActivities()).filter((s) => d.services.includes(s.slug)) : [];
-	const prestations = d.prestationIds.length ? (await listerPrestations()).filter((p) => d.prestationIds.includes(p.id)) : [];
+	const catalogue = d.catalogue.length ? (await listerServices()).filter((s) => d.catalogue.includes(s.id)) : [];
 	const lignes: Ligne[] = [
 		...services.map((s) => ({ libelle: s.title, quantite: 1, unite: s.unite, prixUnitaire: s.prix ?? 0 })),
-		...prestations.map((p) => ({ libelle: p.libelle, quantite: 1, unite: p.unite, prixUnitaire: p.prixUnitaire })),
+		...catalogue.map((s) => ({ libelle: s.libelle, quantite: 1, unite: s.unite, prixUnitaire: s.prixUnitaire })),
 	];
 	const date = aujourdhui();
 	const dv = COLS.devis;

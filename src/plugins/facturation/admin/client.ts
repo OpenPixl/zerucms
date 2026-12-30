@@ -1,10 +1,12 @@
 /** Appels du module « Facturation » (routes `/api/admin/facturation*`, `api/` de ce dossier). */
 import { request } from '../../../components/admin/client';
-import type { Client, ClientSaisie, Devis, Facture, Ligne, Prestation, StatutDevis } from '../lib/types';
+import type { Client, ClientSaisie, Devis, Facture, Ligne, ServiceCatalogue, StatutDevis } from '../lib/types';
 
 export interface DonneesFacturation {
 	clients: Client[];
-	prestations: Prestation[];
+	services: ServiceCatalogue[];
+	/** Problème de synchronisation du catalogue (vide = à jour). */
+	avertissement: string;
 	devis: Devis[];
 	factures: Facture[];
 	reglages: { modesPaiement: string[]; validiteJours: number; pdf: boolean };

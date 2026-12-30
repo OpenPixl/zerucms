@@ -1091,7 +1091,7 @@ données dans un document Grist dont le schéma est décrit dans
 
 - **Devis** : les demandes reçues par la page publique « Demander un
   devis » arrivent en tête (statut « Demande », message du client).
-  Compléter le client, les lignes (prestations du catalogue Grist ou lignes
+  Compléter le client, les lignes (services du site, lignes réservées aux devis ou lignes
   libres), le statut, puis **Enregistrer** : le devis reçoit son numéro
   (`D-2026-001`). **PDF** pour l'envoyer ; **Créer la facture** quand il
   est accepté.

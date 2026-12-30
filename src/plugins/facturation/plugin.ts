@@ -29,7 +29,7 @@ export default {
 	id: 'facturation',
 	routes: (root) => [
 		route(adresse(root), 'pages/devis.astro'),
-		route('/api/facturation/prestations', 'api/prestations.ts'),
+		route('/api/facturation/services', 'api/services.ts'),
 		route('/api/facturation/demande', 'api/demande.ts'),
 		// Module « Facturation » de l'Espace Admin (garde : src/middleware.ts).
 		route('/api/admin/facturation', 'admin/api/index.ts'),

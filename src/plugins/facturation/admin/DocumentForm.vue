@@ -209,8 +209,8 @@ async function clientCree(id: number) {
 
 		<!-- Lignes -->
 		<fieldset>
-			<legend class="champ-libelle mb-1">Prestations</legend>
-			<LignesEditeur v-model="form.lignes" :prestations="donnees.prestations" :readonly="!brouillon" />
+			<legend class="champ-libelle mb-1">Lignes</legend>
+			<LignesEditeur v-model="form.lignes" :services="donnees.services" :readonly="!brouillon" />
 		</fieldset>
 
 		<div v-if="brouillon">
