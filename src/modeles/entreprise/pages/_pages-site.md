@@ -1,7 +1,5 @@
 ---
 pages:
-  activites:
-    active: false
   actualites:
     textes:
       accroche: "Les dernières nouvelles : réalisations, nouveautés et conseils."
@@ -16,14 +14,18 @@ pages:
   accueil:
     modules:
       - type: "bandeau"
-        titre: "Des prestations sur mesure, près de chez vous"
+        titre: "Des services sur mesure, près de chez vous"
         mot: "sur mesure"
         accroche: "{{association.description}}"
-        bouton1-texte: "Mes prestations"
-        bouton1-lien: "/prestations"
+        bouton1-texte: "Mes services"
+        bouton1-lien: "/services"
         bouton2-texte: "Me contacter"
         bouton2-lien: "/contact"
         voile: "black"
+      - type: "activites"
+        titre: "Mes services"
+        lien-texte: "Voir tous les services"
+        nombre: "6"
       - type: "actualites"
         surtitre: "Actualités"
         titre: "Les dernières nouvelles"

@@ -15,6 +15,7 @@
 import Hero from './Hero.astro';
 import PresentationSection from './PresentationSection.astro';
 import ActivitesSection from './ActivitesSection.astro';
+import ServicesSection from './ServicesSection.astro';
 import ActualitesSection from './ActualitesSection.astro';
 import CtaSection from './CtaSection.astro';
 import PartenairesSection from './PartenairesSection.astro';
@@ -26,6 +27,7 @@ import MembresSection from '../../plugins/membres/sections/MembresSection.astro'
 import { accueilImage, logo, presentationImage } from '../../lib/site-images';
 import { applyPageVariablesText } from '../../lib/page-variables';
 import { inactiveSiteHrefs } from '../../lib/site-pages-content';
+import { OFFRE_HREF, SERVICES } from '../../lib/offre';
 import { champ, homeModuleDef, type HomeModule } from '../../lib/home-modules';
 import { disponible } from '../../plugins';
 import { composantAccueil } from '../../lib/extensions-site';
@@ -89,7 +91,10 @@ type Fond = 'gris' | 'fond' | 'surface' | 'primaire' | 'secondaire' | 'accent';
 				limit={Number(champ(m, 'nombre')) || 3}
 			/>
 		)}
-		{m.type === 'activites' && <ActivitesSection title={txt(m, 'titre')} ctaLabel={txt(m, 'lien-texte')} ctaHref={link('/activites')} />}
+		{m.type === 'activites' && !SERVICES && <ActivitesSection title={txt(m, 'titre')} ctaLabel={txt(m, 'lien-texte')} ctaHref={link(OFFRE_HREF)} />}
+		{m.type === 'activites' && SERVICES && (
+			<ServicesSection title={txt(m, 'titre')} nombre={champ(m, 'nombre')} ctaLabel={txt(m, 'lien-texte')} ctaHref={link(OFFRE_HREF)} />
+		)}
 		{m.type === 'appel' && (
 			<CtaSection
 				title={txt(m, 'titre')}

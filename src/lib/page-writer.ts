@@ -36,6 +36,7 @@ import { checkBody, COVER_ERROR, siteRoot, slugify, writeCover, type CoverChange
 import { unknownPageVariables } from './page-variables';
 import { DEFAULT_HOME, champ, homeModuleDef, sectionPhotos, validateHomeModules, type HomeModule } from './home-modules';
 import { PIED_HISTORIQUES, piedDeLaPage } from './pied-pages';
+import { OFFRE_HREF, SERVICES } from './offre';
 import { SITE_PAGES, sitePagesState, type SitePageSettings, type SitePageState } from './site-pages';
 
 export { type CoverChange };
@@ -130,10 +131,16 @@ async function baseRootNames(): Promise<Set<string>> {
 	return names;
 }
 
+/** Page « Services » d'une entreprise active : `/services` prise (elle n'est pas dans `src/pages/`, cf. `src/integrations/services.ts`). */
+async function servicesActifs(): Promise<boolean> {
+	return SERVICES && (await readSitePagesSettings()).activites?.active !== false;
+}
+
 /** Noms interdits à la racine : ceux de `baseRootNames()` et le premier segment de l'adresse des plugins actifs. */
 async function takenRootNames(): Promise<Set<string>> {
 	const names = await baseRootNames();
 	for (const { adresse } of await adressesPluginsActifs()) names.add(adresse.split('/')[1]);
+	if (await servicesActifs()) names.add(OFFRE_HREF.slice(1));
 	return names;
 }
 
@@ -146,6 +153,7 @@ async function takenRootNames(): Promise<Set<string>> {
 export async function adresseOccupee(adresse: string): Promise<boolean> {
 	const [premier] = adresse.slice(1).split('/');
 	if ((await baseRootNames()).has(premier)) return true;
+	if (`/${premier}` === OFFRE_HREF && (await servicesActifs())) return true;
 	const { dropdowns, pages } = await listPagesSource();
 	return dropdowns.some((d) => d.folder === premier) || pages.some((p) => p.path === premier || `/${p.path}` === adresse);
 }
@@ -614,6 +622,9 @@ export async function saveSitePage(id: string, input: SitePageInput): Promise<{ 
 	const label = input.label.trim();
 	if (!label) errors.push('Le libellé dans le menu est obligatoire.');
 	if (!input.active && !def.canDisable) errors.push(`La page « ${def.label} » ne peut pas être désactivée.`);
+	if (input.active && !state.active && SERVICES && id === 'activites' && (await adresseOccupee(OFFRE_HREF))) {
+		errors.push(`Une page ou un menu déroulant occupe déjà l'adresse « ${OFFRE_HREF} » : supprimez-le ou changez son adresse avant d'activer « ${def.label} ».`);
+	}
 
 	const textes: Record<string, string> = {};
 	for (const section of def.sections) {

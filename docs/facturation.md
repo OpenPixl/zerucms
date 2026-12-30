@@ -45,13 +45,15 @@ Référence technique (schéma Grist complet, fichiers, règles) :
 
 La page publique **« Demander un devis »** (`/devis`, adresse réglable dans
 le module Plugins ou `facturation.yaml`) recueille : nom, société,
-coordonnées, prestations du catalogue qui intéressent, message, accord
-RGPD. Chaque demande :
+coordonnées, **services du site** qui intéressent (sans service publié :
+prestations du catalogue Grist), message, accord RGPD. Le bouton « Demander un
+devis » d'une fiche de service y mène avec ce service déjà coché. Chaque demande :
 
 - retrouve le client par son **email** (ses coordonnées manquantes sont
   complétées, jamais effacées) ou le crée ;
-- crée un devis au statut **« Demande »**, avec une ligne par prestation
-  cochée et le message du client.
+- crée un devis au statut **« Demande »**, avec une ligne par service
+  coché (nom, unité et prix de sa fiche ; « sur devis » = 0 €, à compléter) et
+  le message du client.
 
 Protection : champ piège invisible pour les robots, 5 demandes par quart
 d'heure et par adresse IP. Fermer les demandes : `ouvert: false` dans

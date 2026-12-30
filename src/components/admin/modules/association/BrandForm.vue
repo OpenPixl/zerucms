@@ -12,6 +12,7 @@ import { computed, inject, onBeforeUnmount, ref, watch } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
 import { association } from '../../../../lib/association';
 import { COLOR_PATTERN, CTA_LABEL_MAX, type LinkToggle, type ThemeColors } from '../../../../config/site';
+import { OFFRE, SERVICES } from '../../../../lib/offre';
 import { isSafeUrl } from '../../../../lib/safe-url';
 import LinkPicker from '../../LinkPicker.vue';
 import { ApiError, brandApi, type BrandSource, type SaveResult } from '../../client';
@@ -394,7 +395,7 @@ onBeforeUnmount(() => {
 						class="h-8 w-auto max-w-[8rem] object-contain"
 					/>
 					<span class="hidden flex-1 gap-3 text-[0.65rem] uppercase tracking-wide text-gray-500 sm:flex">
-						<span>Accueil</span><span>Activités</span><span>Actualités</span>
+						<span>Accueil</span><span>{{ OFFRE.titre }}</span><span>Actualités</span>
 					</span>
 					<span
 						v-if="ctaShown"
@@ -419,7 +420,7 @@ onBeforeUnmount(() => {
 					<span
 						class="inline-block rounded-full px-4 py-1.5 text-xs font-semibold text-white"
 						:style="{ backgroundColor: shown(colors.primary, source.colors.primary) }"
-						>Découvrir nos activités</span
+						>{{ SERVICES ? 'Mes services' : 'Découvrir nos activités' }}</span
 					>
 				</div>
 				<div class="px-4 py-3 text-xs" :style="{ backgroundColor: shown(pied.fond, source.pied.fond), color: shown(pied.texte, source.pied.texte) }">
@@ -641,7 +642,7 @@ onBeforeUnmount(() => {
 					<div class="flex items-center gap-3 px-4 py-3" :style="{ backgroundColor: sombreShown('surface') }">
 						<img v-if="apercuLogoSombre" :src="apercuLogoSombre" alt="" class="h-8 w-auto max-w-[8rem] object-contain" />
 						<span class="hidden flex-1 gap-3 text-[0.65rem] uppercase tracking-wide sm:flex" :style="{ color: grisSombre(76) }">
-							<span>Accueil</span><span>Activités</span><span>Actualités</span>
+							<span>Accueil</span><span>{{ OFFRE.titre }}</span><span>Actualités</span>
 						</span>
 						<i class="fa-solid fa-sun ml-auto text-xs" :style="{ color: grisSombre(76) }" aria-hidden="true"></i>
 						<span v-if="ctaShown" class="max-w-[9rem] truncate rounded-full px-3 py-1 text-xs font-semibold text-white" :style="{ backgroundColor: valeurMarque('accent') }">{{ cta.label || '…' }}</span>
@@ -660,7 +661,7 @@ onBeforeUnmount(() => {
 							Une carte sur une surface.
 						</div>
 						<span class="inline-block rounded-full px-4 py-1.5 text-xs font-semibold text-white" :style="{ backgroundColor: valeurMarque('primary') }"
-							>Découvrir nos activités</span
+							>{{ SERVICES ? 'Mes services' : 'Découvrir nos activités' }}</span
 						>
 					</div>
 					<div class="px-4 py-3 text-xs" :style="{ backgroundColor: valeurPiedSombre('fond'), color: valeurPiedSombre('texte') }">

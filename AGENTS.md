@@ -239,6 +239,20 @@ Fonctionnement technique :
   `?raw` + zod via `import.meta.glob` ; absent = `DEFAULT_CATEGORIES`),
   adresse fixée à la création, suppression d'une catégorie vide seulement,
   icônes proposées : `src/lib/category-icons.ts`.
+- **Services** (entreprise, `structure: entreprise`) : même moteur que les
+  activités (dossier `src/content/activites/`, module, routes
+  `/api/admin/activites*`, page du site d'id `activites`), autre vocabulaire et
+  autres adresses : `src/lib/offre.ts` (`SERVICES`, `OFFRE`, `ficheHref()`,
+  `categorieHref()` — **jamais `/activites/…` en dur**). `/services/<slug>`
+  sans catégorie ; catégories facultatives = groupes de `/services`
+  (`#<slug>`) ; champs `tarif` / `prix` / `unite` / `duree`
+  (`src/lib/tarif.ts`) et `devis: false` ; bouton « Demander un devis »
+  `lienDevis()` (`src/lib/lien-devis.ts` : plugin facturation
+  `?service=<slug>`, sinon `/contact?sujet=…`). Pages `src/services/pages/`,
+  routes ajoutées par `src/integrations/services.ts` **seulement si la page
+  « Services » est active** (sinon `/services` libre pour une page de contenu,
+  et `getAllActivities()` vide). Demande de devis : services du site, prix de
+  la fiche (référence) ; sans service = table Grist `Prestations`.
 - `src/lib/navigation.ts` — `getNavTree()` fusionne les pages du site actives et les
   pages `menu.show: true`, l'arborescence de dossiers produisant les menus
   déroulants (libellé de dropdown non cliquable, enfants seuls cliquables).

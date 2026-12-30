@@ -7,6 +7,8 @@
  * suppression (catégorie vide seulement) ; ordre des catégories et des fiches
  * dans chaque catégorie par glisser-déposer ou flèches ↑/↓, enregistré en une seule publication. Même présentation que le module « Pages » ; chaque
  * modification reconstruit le site (suivi par `usePublication`).
+ * Entreprise : module « Services » (`src/lib/offre.ts`), catégories
+ * facultatives ; les fiches sans catégorie forment un groupe à part.
  */
 import { computed, inject, onBeforeUnmount, onMounted, ref } from 'vue';
 import { VueDraggable } from 'vue-draggable-plus';
@@ -23,19 +25,18 @@ import {
 	type SaveResult,
 } from '../client';
 import { ADMIN_CONTEXT, iconButtonClass, rememberOpenModule, sortableProps, takeModuleToReopen } from '../context';
-import { isDeferredSubmit, isPendingHref } from '../lot';
+import { isDeferredSubmit } from '../lot';
 import { usePublication } from '../usePublication';
 import { takePendingImport } from '../content-import';
 import type { Depot } from '../depot';
 import ActivityForm from './activites/ActivityForm.vue';
+import ActivityRows from './activites/ActivityRows.vue';
 import CategoryForm from './activites/CategoryForm.vue';
 import DragHandle from './pages/DragHandle.vue';
 import OrderArrows from './pages/OrderArrows.vue';
-import { outilActif } from '../../../plugins';
+import { categorieHref, OFFRE, SERVICES } from '../../../lib/offre';
 
 const { sessionExpired, onCloseRequest } = inject(ADMIN_CONTEXT)!;
-/** Pastille « sans inscription » : seulement si l'inscription en ligne existe (outil « inscription » du plugin activités). */
-const inscriptionActive = outilActif('activites', 'inscription');
 
 type View =
 	| { name: 'list' }
@@ -45,6 +46,8 @@ type View =
 const view = ref<View>({ name: 'list' });
 const activities = ref<ActivityItem[]>([]);
 const categories = ref<ActivityCategory[]>([]);
+/** Faux : page « Services » désactivée, les fiches ne sont pas sur le site. */
+const pageActive = ref(true);
 const availability = ref<{ ok: boolean; reason?: string }>({ ok: true });
 const loading = ref(true);
 const busy = ref(false);
@@ -64,6 +67,7 @@ async function load() {
 		const res = await activitiesApi.list();
 		activities.value = res.activities;
 		categories.value = res.categories;
+		pageActive.value = res.pageActive;
 		cancelOrder();
 		availability.value = res.availability;
 		receive(res.status);
@@ -112,6 +116,12 @@ function reorderCategories(list: ActivityCategory[]) {
 }
 const locked = computed(() => publishLocked.value || orderPending.value);
 
+/**
+ * Groupes affichés : les catégories, puis (services) les fiches sans
+ * catégorie (`slug` vide) s'il y en a ou s'il n'y a aucune catégorie.
+ */
+const groupeSansCategorie = computed(() => SERVICES && (!categories.value.length || activities.value.some((a) => !a.category)));
+
 /** Fiches d'une catégorie, dans l'ordre affiché (brouillon d'ordre compris). */
 function inCategory(slug: string): ActivityItem[] {
 	const list = activities.value.filter((a) => a.category === slug);
@@ -120,7 +130,7 @@ function inCategory(slug: string): ActivityItem[] {
 }
 
 /** Fiches dont la catégorie n'existe plus (`categories.ts` modifié) : le build échouerait, à corriger. */
-const orphans = computed(() => activities.value.filter((a) => !categories.value.some((c) => c.slug === a.category)));
+const orphans = computed(() => activities.value.filter((a) => !(SERVICES && !a.category) && !categories.value.some((c) => c.slug === a.category)));
 
 function move(category: string, index: number, delta: -1 | 1) {
 	const next = inCategory(category).map((a) => a.slug);
@@ -138,7 +148,7 @@ async function saveOrder(event: Event) {
 	try {
 		rememberOpenModule('activites');
 		const result = await activitiesApi.saveOrder(orderDraft.value, categoryDraft.value, { deferred: isDeferredSubmit(event) });
-		afterSave(categoryDraft.value ? 'Nouvel ordre des catégories et des activités' : 'Nouvel ordre des activités', result);
+		afterSave(categoryDraft.value ? `Nouvel ordre des catégories et des ${OFFRE.pluriel}` : `Nouvel ordre des ${OFFRE.pluriel}`, result);
 		cancelOrder();
 	} catch (e) {
 		fail(e);
@@ -214,9 +224,6 @@ onMounted(async () => {
 	await load();
 	if (pending) go({ name: 'form', source: null, category: '', file: pending });
 });
-
-const badge = 'rounded-full px-2 py-0.5 text-xs';
-const greyBadge = `${badge} bg-gray-100 ring-1 ring-inset ring-gray-200 text-gray-600`;
 </script>
 
 <template>
@@ -242,7 +249,7 @@ const greyBadge = `${badge} bg-gray-100 ring-1 ring-inset ring-gray-200 text-gra
 				:disabled="locked"
 				@click="openForm(null)"
 			>
-				<i class="fa-solid fa-plus mr-1.5" aria-hidden="true"></i>Nouvelle activité
+				<i class="fa-solid fa-plus mr-1.5" aria-hidden="true"></i>{{ SERVICES ? 'Nouveau service' : 'Nouvelle activité' }}
 			</button>
 			<button
 				type="button"
@@ -264,10 +271,14 @@ const greyBadge = `${badge} bg-gray-100 ring-1 ring-inset ring-gray-200 text-gra
 				@submit.prevent="saveOrder"
 			>
 				<i class="fa-solid fa-arrows-up-down" aria-hidden="true"></i>
-				<span class="min-w-0 flex-1">Nouvel ordre {{ categoryDraft ? 'des catégories et des activités' : 'des activités' }}, pas encore enregistré.</span>
+				<span class="min-w-0 flex-1">Nouvel ordre {{ categoryDraft ? `des catégories et des ${OFFRE.pluriel}` : `des ${OFFRE.pluriel}` }}, pas encore enregistré.</span>
 				<PublishButtons compact :disabled="publishLocked" />
 				<button type="button" class="text-xs font-medium text-gray-700 hover:underline" @click="cancelOrder">Annuler</button>
 			</form>
+
+			<p v-if="!pageActive" class="alerte-attention">
+				La page « Services » est désactivée : ces fiches ne sont pas sur le site. Activez-la dans le module « Pages ».
+			</p>
 
 			<p v-if="orphans.length" class="alerte-erreur" role="alert">
 				Catégorie inconnue pour : {{ orphans.map((a) => a.title || a.slug).join(', ') }}. Ouvrez la fiche et choisissez une
@@ -305,7 +316,7 @@ const greyBadge = `${badge} bg-gray-100 ring-1 ring-inset ring-gray-200 text-gra
 								@down="moveCategory(ci, 1)"
 							/>
 							<a
-								:href="`/activites/${cat.slug}`"
+								:href="categorieHref(cat.slug)"
 								:class="[iconButtonClass, 'text-gray-400 hover:text-gray-700']"
 								:aria-label="`Voir « ${cat.label} » sur le site`"
 								title="Voir sur le site"
@@ -323,7 +334,7 @@ const greyBadge = `${badge} bg-gray-100 ring-1 ring-inset ring-gray-200 text-gra
 								<i class="fa-solid fa-pen" aria-hidden="true"></i>
 							</button>
 							<ConfirmIconButton
-								v-if="!inCategory(cat.slug).length && categories.length > 1"
+								v-if="!inCategory(cat.slug).length && (SERVICES || categories.length > 1)"
 								label="Supprimer"
 								title="Supprimer la catégorie (vide)"
 								:confirming="confirming === `cat:${cat.slug}`"
@@ -338,92 +349,51 @@ const greyBadge = `${badge} bg-gray-100 ring-1 ring-inset ring-gray-200 text-gra
 								type="button"
 								:class="[iconButtonClass, 'text-primary']"
 								:disabled="locked"
-								:aria-label="`Nouvelle activité dans « ${cat.label} »`"
-								title="Nouvelle activité dans cette catégorie"
+								:aria-label="`${SERVICES ? 'Nouveau service' : 'Nouvelle activité'} dans « ${cat.label} »`"
+								:title="`${SERVICES ? 'Nouveau service' : 'Nouvelle activité'} dans cette catégorie`"
 								@click="openForm(null, cat.slug)"
 							>
 								<i class="fa-solid fa-plus" aria-hidden="true"></i>
 							</button>
 						</span>
 					</header>
-					<VueDraggable
-						v-bind="sortableProps"
-						tag="ul"
-						:model-value="inCategory(cat.slug)"
-						class="divide-y divide-gray-100"
-						@update:model-value="(list: ActivityItem[]) => reorder(cat.slug, list)"
-					>
-						<li
-							v-for="(a, i) in inCategory(cat.slug)"
-							:key="a.slug"
-							class="flex items-center gap-2 py-2.5 pr-4 pl-2 text-sm transition-colors hover:bg-gray-100"
-						>
-							<DragHandle :disabled="publishLocked" />
-							<img v-if="a.thumbnail" :src="a.thumbnail" alt="" class="h-8 w-12 shrink-0 rounded object-cover" />
-							<span v-else class="flex h-8 w-12 shrink-0 items-center justify-center rounded bg-gray-100 text-gray-300" aria-hidden="true">
-								<i class="fa-solid fa-image text-xs"></i>
-							</span>
-							<!-- Titre (ouvre la modification) sur une seule ligne, « … » si trop long. -->
-							<button
-								type="button"
-								:class="['min-w-0 truncate text-left font-medium text-gray-900 hover:text-primary disabled:cursor-default disabled:hover:text-gray-900', { 'opacity-60': !a.isPublish }]"
-								:disabled="locked"
-								:title="`Modifier « ${a.title || a.slug} »`"
-								@click="openForm(a)"
-							>
-								{{ a.title || a.slug }}
-							</button>
-							<span v-if="!a.isPublish" :class="[badge, 'shrink-0 bg-amber-50 text-amber-800']">brouillon</span>
-							<span v-if="isPendingHref(a.href)" :class="[badge, 'shrink-0 bg-amber-100 text-amber-800']" title="Modification enregistrée, pas encore publiée">À publier</span>
-							<span v-if="a.level" :class="[greyBadge, 'shrink-0 whitespace-nowrap']">{{ a.level }}</span>
-							<span v-if="inscriptionActive && !a.inscription" :class="[greyBadge, 'shrink-0 whitespace-nowrap']" title="Bouton « S'inscrire » masqué">sans inscription</span>
-							<span class="ml-auto flex shrink-0 items-center gap-1">
-								<OrderArrows
-									:label="a.title"
-									:first="i === 0"
-									:last="i === inCategory(cat.slug).length - 1"
-									:disabled="publishLocked"
-									@up="move(cat.slug, i, -1)"
-									@down="move(cat.slug, i, 1)"
-								/>
-								<a
-									v-if="a.isPublish"
-									:href="a.href"
-									:class="[iconButtonClass, 'text-gray-400 hover:text-gray-700']"
-									:aria-label="`Voir « ${a.title || a.slug} » sur le site`"
-									title="Voir sur le site"
-								>
-									<i class="fa-solid fa-eye" aria-hidden="true"></i>
-								</a>
-								<span v-else class="w-7" aria-hidden="true" title="Brouillon : pas encore sur le site"></span>
-								<button
-									type="button"
-									:class="[iconButtonClass, 'text-primary']"
-									:disabled="locked"
-									aria-label="Modifier"
-									title="Modifier"
-									@click="openForm(a)"
-								>
-									<i class="fa-solid fa-pen" aria-hidden="true"></i>
-								</button>
-								<ConfirmIconButton
-									label="Supprimer"
-									title="Supprimer l'activité"
-									:confirming="confirming === a.slug"
-									:disabled="locked"
-									deferrable
-									@ask="confirming = a.slug"
-									@confirm="remove(a, $event)"
-									@cancel="confirming = null"
-								/>
-							</span>
-						</li>
-						<li v-if="!inCategory(cat.slug).length" class="px-4 py-2.5 text-sm font-light text-gray-500">
-							Aucune activité : la page de la catégorie affiche « bientôt ».
-						</li>
-					</VueDraggable>
+					<ActivityRows
+						:items="inCategory(cat.slug)"
+						:category="cat.slug"
+						:locked="locked"
+						:publish-locked="publishLocked"
+						:page-active="pageActive"
+						:confirming="confirming"
+						@reorder="reorder(cat.slug, $event)"
+						@move="(i, delta) => move(cat.slug, i, delta)"
+						@open="openForm"
+						@ask="confirming = $event"
+						@remove="remove"
+					/>
 				</section>
 			</VueDraggable>
+
+			<!-- Services sans catégorie : en dernier sur le site, hors du glisser-déposer des catégories -->
+			<section v-if="groupeSansCategorie" class="overflow-hidden rounded-xl border border-gray-200">
+				<header v-if="categories.length" class="flex items-center gap-2 rounded-t-xl border-b border-gray-100 bg-gray-100 px-4 py-2.5">
+					<i class="fa-solid fa-briefcase text-gray-400" aria-hidden="true"></i>
+					<span class="font-heading font-semibold text-gray-900">Sans catégorie</span>
+					<span class="text-xs text-gray-500">sous « Autres services », en dernier</span>
+				</header>
+				<ActivityRows
+					:items="inCategory('')"
+					:category="''"
+					:locked="locked"
+					:publish-locked="publishLocked"
+					:page-active="pageActive"
+					:confirming="confirming"
+					@reorder="reorder('', $event)"
+					@move="(i, delta) => move('', i, delta)"
+					@open="openForm"
+					@ask="confirming = $event"
+					@remove="remove"
+				/>
+			</section>
 		</div>
 	</template>
 

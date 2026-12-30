@@ -55,7 +55,7 @@ const modelesEntreprise = () => dossierModele(siteRoot(), 'entreprise');
 /** Exemples propres aux associations, retirés pour une entreprise (s'ils sont inchangés). */
 const ASSOCIATION_SEULEMENT = ['activites/', 'pages/association/', 'pages/statuts/', 'pages/reglement-interieur/'];
 /** Fichiers de `src/modeles/entreprise/` appliqués même sans exemples. */
-const SOCLE_ENTREPRISE = ['association.yaml', 'images/logo.svg', 'pages/mentions-legales/index.md', 'pages/_pages-site.md', 'partenaires.yaml'];
+const SOCLE_ENTREPRISE = ['association.yaml', 'images/logo.svg', 'pages/mentions-legales/index.md', 'pages/_pages-site.md', 'partenaires.yaml', 'activites/_categories.yaml'];
 
 /**
  * Contenu de démonstration gardé quand on retire les exemples : identité,

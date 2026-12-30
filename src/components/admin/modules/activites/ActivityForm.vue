@@ -8,12 +8,16 @@
  * liste des actualités déjà créées) ; en modification, fichier `.md`
  * à télécharger ou à recharger (`EditFileBar`, ./activity-markdown.ts) ;
  * en création, `initialFile` (« Ajouter un contenu ») pré-remplit le formulaire.
+ * Entreprise : fiche de **service** (`src/lib/offre.ts`), catégorie
+ * facultative, tarif / unité / durée au lieu du niveau et de l'inscription.
  * Le serveur valide tout (src/lib/activity-writer.ts) et reconstruit le site.
  */
 import { computed, inject, onBeforeUnmount, reactive, ref, toRaw } from 'vue';
 import type { Bloc } from '../../../../lib/blocs';
 import BlocsEditor from '../pages/BlocsEditor.vue';
 import { fournirBlocPhotos } from '../pages/bloc-photos';
+import { ficheHref, OFFRE_HREF, SERVICES } from '../../../../lib/offre';
+import { lirePrix, TARIF_LABELS, TARIFS, tarifTexte, UNITES } from '../../../../lib/tarif';
 import { outilActif } from '../../../../plugins';
 import { TYPES_ACTIVITE_INSCRIPTION } from '../../../../lib/grist-asso/choices';
 import {
@@ -64,6 +68,11 @@ function slugify(text: string): string {
 		.replace(/-+$/g, '');
 }
 
+/** Prix d'une fiche → texte du champ (« 45,5 »). */
+function prixSaisi(prix: number | string | null): string {
+	return prix === null ? '' : String(prix).replace('.', ',');
+}
+
 /** Champ du texte (repère d'un bloc inséré au curseur). */
 const texteRef = ref<InstanceType<typeof ChampTexte> | null>(null);
 const form = reactive({
@@ -77,6 +86,12 @@ const form = reactive({
 	/** Un nom Grist par ligne. */
 	activiteGrist: (editing?.activiteGrist ?? []).join('\n'),
 	typeGrist: editing?.typeGrist ?? '',
+	tarif: editing?.tarif ?? '',
+	/** Saisi en texte (« 45,50 »), lu par le serveur. */
+	prix: prixSaisi(editing?.prix ?? null),
+	unite: editing?.unite ?? '',
+	duree: editing?.duree ?? '',
+	devis: editing ? editing.devis : true,
 	imageCredit: editing?.imageCredit ?? '',
 	body: editing?.body ?? '',
 });
@@ -93,8 +108,12 @@ const slugTouched = ref(false);
 const slug = computed(() => (editing ? editing.slug : slugTouched.value ? form.slug : slugify(form.title)));
 const categoryLabel = computed(() => props.categories.find((c) => c.slug === form.category)?.label);
 const categoryChanged = computed(() => Boolean(editing && form.category !== editing.category));
+/** Tarif tel qu'il s'affichera sur le site. */
+const apercuTarif = computed(() => tarifTexte({ tarif: form.tarif, prix: lirePrix(form.prix), unite: form.unite }));
 const error = ref('');
 const busy = ref(false);
+/** Bouton des fiches et des actualités qui en sont tirées. */
+const boutonFiche = SERVICES ? 'Demander un devis' : "S'inscrire";
 type ActivityTab = EditTab | 'partage';
 const { tab, onInvalid } = useFormTabs<ActivityTab>('act', 'infos');
 const tabs: readonly FormTab[] = editing ? [...EDIT_TABS, { id: 'partage', label: 'Partage', icon: 'fa-share-nodes' }] : EDIT_TABS;
@@ -136,7 +155,7 @@ async function downloadFile() {
 	error.value = '';
 	try {
 		await telechargerContenu({
-			nom: slug.value || 'activite',
+			nom: slug.value || (SERVICES ? 'service' : 'activite'),
 			dossier: editing ? `activites/${editing.slug}` : null,
 			blocs,
 			photos: blocPhotos.api,
@@ -176,7 +195,7 @@ async function loadFile(entree: File[] | Depot) {
 		error.value = problem!;
 		return;
 	}
-	const { category, typeGrist, activiteGrist, blocs: lus, cover, ...rest } = fields;
+	const { category, typeGrist, activiteGrist, prix, blocs: lus, cover, ...rest } = fields;
 	if (cover) {
 		const photoCouverture = trouverPhoto(depot, cover);
 		if (photoCouverture) {
@@ -185,7 +204,7 @@ async function loadFile(entree: File[] | Depot) {
 		} else warnings.push(`Photo de couverture « ${cover} » absente : déposez-la avec le fichier, ou choisissez-la dans l'onglet « Image ».`);
 	}
 	warnings.push(...remarquesDepot(depot, citees));
-	Object.assign(form, rest, { activiteGrist: activiteGrist.join('\n') });
+	Object.assign(form, rest, { activiteGrist: activiteGrist.join('\n'), prix: prixSaisi(prix) });
 	for (const id of Object.keys(blocs)) delete blocs[id];
 	Object.assign(blocs, lus);
 	if (category !== undefined) form.category = category;
@@ -242,6 +261,11 @@ async function submit(event: Event) {
 			inscription: form.inscription,
 			activiteGrist: gristNames(),
 			typeGrist: form.typeGrist,
+			tarif: form.tarif,
+			prix: form.prix,
+			unite: form.unite,
+			duree: form.duree,
+			devis: form.devis,
 			imageCredit: form.imageCredit,
 			body: form.body,
 			blocs,
@@ -254,7 +278,7 @@ async function submit(event: Event) {
 			const cover: CoverUpdate = newPhoto ? { action: 'replace', ...newPhoto } : coverAction.value === 'remove' ? { action: 'remove' } : { action: 'keep' };
 			emit('published', `Modification : ${form.title}`, await activitiesApi.update(editing.slug, input, cover, options));
 		} else {
-			emit('published', `Activité : ${form.title}`, await activitiesApi.create(input, newPhoto, options));
+			emit('published', `${SERVICES ? 'Service' : 'Activité'} : ${form.title}`, await activitiesApi.create(input, newPhoto, options));
 		}
 	} catch (e) {
 		if (e instanceof ApiError && e.status === 401) return sessionExpired();
@@ -266,14 +290,14 @@ async function submit(event: Event) {
 </script>
 
 <template>
-	<FormHeader back="Toutes les activités" :title="form.title.trim() || (editing ? editing.title || editing.slug : 'Nouvelle activité')" :editing="Boolean(editing)" @back="emit('cancel')" />
+	<FormHeader :back="SERVICES ? 'Tous les services' : 'Toutes les activités'" :title="form.title.trim() || (editing ? editing.title || editing.slug : (SERVICES ? 'Nouveau service' : 'Nouvelle activité'))" :editing="Boolean(editing)" @back="emit('cancel')" />
 	<form class="space-y-5" @submit.prevent="submit" @invalid.capture="onInvalid">
 		<p v-if="error" class="alerte-erreur" role="alert">{{ error }}</p>
 
 		<div v-if="imported && !editing" class="rounded-lg bg-primary/5 px-3 py-2 text-sm text-gray-700" role="status">
 			<p>
 				<i class="fa-solid fa-file-circle-check mr-1 text-primary" aria-hidden="true"></i>
-				Formulaire rempli depuis <strong>{{ imported.name }}</strong> : vérifiez la catégorie et l'adresse, ajoutez une photo puis publiez.
+				Formulaire rempli depuis <strong>{{ imported.name }}</strong> : vérifiez {{ SERVICES ? "le tarif et l'adresse" : "la catégorie et l'adresse" }}, ajoutez une photo puis publiez.
 			</p>
 			<ul v-if="imported.warnings.length" class="mt-1 list-disc pl-5 text-xs text-amber-800">
 				<li v-for="w in imported.warnings" :key="w">{{ w }}</li>
@@ -294,20 +318,22 @@ async function submit(event: Event) {
 					<label for="act-excerpt" class="champ-libelle">Résumé</label>
 					<textarea id="act-excerpt" v-model="form.excerpt" rows="6" required :class="inputClass"></textarea>
 					<SeoLength :text="form.excerpt" kind="description" />
-					<p class="champ-aide">Une ou deux phrases : affiché sur la carte de l'activité et dans les moteurs de recherche.</p>
+					<p class="champ-aide">Une ou deux phrases : affiché sur la carte {{ SERVICES ? 'du service' : "de l'activité" }} et dans les moteurs de recherche.</p>
 				</div>
 
 				<!-- Emplacement -->
 				<fieldset class="space-y-3 rounded-xl bg-gray-100 p-4">
 					<legend class="sr-only">Emplacement</legend>
-					<div>
-						<label for="act-category" class="champ-libelle">Catégorie</label>
-						<select id="act-category" v-model="form.category" required :class="inputClass">
-							<option value="" disabled>Choisir…</option>
+					<div v-if="!SERVICES || props.categories.length">
+						<label for="act-category" class="champ-libelle">
+							Catégorie <span v-if="SERVICES" class="font-light text-gray-500">(facultative)</span>
+						</label>
+						<select id="act-category" v-model="form.category" :required="!SERVICES" :class="inputClass">
+							<option value="" :disabled="!SERVICES">{{ SERVICES ? 'Aucune' : 'Choisir…' }}</option>
 							<option v-for="c in props.categories" :key="c.slug" :value="c.slug">{{ c.label }}</option>
 						</select>
 						<p v-if="!editing || categoryChanged" class="champ-aide">
-							Elle se place en fin de liste{{ categoryLabel ? ` « ${categoryLabel} »` : '' }}.
+							{{ SERVICES ? 'Il' : 'Elle' }} se place en fin de liste{{ categoryLabel ? ` « ${categoryLabel} »` : '' }}.
 						</p>
 					</div>
 					<div>
@@ -315,7 +341,7 @@ async function submit(event: Event) {
 						<div
 							class="mt-1 champ-groupe"
 						>
-							<span>/activites/{{ form.category || '…' }}/</span>
+							<span>{{ OFFRE_HREF }}/{{ SERVICES ? '' : `${form.category || '…'}/` }}</span>
 							<input
 								id="act-slug"
 								:value="slug"
@@ -327,15 +353,16 @@ async function submit(event: Event) {
 							/>
 						</div>
 						<p v-if="!editing" class="champ-aide">Déduite du titre ; ne change plus après la création.</p>
-						<p v-if="categoryChanged" class="champ-aide">
-							Nouvelle adresse : /activites/{{ form.category }}/{{ slug }} (les liens vers l'ancienne ne marcheront plus).
+						<p v-if="categoryChanged && !SERVICES" class="champ-aide">
+							Nouvelle adresse : {{ ficheHref(form.category, slug) }} (les liens vers l'ancienne ne marcheront plus).
 						</p>
 					</div>
 					<label class="flex items-center gap-2 text-sm text-gray-700">
 						<input v-model="form.isPublish" type="checkbox" class="rounded border-gray-300" />
-						Publiée <span class="font-light text-gray-500">(décochée : brouillon, absente du site)</span>
+						{{ SERVICES ? 'Publié' : 'Publiée' }}
+						<span class="font-light text-gray-500">(décochée : brouillon, {{ SERVICES ? 'absent' : 'absente' }} du site)</span>
 					</label>
-					<div>
+					<div v-if="!SERVICES">
 						<label for="act-level" class="champ-libelle">
 							Niveau <span class="font-light text-gray-500">(facultatif)</span>
 						</label>
@@ -344,8 +371,40 @@ async function submit(event: Event) {
 					</div>
 				</fieldset>
 
+				<!-- Tarif (services) -->
+				<fieldset v-if="SERVICES" class="space-y-3 rounded-xl bg-gray-100 p-4">
+					<legend class="sr-only">Tarif et devis</legend>
+					<div>
+						<label for="act-tarif" class="champ-libelle">Tarif</label>
+						<select id="act-tarif" v-model="form.tarif" :class="inputClass">
+							<option value="">Ne pas afficher de tarif</option>
+							<option v-for="t in TARIFS" :key="t" :value="t">{{ TARIF_LABELS[t] }}</option>
+						</select>
+					</div>
+					<div v-if="form.tarif && form.tarif !== 'devis'" class="grid gap-3 sm:grid-cols-2">
+						<div>
+							<label for="act-prix" class="champ-libelle">Prix en euros</label>
+							<input id="act-prix" v-model="form.prix" type="text" inputmode="decimal" required placeholder="45" :class="inputClass" />
+						</div>
+						<div>
+							<label for="act-unite" class="champ-libelle">Unité <span class="font-light text-gray-500">(facultative)</span></label>
+							<input id="act-unite" v-model="form.unite" type="text" maxlength="30" list="act-unites" placeholder="heure, jour, forfait…" :class="inputClass" />
+							<datalist id="act-unites"><option v-for="u in UNITES" :key="u" :value="u"></option></datalist>
+						</div>
+					</div>
+					<p v-if="apercuTarif" class="champ-aide">Affiché : <strong>{{ apercuTarif }}</strong></p>
+					<div>
+						<label for="act-duree" class="champ-libelle">Durée <span class="font-light text-gray-500">(facultative)</span></label>
+						<input id="act-duree" v-model="form.duree" type="text" maxlength="40" placeholder="Ex. 1 h 30, 2 jours, 5 séances" :class="inputClass" />
+					</div>
+					<label class="flex items-center gap-2 text-sm font-semibold text-gray-700">
+						<input v-model="form.devis" type="checkbox" class="rounded border-gray-300" />
+						Bouton « Demander un devis » sur la fiche
+					</label>
+				</fieldset>
+
 				<!-- Inscription en ligne (plugin inscription ; inactif : réglages gardés tels quels) -->
-				<fieldset v-if="outilActif('activites', 'inscription')" class="space-y-3 rounded-xl bg-gray-100 p-4">
+				<fieldset v-if="!SERVICES && outilActif('activites', 'inscription')" class="space-y-3 rounded-xl bg-gray-100 p-4">
 					<legend class="sr-only">Inscription en ligne</legend>
 					<label class="flex items-center gap-2 text-sm font-semibold text-gray-700">
 						<input v-model="form.inscription" type="checkbox" class="rounded border-gray-300" />
@@ -430,12 +489,12 @@ async function submit(event: Event) {
 						Actualité dédiée
 					</h3>
 					<p class="text-sm font-light text-gray-600">
-						Crée une actualité à partir de cette fiche, avec un bouton « S'inscrire ». Vous pourrez la retoucher dans
+						Crée une actualité à partir de cette fiche, avec un bouton « {{ boutonFiche }} ». Vous pourrez la retoucher dans
 						« Actualités ».
 					</p>
 					<p class="champ-aide">
 						Pensez à enregistrer la fiche avant.<template v-if="!editing.isPublish"> Tant qu'elle est en brouillon, l'actualité n'aura
-						pas de bouton « S'inscrire ».</template>
+						pas de bouton « {{ boutonFiche }} ».</template>
 					</p>
 					<div class="flex flex-wrap items-center gap-3">
 						<button type="button" class="bouton bouton-primaire" :disabled="props.disabled || sharing || busy" @click="createNews(false)">
@@ -456,7 +515,7 @@ async function submit(event: Event) {
 
 				<!-- Actualités déjà créées -->
 				<section v-if="editing.actualites.length">
-					<h3 class="text-sm font-semibold text-gray-700">Actualités de cette activité</h3>
+					<h3 class="text-sm font-semibold text-gray-700">Actualités de {{ SERVICES ? 'ce service' : 'cette activité' }}</h3>
 					<ul class="mt-2 divide-y divide-gray-100 rounded-xl border border-gray-100">
 						<li v-for="n in editing.actualites" :key="n.slug" class="flex items-center gap-3 px-4 py-2.5">
 							<span class="min-w-0 flex-1">

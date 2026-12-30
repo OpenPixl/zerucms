@@ -10,6 +10,7 @@
 import type { APIRoute } from 'astro';
 import { site as settings } from '../config/site';
 import { getAllActivities } from '../lib/activites';
+import { categorieHref, SERVICES } from '../lib/offre';
 import { categories } from '../lib/categories';
 import { getContentPages } from '../lib/content-pages';
 import { getAllNews } from '../lib/news';
@@ -38,8 +39,9 @@ export const GET: APIRoute = async ({ site }) => {
 		...(activitiesActive
 			? [
 					// Catégorie sans fiche (site neuf sans exemples) : page vide, non référencée.
-					...categories.filter((c) => activities.some((a) => a.category === c.slug)).map((c) => ({ path: `/activites/${c.slug}` })),
-					...activities.map((a) => ({ path: `/activites/${a.category}/${a.slug}` })),
+					// Services : une catégorie n'est qu'un groupe de la page.
+					...(SERVICES ? [] : categories).filter((c) => activities.some((a) => a.category === c.slug)).map((c) => ({ path: categorieHref(c.slug) })),
+					...activities.map((a) => ({ path: a.href })),
 				]
 			: []),
 		...(sitePages.some((p) => p.id === 'membres') ? (await getMembres()).map((m) => ({ path: m.href })) : []),

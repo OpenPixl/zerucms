@@ -93,6 +93,13 @@ export interface ActivityInput {
 	inscription: boolean;
 	activiteGrist: string[];
 	typeGrist: string;
+	/** Services d'une entreprise (`src/lib/tarif.ts`). Prix envoyé tel que saisi (« 45,50 »), lu par le serveur. */
+	tarif: string;
+	prix: number | string | null;
+	unite: string;
+	duree: string;
+	/** Bouton « Demander un devis ». */
+	devis: boolean;
 	imageCredit: string;
 	body: string;
 	/** Blocs placés dans le texte (`[[bloc:<id>]]`). */
@@ -592,6 +599,8 @@ export const activitiesApi = {
 		request<{
 			activities: ActivityItem[];
 			categories: ActivityCategory[];
+			/** Faux = page « Services » désactivée : fiches absentes du site. */
+			pageActive: boolean;
 			status: PublishStatus;
 			availability: { ok: boolean; reason?: string };
 		}>('GET', '/api/admin/activites'),

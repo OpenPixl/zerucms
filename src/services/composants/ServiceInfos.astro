@@ -1,0 +1,40 @@
+---
+/** Encart d'un service : tarif, durée et bouton « Demander un devis » (rien si tout est vide). */
+import type { Activity } from '../../lib/activites';
+
+interface Props {
+	service: Activity;
+	/** Lien du bouton (`lienDevis()`), `null` = pas de bouton. */
+	devis: string | null;
+	class?: string;
+}
+
+const { service, devis, class: className = '' } = Astro.props;
+---
+
+{(service.tarif || service.duree || devis) && (
+	<div class:list={['space-y-4 rounded-2xl border border-gray-100 bg-surface p-5 shadow-sm', className]}>
+		{(service.tarif || service.duree) && (
+			<dl class="space-y-3">
+				{service.tarif && (
+					<div>
+						<dt class="text-xs font-light text-gray-500">Tarif</dt>
+						<dd class="font-heading text-lg font-semibold text-primary">{service.tarif}</dd>
+					</div>
+				)}
+				{service.duree && (
+					<div>
+						<dt class="text-xs font-light text-gray-500">Durée</dt>
+						<dd class="font-heading font-semibold text-gray-900">{service.duree}</dd>
+					</div>
+				)}
+			</dl>
+		)}
+		{devis && (
+			<a href={devis} class="bouton bouton-primaire bouton-grand w-full gap-2 px-3 whitespace-nowrap">
+				<i class="fa-solid fa-file-signature" aria-hidden="true"></i>
+				Demander un devis
+			</a>
+		)}
+	</div>
+)}

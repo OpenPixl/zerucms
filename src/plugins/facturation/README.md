@@ -121,7 +121,8 @@ Créer un document avec ces tables et colonnes (identifiants exacts ; seul
   navigateur). Franchise de TVA : montants HT = TTC, mention `tva:`.
 - **Demande en ligne** (`/devis`) : client retrouvé par email (coordonnées
   complétées, jamais effacées) ou créé ; devis « Demande » avec les
-  prestations cochées ; champ piège anti-robots ; 5 demandes par quart
+  services cochés (fiches du site, `src/content/activites/` ; aucune = table
+  `Prestations`), prix lu dans la fiche, jamais dans le navigateur ; champ piège anti-robots ; 5 demandes par quart
   d'heure et par adresse IP.
 
 ## Fichiers

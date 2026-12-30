@@ -148,8 +148,8 @@ du site »** s'ouvre :
    devis et facturation pour un auto-entrepreneur, rendez-vous pour les
    deux), du vocabulaire de l'Espace Admin (module « Association » ou
    « Entreprise »), des mentions légales (RNA et président·e, ou SIRET et
-   entrepreneur individuel « EI ») et du contenu d'exemple (pages « À
-   propos » et « Prestations », accueil adapté, page Activités désactivée).
+   entrepreneur individuel « EI ») et du contenu d'exemple (trois
+   services, page « À propos », accueil adapté).
 1. **Compte** : le compte administrateur (bureau) de l'association. Un mot
    de passe provisoire est proposé : notez-le et transmettez-le, il sera
    changé à la première connexion.
@@ -832,6 +832,21 @@ d'inscription en présélectionnant les activités Grist correspondantes :
   d'inscription est fermé.
 
 Détail : [inscription.md](inscription.md#présélection).
+
+#### Services d'un auto-entrepreneur
+
+Le module s'appelle **« Services »** et fonctionne de la même façon, avec ces
+différences :
+
+- **Tarif** : prix fixe, « à partir de » ou « sur devis », avec une unité
+  (heure, jour, forfait…) et une durée facultatives. La ligne « Affiché »
+  montre le résultat.
+- **Catégories facultatives** : elles regroupent les services sous un titre
+  dans la page Services. Changer un service de catégorie ne change pas son
+  adresse.
+- **« Demander un devis »** remplace « S'inscrire » : il ouvre la demande de
+  devis avec le service déjà coché, ou la page Contact si le plugin « Devis
+  et facturation » n'est pas actif.
 
 #### Annoncer une activité (onglet « Partage »)
 

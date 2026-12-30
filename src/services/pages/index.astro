@@ -1,0 +1,62 @@
+---
+/**
+ * Page du site « Services » d'une entreprise (route ajoutée par
+ * `src/integrations/services.ts`) : les services publiés en cartes, groupés
+ * par catégorie s'il y en a (`#<catégorie>`, sans page à part). Textes réglés
+ * depuis le module « Pages ».
+ */
+import Layout from '../../layouts/Layout.astro';
+import PageHeader from '../../components/sections/PageHeader.astro';
+import ActivityCard from '../../components/cards/ActivityCard.astro';
+import { association } from '../../lib/association';
+import { getServicesParCategorie } from '../../lib/activites';
+import { getSitePage } from '../../lib/site-pages-content';
+
+export const prerender = true;
+
+const page = await getSitePage('activites');
+const { t } = page;
+const groupes = await getServicesParCategorie();
+/** Titres de groupe : seulement si des catégories sont utilisées. */
+const titres = groupes.some((g) => g.category);
+---
+
+<Layout
+	title={`${t.titre} · ${association.name}`}
+	description={t.description}
+	noindex={groupes.length === 0}
+	breadcrumbs={[{ label: 'Accueil', href: '/' }, { label: page.label }]}
+>
+	<PageHeader slot="page-header" title={t.titre} description={t.accroche} markdown />
+
+	<div class="mx-auto max-w-6xl space-y-14 px-4 py-16 sm:px-6">
+		{groupes.map(({ category, services }, g) => (
+			<section id={category?.slug} class="scroll-mt-24">
+				{titres && (
+					<div class="mb-6">
+						<h2 class="flex items-center gap-3 text-2xl text-gray-900">
+							{category && <i class={`fa-solid ${category.icon} text-xl text-primary`} aria-hidden="true"></i>}
+							{category?.label ?? 'Autres services'}
+						</h2>
+						{category?.description && <p class="mt-2 font-light text-gray-600">{category.description}</p>}
+					</div>
+				)}
+				<div class="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+					{services.map((service, i) => (
+						<ActivityCard activity={service} icon={category?.icon} niveau={titres ? 3 : 2} loading={g === 0 && i === 0 ? 'eager' : 'lazy'} />
+					))}
+				</div>
+			</section>
+		))}
+		{groupes.length === 0 && (
+			<p class="text-center font-light text-gray-600">Les services seront bientôt présentés ici.</p>
+		)}
+	</div>
+
+	{(t['bas-titre'] || t['bas-texte']) && (
+		<section class="mx-auto max-w-3xl border-t border-gray-100 px-4 py-16 text-center sm:px-6">
+			<h2 class="text-2xl text-gray-900">{t['bas-titre']}</h2>
+			<p class="mt-4 font-light text-gray-600">{t['bas-texte']}</p>
+		</section>
+	)}
+</Layout>

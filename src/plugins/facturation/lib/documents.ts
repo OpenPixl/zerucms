@@ -12,6 +12,7 @@
  *
  * Code serveur uniquement.
  */
+import { getAllActivities } from '../../../lib/activites';
 import { facturationConfig } from './config';
 import { aujourdhui, COLS, dateDepuisGrist, dateVersGrist, grist, plusJours, TABLES } from './grist';
 import {
@@ -496,9 +497,11 @@ export interface Demande {
 	ville: string;
 	message: string;
 	prestationIds: number[];
+	/** Services du site (adresses de leurs fiches) : repris avec leur prix. */
+	services: string[];
 }
 
-/** Rapproche le client par email (sinon le crée) et ajoute un devis « Demande » avec les prestations choisies. */
+/** Rapproche le client par email (sinon le crée) et ajoute un devis « Demande » avec les services ou prestations choisis. */
 export async function enregistrerDemande(d: Demande): Promise<void> {
 	const c = COLS.client;
 	const existants = await grist.lister(TABLES.clients, { [c.email]: [d.email] });
@@ -519,8 +522,13 @@ export async function enregistrerDemande(d: Demande): Promise<void> {
 		}
 		if (Object.keys(maj).length) await grist.modifier(TABLES.clients, [{ id: clientId, fields: maj }]);
 	}
-	const prestations = (await listerPrestations()).filter((p) => d.prestationIds.includes(p.id));
-	const lignes: Ligne[] = prestations.map((p) => ({ libelle: p.libelle, quantite: 1, unite: p.unite, prixUnitaire: p.prixUnitaire }));
+	// Le prix vient toujours de la fiche ou du catalogue, jamais du navigateur ; « sur devis » = 0, à compléter.
+	const services = d.services.length ? (await getAllActivities()).filter((s) => d.services.includes(s.slug)) : [];
+	const prestations = d.prestationIds.length ? (await listerPrestations()).filter((p) => d.prestationIds.includes(p.id)) : [];
+	const lignes: Ligne[] = [
+		...services.map((s) => ({ libelle: s.title, quantite: 1, unite: s.unite, prixUnitaire: s.prix ?? 0 })),
+		...prestations.map((p) => ({ libelle: p.libelle, quantite: 1, unite: p.unite, prixUnitaire: p.prixUnitaire })),
+	];
 	const date = aujourdhui();
 	const dv = COLS.devis;
 	const [devisId] = await grist.creer(TABLES.devis, [
@@ -528,7 +536,7 @@ export async function enregistrerDemande(d: Demande): Promise<void> {
 			[dv.client]: clientId,
 			[dv.date]: dateVersGrist(date),
 			[dv.validite]: dateVersGrist(plusJours(date, facturationConfig.devis.validiteJours)),
-			[dv.objet]: prestations.map((p) => p.libelle).join(', ').slice(0, 200) || 'Demande en ligne',
+			[dv.objet]: lignes.map((l) => l.libelle).join(', ').slice(0, 200) || 'Demande en ligne',
 			[dv.statut]: 'Demande',
 			[dv.message]: d.message,
 			[dv.total]: totalLignes(lignes),

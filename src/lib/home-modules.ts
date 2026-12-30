@@ -29,6 +29,7 @@
 
 import { checkBlocField, elementsVides, photosDesChamps, validerElements, type BlocField, type ElementsDef } from './blocs.ts';
 import { disponible, type PluginId } from '../plugins/index.ts';
+import { OFFRE_HREF, SERVICES } from './offre.ts';
 import { SECTIONS_MEMBRES } from '../plugins/membres/sections/definitions.ts';
 import { DEFINITIONS_EXTENSIONS } from './extensions.ts';
 import { OPTIONS_FOND, type FondSection } from './section-fonds.ts';
@@ -108,8 +109,8 @@ const MODULES_DU_CMS = {
 				default:
 					"{{association.nom}} accompagne les habitant·e·s, les associations et les écoles dans la découverte et l'appropriation des outils numériques.",
 			},
-			{ name: 'bouton1-texte', label: 'Bouton principal', type: 'text', default: 'Découvrir nos activités', help: 'Vide = pas de bouton.' },
-			{ name: 'bouton1-lien', label: 'Lien du bouton principal', type: 'url', default: '/activites', help: LIEN_HELP },
+			{ name: 'bouton1-texte', label: 'Bouton principal', type: 'text', default: SERVICES ? 'Mes services' : 'Découvrir nos activités', help: 'Vide = pas de bouton.' },
+			{ name: 'bouton1-lien', label: 'Lien du bouton principal', type: 'url', default: OFFRE_HREF, help: LIEN_HELP },
 			{ name: 'bouton2-texte', label: 'Second bouton', type: 'text', default: 'Nous rejoindre', help: 'Vide = pas de bouton.' },
 			{ name: 'bouton2-lien', label: 'Lien du second bouton', type: 'url', default: '/adherer', help: LIEN_HELP },
 			{
@@ -178,15 +179,37 @@ const MODULES_DU_CMS = {
 			},
 		],
 	},
-	activites: {
-		label: 'Activités',
-		description: "Les catégories d'activités, en cartes.",
-		icon: 'fa-shapes',
-		fields: [
-			{ name: 'titre', label: 'Titre', type: 'text', required: true, default: 'Nos activités' },
-			{ name: 'lien-texte', label: 'Lien vers la page Activités', type: 'text', default: 'Accéder à la page', help: 'Vide = pas de lien.' },
-		],
-	},
+	// Entreprise : ses services (`src/lib/offre.ts`), même type enregistré.
+	activites: SERVICES
+		? {
+				label: 'Services',
+				description: 'Les services proposés, en cartes avec leur tarif.',
+				icon: 'fa-briefcase',
+				fields: [
+					{ name: 'titre', label: 'Titre', type: 'text', required: true, default: 'Mes services' },
+					{ name: 'lien-texte', label: 'Lien vers la page Services', type: 'text', default: 'Voir tous les services', help: 'Vide = pas de lien.' },
+					{
+						name: 'nombre',
+						label: 'Nombre de services',
+						type: 'select',
+						default: '6',
+						options: [
+							{ value: '3', label: '3 (une ligne)' },
+							{ value: '6', label: '6 (deux lignes)' },
+							{ value: 'tous', label: 'Tous' },
+						],
+					},
+				],
+			}
+		: {
+				label: 'Activités',
+				description: "Les catégories d'activités, en cartes.",
+				icon: 'fa-shapes',
+				fields: [
+					{ name: 'titre', label: 'Titre', type: 'text', required: true, default: 'Nos activités' },
+					{ name: 'lien-texte', label: 'Lien vers la page Activités', type: 'text', default: 'Accéder à la page', help: 'Vide = pas de lien.' },
+				],
+			},
 	appel: {
 		label: "Appel à l'action",
 		description: 'Bandeau coloré avec un titre, un texte et un bouton (ex. « Envie de nous rejoindre ? »).',

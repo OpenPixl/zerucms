@@ -13,6 +13,8 @@ import { getCollection } from 'astro:content';
 import { json, jsonError, readJson, withErrors } from '../../../../lib/auth/api';
 import { publishBlocked, publishChange } from '../../../../lib/admin-publish';
 import { readCover } from '../../../../lib/admin-cover';
+import { ficheHref, SERVICES } from '../../../../lib/offre';
+import { listPagesSource } from '../../../../lib/page-writer';
 import { listActivitySources, readActivityInput, saveActivity } from '../../../../lib/activity-writer';
 import { readCategorySources } from '../../../../lib/category-writer';
 import { canPublish, readStatus } from '../../../../lib/site-build';
@@ -30,7 +32,7 @@ export const GET: APIRoute = withErrors(async () => {
 			const cover = built.get(source.slug);
 			return {
 				...source,
-				href: `/activites/${source.category}/${source.slug}`,
+				href: ficheHref(source.category, source.slug),
 				thumbnail: cover ? (await getImage({ src: cover, width: 128, height: 80, fit: 'cover' })).src : null,
 			};
 		}),
@@ -41,6 +43,8 @@ export const GET: APIRoute = withErrors(async () => {
 	return json({
 		activities,
 		categories: await readCategorySources(),
+		// Services : leurs adresses n'existent que si la page « Services » est active.
+		pageActive: !SERVICES || (await listPagesSource()).sitePages.some((p) => p.id === 'activites' && p.active),
 		status: recent ? status : { state: 'idle' },
 		availability: await canPublish(),
 	});
@@ -61,7 +65,7 @@ export const POST: APIRoute = withErrors(async ({ request, locals }) => {
 		user: locals.user!,
 		action: 'activite.ajout',
 		subject: result.title!,
-		label: `Activité : ${result.title}`,
+		label: `${SERVICES ? 'Service' : 'Activité'} : ${result.title}`,
 		href: input.isPublish ? result.href : undefined,
 		message: input.isPublish ? undefined : 'brouillon',
 		applied: result.applied,

@@ -15,6 +15,7 @@
 import { readdir } from 'node:fs/promises';
 import { site } from '../config/site';
 import { listActivitySources } from './activity-writer';
+import { categorieHref, ficheHref, OFFRE, SERVICES } from './offre';
 import { readCategorySources } from './category-writer';
 import { NEWS_SLUG, newsSourceDir, readNewsSource } from './news-writer';
 import { listPagesSource } from './page-writer';
@@ -90,17 +91,18 @@ export async function listSiteLinks(): Promise<SiteLinkGroup[]> {
 
 	const categories = await readCategorySources();
 	const activities = await listActivitySources();
-	groups.push({
+	// Services : pages construites seulement si la page « Services » est active.
+	if (!SERVICES || sitePages.some((p) => p.id === 'activites' && p.active)) groups.push({
 		id: 'activites',
-		label: 'Activités',
-		links: categories.flatMap((c) => [
-			{ title: c.label, href: `/activites/${c.slug}`, note: 'catégorie' },
+		label: OFFRE.titre,
+		links: [...categories, ...(SERVICES ? [null] : [])].flatMap((c) => [
+			...(c ? [{ title: c.label, href: categorieHref(c.slug), note: 'catégorie' }] : []),
 			...activities
-				.filter((a) => a.category === c.slug)
+				.filter((a) => a.category === (c?.slug ?? ''))
 				.map((a) => ({
 					title: a.title,
-					href: `/activites/${c.slug}/${a.slug}`,
-					note: a.isPublish ? c.label : `${c.label} · brouillon`,
+					href: ficheHref(a.category, a.slug),
+					note: [c?.label, a.isPublish ? '' : 'brouillon'].filter(Boolean).join(' · ') || undefined,
 				})),
 		]),
 	});

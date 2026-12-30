@@ -14,6 +14,7 @@ import { json, jsonError, readJson, withErrors } from '../../../../lib/auth/api'
 import { publishBlocked, publishChange } from '../../../../lib/admin-publish';
 import { readCover } from '../../../../lib/admin-cover';
 import { blocPhotoUrls } from '../../../../lib/bloc-images';
+import { OFFRE } from '../../../../lib/offre';
 import { newsOfActivity } from '../../../../lib/activity-news';
 import { deleteActivity, readActivityInput, readActivitySource, saveActivity, type CoverChange } from '../../../../lib/activity-writer';
 
@@ -21,7 +22,7 @@ export const prerender = false;
 
 export const GET: APIRoute = withErrors(async ({ params }) => {
 	const source = await readActivitySource(String(params.slug ?? ''));
-	if (!source) return jsonError('Activité introuvable dans les sources.', 404);
+	if (!source) return jsonError(`${OFFRE.introuvable} dans les sources.`, 404);
 	// Aperçu de la photo actuelle : celle du site construit (la source n'est pas servie).
 	const entry = await getEntry('activites', source.slug);
 	const coverUrl = entry?.data.cover ? (await getImage({ src: entry.data.cover, width: 640, height: 360, fit: 'cover' })).src : null;

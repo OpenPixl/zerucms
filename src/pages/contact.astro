@@ -72,6 +72,9 @@ const { t } = page;
 	const form = document.querySelector<HTMLFormElement>('form[data-contact]');
 	const message = form?.querySelector<HTMLElement>('[data-contact-message]');
 	const bouton = form?.querySelector<HTMLButtonElement>('button');
+	// Sujet pré-rempli par un lien (`?sujet=…`, ex. « Demander un devis » d'un service).
+	const sujet = form?.querySelector<HTMLInputElement>('[name="sujet"]');
+	if (sujet && !sujet.value) sujet.value = (new URLSearchParams(location.search).get('sujet') ?? '').slice(0, 150);
 	const afficher = (texte: string, ok: boolean) => {
 		if (!message) return;
 		message.textContent = texte;

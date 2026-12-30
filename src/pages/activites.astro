@@ -9,12 +9,16 @@ import { planningActivites, planningAffiche } from '../plugins/activites';
 
 import { getSitePage } from '../lib/site-pages-content';
 
+import { SERVICES } from '../lib/offre';
+
 export const prerender = false;
 
 // Page du site désactivable et textes réglés depuis le module « Pages ».
 const page = await getSitePage('activites');
 // Désactivée : la page 404 du site (le HTML prérendu est retiré par src/integrations/site-pages.ts).
 if (!page.active) return new Response(null, { status: 404 });
+// Entreprise : ses services, sur /services (src/services/pages/).
+if (SERVICES) return Astro.redirect(page.href, 301);
 const { t } = page;
 
 // Séances lues dans Grist (outil « Planning » du plugin activités, aucune s'il

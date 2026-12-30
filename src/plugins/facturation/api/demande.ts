@@ -1,6 +1,6 @@
 /**
  * Demande de devis publique (`POST`) : client rapproché par email (ou créé),
- * devis « Demande » avec les prestations choisies, à traiter dans le module
+ * devis « Demande » avec les services ou prestations choisis, à traiter dans le module
  * « Facturation ». Champ piège `site` (robots) ; 5 demandes par quart
  * d'heure et par adresse IP au plus.
  */
@@ -34,6 +34,7 @@ export const POST: APIRoute = async ({ request, clientAddress }) => {
 		ville: texte(b.ville, 80),
 		message: texte(b.message, 3000),
 		prestationIds: Array.isArray(b.prestationIds) ? b.prestationIds.filter((x): x is number => Number.isInteger(x) && x > 0).slice(0, 20) : [],
+		services: Array.isArray(b.services) ? b.services.filter((x): x is string => typeof x === 'string').slice(0, 20) : [],
 	};
 	if (!demande.nom || !EMAIL_RE.test(demande.email) || !demande.message || b.consentement !== true) {
 		return json({ error: 'Nom, email valide, message et accord sont obligatoires.' }, 400);

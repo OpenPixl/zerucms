@@ -1,7 +1,7 @@
 ---
 title: "Notre site est en ligne"
 publishAt: "2026-11-05"
-excerpt: "Bienvenue sur le nouveau site : prestations, actualités et contact réunis au même endroit."
+excerpt: "Bienvenue sur le nouveau site : services, actualités et contact réunis au même endroit."
 tag: "Actualité"
 ---
 
@@ -9,7 +9,7 @@ tag: "Actualité"
 
 Bienvenue sur mon nouveau site ! Vous y trouverez :
 
-- mes **prestations** et leurs tarifs ;
+- mes **services** et leurs tarifs ;
 - mes **actualités**, publiées au fil de l'eau ;
 - toutes les informations pour **me contacter** ou **demander un devis**.
 

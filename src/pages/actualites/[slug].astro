@@ -10,6 +10,8 @@ import ContenuBlocs from '../../components/blocs/ContenuBlocs.astro';
 import { getAllNews, renderNews, type NewsArticle } from '../../lib/news';
 import { getAllActivities } from '../../lib/activites';
 import { lienInscription } from '../../plugins/activites';
+import { lienDevis } from '../../lib/lien-devis';
+import { SERVICES } from '../../lib/offre';
 import { association } from '../../lib/association';
 import { newsArticleJsonLd } from '../../lib/seo';
 
@@ -41,7 +43,9 @@ export async function getStaticPaths() {
 
 const { article, activity, prev, next } = Astro.props;
 const { parts, headings } = await renderNews(article);
-const inscription = activity ? lienInscription(activity) : null;
+const inscription = activity && !SERVICES ? lienInscription(activity) : null;
+/** Actualité dédiée à un service : « Demander un devis ». */
+const devis = activity && SERVICES ? await lienDevis(activity) : null;
 ---
 
 <ArticleLayout
@@ -100,8 +104,9 @@ const inscription = activity ? lienInscription(activity) : null;
 					href={activity.href}
 					class="bouton bouton-contour"
 				>
-					Voir l'activité
+					{SERVICES ? 'Voir le service' : "Voir l'activité"}
 				</a>
+				{devis && <a href={devis} class="bouton bouton-primaire">Demander un devis</a>}
 				{inscription && (
 					<a
 						href={inscription}

@@ -12,6 +12,8 @@ import { jsonError, readJson, withErrors } from '../../../../../lib/auth/api';
 import { publishBlocked, publishChange } from '../../../../../lib/admin-publish';
 import { readCategoryInput, saveCategory } from '../../../../../lib/category-writer';
 
+import { categorieHref } from '../../../../../lib/offre';
+
 export const prerender = false;
 
 export const POST: APIRoute = withErrors(async ({ request, locals }) => {
@@ -26,7 +28,7 @@ export const POST: APIRoute = withErrors(async ({ request, locals }) => {
 		action: 'categorie.ajout',
 		subject: result.label!,
 		label: `Catégorie : ${result.label}`,
-		href: `/activites/${result.slug}`,
+		href: categorieHref(result.slug!),
 		applied: result.applied,
 	});
 });

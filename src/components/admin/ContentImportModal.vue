@@ -9,7 +9,7 @@
  * Rien n'est publié ici.
  */
 import { computed, ref } from 'vue';
-import { CONTENT_KEY, CONTENT_KIND_IDS, CONTENT_KINDS, contentKindOf, setPendingImport, type ContentKind } from './content-import';
+import { CONTENT_KEY, CONTENT_KIND_IDS, CONTENT_KINDS, contentKindOf, contentKindWord, setPendingImport, type ContentKind } from './content-import';
 import { lireDepot, DEPOT_ACCEPT, type Depot } from './depot';
 import { readMarkdownFile, textField } from './markdown-file';
 import { downloadActivityTemplate } from './modules/activites/activity-markdown';
@@ -56,7 +56,7 @@ async function pick(fichiers: File[]) {
 	title.value = textField(read.data.title);
 	declared.value = contentKindOf(read.data);
 	if (read.data[CONTENT_KEY] !== undefined && !declared.value) {
-		error.value = `« ${CONTENT_KEY}: ${String(read.data[CONTENT_KEY])} » inconnu (attendu : ${CONTENT_KIND_IDS.join(', ')}) : choisissez le type ci-dessous.`;
+		error.value = `« ${CONTENT_KEY}: ${String(read.data[CONTENT_KEY])} » inconnu (attendu : ${CONTENT_KIND_IDS.map(contentKindWord).join(', ')}) : choisissez le type ci-dessous.`;
 	}
 	if (declared.value && !props.kinds.includes(declared.value)) {
 		error.value = `Vous n'avez pas accès au module « ${CONTENT_KINDS[declared.value].moduleLabel} ».`;
@@ -143,7 +143,7 @@ function open() {
 				<button type="button" class="font-medium text-primary hover:underline" @click="downloadPageTemplate('classique')">page</button>
 				<button type="button" class="font-medium text-primary hover:underline" @click="downloadPageTemplate('enrichie')">page enrichie</button>
 			</template>
-			<button v-if="props.kinds.includes('activite')" type="button" class="font-medium text-primary hover:underline" @click="downloadActivityTemplate">activité</button>
+			<button v-if="props.kinds.includes('activite')" type="button" class="font-medium text-primary hover:underline" @click="downloadActivityTemplate">{{ CONTENT_KINDS.activite.label.toLowerCase() }}</button>
 			<button v-if="props.kinds.includes('membre')" type="button" class="font-medium text-primary hover:underline" @click="downloadMembreTemplate">membre</button>
 			<button v-if="props.kinds.includes('annonce')" type="button" class="font-medium text-primary hover:underline" @click="downloadAnnonceTemplate">annonce</button>
 		</p>

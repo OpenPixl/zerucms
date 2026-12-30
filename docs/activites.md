@@ -2,6 +2,8 @@
 
 > ⚠️ À ne pas confondre avec les **actualités** (voir [actualites.md](actualites.md)). Les **activités** sont les parcours/ateliers proposés par l'association — du contenu évergreen, organisé par **catégorie**, affiché sur `/activites`.
 
+> Site d'un **auto-entrepreneur** : ce sont des **services**, avec leur tarif, sur `/services`. Voir [Services](#services-auto-entrepreneur).
+
 ## Les catégories
 
 Les activités sont rangées par **catégorie**. Chacune a une carte (icône
@@ -197,3 +199,44 @@ Trois endroits consomment ces fonctions :
 - `activites/[category]/[slug].astro` — une page statique par activité (`getStaticPaths()` sur `getAllActivities()`), avec un lien de retour vers la page de sa catégorie.
 
 Voir [composants.md](composants.md) pour le détail de `CategoryCard.astro` et `ActivityCard.astro`.
+
+## Services (auto-entrepreneur)
+
+Avec `structure: entreprise` (cf. [structure.md](structure.md)), le même
+moteur présente des **services** : module **« Services »**, page `/services`,
+même dossier `src/content/activites/<slug>/index.md`.
+
+```yaml
+---
+title: "Accompagnement individuel"
+excerpt: "Une séance personnalisée, chez vous ou à distance."
+order: 1
+tarif: "a-partir"      # fixe | a-partir | devis ; absent = aucun tarif affiché
+prix: 40               # en euros, sauf pour « devis »
+unite: "heure"         # facultatif : heure, jour, séance, forfait, m²…
+duree: "1 h à 2 h"     # facultatif, texte libre
+# category: "formation" # facultatif
+# devis: false          # pas de bouton « Demander un devis »
+---
+```
+
+- **Adresse** : `/services/<slug>`, sans la catégorie. Changer un service de
+  catégorie ne casse donc aucun lien.
+- **Catégories facultatives** : simples groupes de la page `/services`
+  (`/services#<slug>`), sans page à part ; une catégorie vide n'apparaît pas,
+  les services sans catégorie viennent en dernier (« Autres services »).
+- **Tarif affiché** : « 40 € / heure », « À partir de 40 € / heure »,
+  « Forfait : 60 € » (unité `forfait`), « Sur devis ».
+- **« Demander un devis »** : page du plugin facturation avec le service déjà
+  coché si les demandes en ligne sont ouvertes, sinon page Contact avec le
+  sujet pré-rempli (`/contact?sujet=…`), sinon pas de bouton.
+- **Fichier `.md`** : `contenu: service` (`activite` est aussi compris).
+- **Accueil et pages enrichies** : la section « Activités » devient
+  « Services » (cartes des services ; 3, 6 ou tous).
+- **Page « Services » désactivée** (module « Pages ») : ni page ni fiches, et
+  l'adresse `/services` redevient libre pour une page de contenu.
+
+Code : `src/lib/offre.ts` (vocabulaire, adresses), `src/lib/tarif.ts`
+(tarif), `src/lib/lien-devis.ts` (bouton), `src/services/` (pages),
+`src/integrations/services.ts` (routes, ajoutées seulement si la page est
+active).

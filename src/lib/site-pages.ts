@@ -20,6 +20,7 @@
  */
 
 import { DEFAULT_HOME, validateHomeModules, type HomeModule } from './home-modules.ts';
+import { OFFRE, OFFRE_HREF, SERVICES } from './offre.ts';
 import { applyPageVariablesText } from './page-variables.ts';
 import { disponible, type PluginId } from '../plugins/index.ts';
 import { OPTIONS_AFFICHAGE, PAR_GROUPE } from '../plugins/membres/lib/affichage.ts';
@@ -98,23 +99,24 @@ export const SITE_PAGES: SitePageDef[] = [
 		],
 	},
 	{
+		// Entreprise : page « Services » (`src/services/pages/`, routes ajoutées si active : `src/integrations/services.ts`).
 		id: 'activites',
-		label: 'Activités',
-		href: '/activites',
+		label: OFFRE.titre,
+		href: OFFRE_HREF,
 		order: 20,
 		canDisable: true,
-		summary: 'Catégories d’activités et planning de la semaine.',
+		summary: SERVICES ? 'Les services proposés, avec leur tarif, et une fiche pour chacun.' : 'Catégories d’activités et planning de la semaine.',
 		sections: [
 			{
 				title: 'En-tête',
 				texts: [
-					{ name: 'titre', label: 'Titre', default: 'Activités', seo: { kind: 'titre', suffix: true } },
+					{ name: 'titre', label: 'Titre', default: OFFRE.titre, seo: { kind: 'titre', suffix: true } },
 					{
 						name: 'accroche',
 						label: 'Accroche',
 						multiline: true,
 						help: ACCROCHE_HELP,
-						default: 'Des parcours, des ateliers et des temps de médiation numérique pour tous les niveaux.',
+						default: SERVICES ? 'Ce que je propose, et à quel tarif.' : 'Des parcours, des ateliers et des temps de médiation numérique pour tous les niveaux.',
 					},
 					{
 						name: 'description',
@@ -122,19 +124,23 @@ export const SITE_PAGES: SitePageDef[] = [
 						multiline: true,
 						help: SEO_HELP,
 						seo: { kind: 'description' },
-						default: 'Découvrez les parcours, ateliers et actions de médiation numérique proposés par {{association.nom}}.',
+						default: SERVICES
+							? 'Découvrez les services proposés par {{association.nom}} et leurs tarifs.'
+							: 'Découvrez les parcours, ateliers et actions de médiation numérique proposés par {{association.nom}}.',
 					},
 				],
 			},
 			{
 				title: 'Bas de page',
 				texts: [
-					{ name: 'bas-titre', label: 'Titre', default: 'Une activité à envisager avec nous ?' },
+					{ name: 'bas-titre', label: 'Titre', default: SERVICES ? 'Un besoin particulier ?' : 'Une activité à envisager avec nous ?' },
 					{
 						name: 'bas-texte',
 						label: 'Texte',
 						multiline: true,
-						default: 'Vous portez un projet associatif, scolaire ou de quartier en lien avec le numérique ? Parlons-en.',
+						default: SERVICES
+							? 'Votre projet ne rentre dans aucune case ? Parlons-en : je vous réponds rapidement.'
+							: 'Vous portez un projet associatif, scolaire ou de quartier en lien avec le numérique ? Parlons-en.',
 					},
 				],
 			},

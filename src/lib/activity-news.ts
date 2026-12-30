@@ -14,6 +14,7 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { stringify as stringifyYaml } from 'yaml';
+import { OFFRE } from './offre';
 import { activitesSourceDir, readActivitySource } from './activity-writer';
 import { blocPhotos, type Bloc } from './blocs';
 import { getCategory } from './categories';
@@ -33,7 +34,7 @@ export async function newsOfActivity(slug: string): Promise<NewsSource[]> {
 
 export async function writeActivityNews(activitySlug: string): Promise<{ slug?: string; title?: string; errors: string[] }> {
 	const activity = await readActivitySource(activitySlug);
-	if (!activity) return { errors: ['Activité introuvable dans les sources.'] };
+	if (!activity) return { errors: [`${OFFRE.introuvable} dans les sources.`] };
 	if (!activity.title || !activity.excerpt || !activity.body) {
 		return { errors: ["La fiche doit avoir un titre, un résumé et un texte enregistrés avant d'en faire une actualité."] };
 	}

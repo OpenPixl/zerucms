@@ -13,7 +13,8 @@
  *
  * L'adresse (`slug`, = `category:` des fiches et `/activites/<slug>`) est
  * fixée à la création. Une catégorie ne se supprime que vide (aucune fiche,
- * brouillons compris), et il en reste toujours une.
+ * brouillons compris), et il en reste toujours une (association ; facultatives
+ * pour les services d'une entreprise).
  *
  * Transaction sur tout `src/content/activites/` (`activitiesTransaction`),
  * partagée avec les fiches : un nouvel ordre des catégories et des fiches
@@ -43,11 +44,21 @@ import {
 	type Category,
 } from './categories';
 import { slugify } from './news-writer';
+import { SERVICES } from './offre';
 
 const FILE = '_categories.yaml';
 const SLUG_MAX = 40;
 
-const HEADER = [
+const HEADER_SERVICES = [
+	' Catégories de services (facultatives) : groupes de la page /services, dans',
+	" l'ordre du site. Gérées depuis l'Espace Admin (module « Services »).",
+	' slug : valeur de « category: » dans les fiches ; ne pas la changer à la main',
+	"        si des fiches l'utilisent.",
+	' icon : icône Font Awesome, style « solid » (https://fontawesome.com/search?ic=free&s=solid).',
+	' description : texte sous le titre du groupe (facultatif).',
+].join('\n');
+
+const HEADER = SERVICES ? HEADER_SERVICES : [
 	" Catégories d'activités, dans l'ordre du site (accueil, /activites).",
 	" Gérées depuis l'Espace Admin (module « Activités »).",
 	' slug : adresse de la page (/activites/<slug>) et valeur de « category: »',
@@ -87,6 +98,8 @@ async function readDocument(): Promise<{ doc: Document; seq: YAMLSeq<YAMLMap> }>
 		if (doc.errors.length) throw new Error(`${FILE} illisible : ${doc.errors[0].message}`);
 	}
 	if (!isSeq(doc.contents)) throw new Error(`${FILE} : une liste de catégories est attendue.`);
+	// Liste vide écrite `[]` : une catégorie par ligne ensuite, pas `[ { … } ]`.
+	doc.contents.flow = false;
 	return { doc, seq: doc.contents as YAMLSeq<YAMLMap> };
 }
 
@@ -153,11 +166,13 @@ export async function deleteCategory(slug: string): Promise<CategoryResult> {
 	if (used) {
 		return {
 			errors: [
-				`« ${label} » contient ${used > 1 ? `${used} activités` : 'une activité'} (brouillons compris) : changez-${used > 1 ? 'les' : 'la'} de catégorie ou supprimez-${used > 1 ? 'les' : 'la'} d'abord.`,
+				SERVICES
+					? `« ${label} » contient ${used > 1 ? `${used} services` : 'un service'} (brouillons compris) : changez-${used > 1 ? 'les' : 'le'} de catégorie ou supprimez-${used > 1 ? 'les' : 'le'} d'abord.`
+					: `« ${label} » contient ${used > 1 ? `${used} activités` : 'une activité'} (brouillons compris) : changez-${used > 1 ? 'les' : 'la'} de catégorie ou supprimez-${used > 1 ? 'les' : 'la'} d'abord.`,
 			],
 		};
 	}
-	if (seq.items.length === 1) return { errors: ['Il faut au moins une catégorie : créez-en une autre avant de supprimer celle-ci.'] };
+	if (seq.items.length === 1 && !SERVICES) return { errors: ['Il faut au moins une catégorie : créez-en une autre avant de supprimer celle-ci.'] };
 	seq.items.splice(index, 1);
 	const applied = await activitiesTransaction((root) => writeDocument(root, doc));
 	return { slug, label, applied, errors: [] };

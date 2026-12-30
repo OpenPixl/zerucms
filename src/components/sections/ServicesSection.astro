@@ -1,0 +1,35 @@
+---
+/** Section « Services » d'une entreprise (accueil, pages enrichies) : cartes des services publiés ; absente s'il n'y en a aucun. */
+import ActivityCard from '../cards/ActivityCard.astro';
+import { getServicesParCategorie } from '../../lib/activites';
+
+interface Props {
+	title: string;
+	/** Nombre de cartes (`tous` ou un nombre). */
+	nombre: string;
+	ctaLabel?: string;
+	ctaHref?: string;
+}
+
+const { title, nombre, ctaLabel, ctaHref } = Astro.props;
+const services = (await getServicesParCategorie())
+	.flatMap((g) => g.services.map((service) => ({ service, icon: g.category?.icon })))
+	.slice(0, Number(nombre) || undefined);
+---
+
+{services.length > 0 && (
+	<section class="mx-auto max-w-6xl px-4 py-16 sm:px-6">
+		<div class="flex flex-wrap items-end justify-between gap-4">
+			<h2 class="text-3xl text-gray-900">{title}</h2>
+			{ctaHref && ctaLabel && (
+				<a href={ctaHref} class="inline-flex items-center gap-2 font-heading text-sm font-semibold text-primary transition-colors hover:text-secondary">
+					{ctaLabel}
+					<i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+				</a>
+			)}
+		</div>
+		<div class="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+			{services.map(({ service, icon }) => <ActivityCard activity={service} icon={icon} />)}
+		</div>
+	</section>
+)}
