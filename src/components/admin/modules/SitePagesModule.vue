@@ -58,7 +58,7 @@ const availability = ref<{ ok: boolean; reason?: string }>({ ok: true });
 const loading = ref(true);
 const busy = ref(false);
 const error = ref('');
-/** Élément dont la suppression attend confirmation (`page:<chemin>` / `dropdown:<dossier>` / `link:<id>`). */
+/** Élément dont la suppression attend confirmation (`page:<chemin>`, ou `publier:<chemin>` pour la publication / `dropdown:<dossier>` / `link:<id>`). */
 const confirming = ref<string | null>(null);
 
 function fail(e: unknown) {
@@ -218,6 +218,22 @@ async function removePage(page: PageSourceView, deferred: boolean) {
 		const result = await pagesApi.remove(page.path, { deferred });
 		confirming.value = null;
 		afterSave(`Suppression : ${page.title}`, result);
+	} catch (e) {
+		fail(e);
+	} finally {
+		busy.value = false;
+	}
+}
+
+/** Bouton de la liste : publie un brouillon, ou retire la page du site (elle repasse en brouillon). */
+async function togglePublished(page: PageSourceView, deferred: boolean) {
+	error.value = '';
+	busy.value = true;
+	try {
+		rememberOpenModule('pages-site');
+		const result = await pagesApi.setPublished(page.path, !page.isPublish, { deferred });
+		confirming.value = null;
+		afterSave(`${page.isPublish ? 'Page retirée du site' : 'Page publiée'} : ${page.title || page.path}`, result);
 	} catch (e) {
 		fail(e);
 	} finally {
@@ -436,10 +452,13 @@ onMounted(() => {
 							:page="item.page"
 							:locked="locked"
 							:confirming="confirming === `page:${item.page.path}`"
+							:confirming-publish="confirming === `publier:${item.page.path}`"
 							@edit="openPage(item.page)"
 							@ask-delete="confirming = `page:${item.page.path}`"
 							@confirm-delete="removePage(item.page, $event)"
-							@cancel-delete="confirming = null"
+							@ask-publish="confirming = `publier:${item.page.path}`"
+							@confirm-publish="togglePublished(item.page, $event)"
+							@cancel-confirm="confirming = null"
 						>
 							<span class="rounded-full bg-green-50 px-2 py-0.5 text-xs text-green-700">lien direct</span>
 							<template #handle><DragHandle :disabled="publishLocked" /></template>
@@ -535,10 +554,13 @@ onMounted(() => {
 											:page="p"
 											:locked="locked"
 											:confirming="confirming === `page:${p.path}`"
+											:confirming-publish="confirming === `publier:${p.path}`"
 											@edit="openPage(p)"
 											@ask-delete="confirming = `page:${p.path}`"
 											@confirm-delete="removePage(p, $event)"
-											@cancel-delete="confirming = null"
+											@ask-publish="confirming = `publier:${p.path}`"
+											@confirm-publish="togglePublished(p, $event)"
+											@cancel-confirm="confirming = null"
 										>
 											<span v-if="!p.menu.show" class="rounded-full bg-gray-100 px-2 py-0.5 text-xs ring-1 ring-inset ring-gray-200 text-gray-600">masquée du menu</span>
 											<template #handle><DragHandle :disabled="publishLocked" /></template>
@@ -556,7 +578,7 @@ onMounted(() => {
 									</VueDraggable>
 									<!-- Hors de la liste déplaçable : SortableJS n'y voit que les pages. -->
 									<p
-										v-if="!dropdownPages(item.dropdown).some((p) => p.menu.show)"
+										v-if="!dropdownPages(item.dropdown).some((p) => p.menu.show && p.isPublish)"
 										:class="['py-2.5 pr-4 pl-8 text-sm font-light text-gray-500', { 'border-t border-gray-100': item.dropdown.pages.length }]"
 									>
 										{{ item.dropdown.pages.length ? 'Aucune page visible' : 'Aucune page' }} : pas encore affiché sur le site.
@@ -588,10 +610,13 @@ onMounted(() => {
 						:page="p"
 						:locked="locked"
 						:confirming="confirming === `page:${p.path}`"
+						:confirming-publish="confirming === `publier:${p.path}`"
 						@edit="openPage(p)"
 						@ask-delete="confirming = `page:${p.path}`"
 						@confirm-delete="removePage(p, $event)"
-						@cancel-delete="confirming = null"
+						@ask-publish="confirming = `publier:${p.path}`"
+						@confirm-publish="togglePublished(p, $event)"
+						@cancel-confirm="confirming = null"
 					>
 						<template #handle><DragHandle :disabled="publishLocked" /></template>
 						<template #order>
@@ -638,10 +663,13 @@ onMounted(() => {
 						:page="p"
 						:locked="locked"
 						:confirming="confirming === `page:${p.path}`"
+						:confirming-publish="confirming === `publier:${p.path}`"
 						@edit="openPage(p)"
 						@ask-delete="confirming = `page:${p.path}`"
 						@confirm-delete="removePage(p, $event)"
-						@cancel-delete="confirming = null"
+						@ask-publish="confirming = `publier:${p.path}`"
+						@confirm-publish="togglePublished(p, $event)"
+						@cancel-confirm="confirming = null"
 					>
 						<span v-if="group.key === 'reservee'" class="rounded-full bg-gray-100 px-2 py-0.5 text-xs ring-1 ring-inset ring-gray-200 text-gray-600">
 							{{ p.access.length ? p.access.join(', ') : 'toute personne connectée' }}

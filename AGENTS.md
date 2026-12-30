@@ -191,7 +191,11 @@ Fonctionnement technique :
   la page (accueil : `src/content/pages/`, `preparerBlocs(…, { sections })`,
   `sectionPhotos()`). Création : page simple ou enrichie,
   ou fichier `.md` déposé qui pré-remplit le formulaire (modèles
-  téléchargeables, `modules/pages/page-markdown.ts`) ; emplacement racine / menu déroulant / réservée ; menus déroulants =
+  téléchargeables, `modules/pages/page-markdown.ts`) ; **brouillon** =
+  `isPublish: false` (écarté par `getContentPages()`, donc absent partout),
+  bouton « Publier » / « Retirer du site » de `PageRow.vue` → `PATCH
+  /api/admin/pages/<chemin>` (`setPagePublished()`), case « Publiée » du
+  formulaire ; emplacement racine / menu déroulant / réservée ; menus déroulants =
   `_group.md`, un seul niveau, suppression si vide. Vocabulaire : « menu »
   = menu de navigation (frontmatter `menu:`), « menu déroulant » = groupe
   type « Association » (code : `dropdown`). **Pages du site** :

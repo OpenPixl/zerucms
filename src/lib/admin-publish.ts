@@ -46,15 +46,18 @@ export async function publishChange(options: {
 	/** Libellé de la publication (encadré du module, journal, lot en attente). */
 	label: string;
 	href?: string;
+	/** La page `href` n'est pas (ou plus) sur le site : aucun lien vers elle, seulement le badge « À publier » du lot. */
+	horsLigne?: boolean;
 	message?: string;
 	applied: { restore: () => Promise<void>; purge: () => Promise<void> };
 }): Promise<Response> {
-	const { request, user, action, subject, label, href, message, applied } = options;
+	const { request, user, action, subject, label, message, applied, horsLigne } = options;
+	const href = horsLigne ? undefined : options.href;
 	if (isDeferred(request)) {
 		// La copie de secours du lot remplace la sauvegarde propre à cette modification.
 		await applied.purge().catch(() => {});
 		await logEvent({ by: user, action, label: subject, href, message: [message, 'enregistrée sans publier'].filter(Boolean).join(' · ') });
-		await addToLot({ by: { login: user.login, fullname: user.fullname }, label, href });
+		await addToLot({ by: { login: user.login, fullname: user.fullname }, label, href: options.href, ...(horsLigne ? { horsLigne } : {}) });
 		return json({ ok: true, href: href ?? null, deferred: true });
 	}
 	// Journalisé avant la publication, dont le résultat suit dans le journal.

@@ -109,6 +109,8 @@ const pages = defineCollection({
 			/** Défaut : nom du dossier mis en forme (`notre-histoire` → « Notre Histoire »). */
 			title: z.string().optional(),
 			description: z.string().optional(),
+			/** `false` = brouillon : absente du site (adresse en 404, menu, pied de page, plan du site). */
+			isPublish: z.boolean().default(true),
 			/** Absent = page accessible par son URL mais hors du menu. */
 			menu: z
 				.object({

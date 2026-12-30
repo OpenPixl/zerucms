@@ -616,6 +616,13 @@ blocs :
 4. **Bibliothèque de pages du site** : les pages fournies par le site
    (Activités, Actualités, Contact) désactivées, avec un bouton **Activer**.
 
+**Préparer une page sans l'afficher** : décochez **Publiée** dans le
+formulaire (onglet Informations) avant d'enregistrer. La page porte la mention
+« brouillon » dans la liste et reste absente du site. Quand elle est prête,
+cliquez sur **Publier** dans sa ligne ; l'icône œil barré d'une page en ligne
+fait l'inverse (**Retirer du site**, rien n'est supprimé). « Plus tard »
+regroupe le changement avec les autres modifications à publier.
+
 **Nouvelle page** : choisir d'abord le type —
 
 - **Page simple** : du texte mis en forme (titres `##`, listes, liens,

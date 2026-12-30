@@ -25,7 +25,7 @@
 
 import { mkdir, readdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { parse as parseYaml, stringify as stringifyYaml } from 'yaml';
+import { isMap, parse as parseYaml, parseDocument, stringify as stringifyYaml } from 'yaml';
 import { isAuthGroup, type AuthGroup } from './auth/groups';
 import { type Bloc } from './blocs';
 import { BLOC_PHOTO_ERREUR, BlocPhotoError, ecrireBlocPhotos, marqueursSansBloc, preparerBlocs, type PhotoAEcrire } from './bloc-writer';
@@ -53,6 +53,8 @@ export interface PageInput {
 	slug: string;
 	title: string;
 	description: string;
+	/** `false` = brouillon, absente du site. */
+	isPublish: boolean;
 	/** `classique` = page simple (texte + blocs) ; `enrichie` = page composée de sections. */
 	type: 'classique' | 'enrichie';
 	/** Sections d'une page enrichie (catalogue `src/lib/home-modules.ts`), dans l'ordre d'affichage. */
@@ -181,6 +183,7 @@ async function readPageAt(path: string): Promise<PageSource | null> {
 		slug: segments[segments.length - 1],
 		title: str(data.title),
 		description: str(data.description),
+		isPublish: data.isPublish !== false,
 		// Ancienne page « enrichie » sans `sections:` (blocs seulement) : page simple.
 		type: data.type === 'enrichie' && Array.isArray(data.sections) ? 'enrichie' : 'classique',
 		sections: Array.isArray(data.sections) ? data.sections : [],
@@ -329,6 +332,7 @@ async function normalizePage(input: PageInput, currentPath: string | null): Prom
 	const groups = [...new Set(input.access.filter(isAuthGroup))];
 	const frontmatter: Record<string, unknown> = { title };
 	if (input.description.trim()) frontmatter.description = input.description.trim();
+	if (!input.isPublish) frontmatter.isPublish = false;
 	if (placement.kind !== 'reservee') {
 		const order = await menuOrderFor(placement, currentPath, pages, dropdowns);
 		const label = input.menu.label.trim();
@@ -464,6 +468,31 @@ export async function savePage(
 		throw err;
 	}
 	return { path: page.path, title: String(page.frontmatter.title), applied, errors: [] };
+}
+
+/**
+ * Publie une page ou la retire du site (brouillon) : seul `isPublish` change
+ * dans l'en-tête, le reste du fichier est gardé tel quel (commentaires
+ * compris) ; possible aussi pour une page technique (`.mdx`).
+ */
+export async function setPagePublished(path: string, isPublish: boolean): Promise<{ title?: string; applied?: Applied; errors: string[] }> {
+	const current = await readPageSource(path);
+	if (!current) return { errors: ['Page introuvable dans les sources (supprimée ?).'] };
+	const title = current.title || path;
+	if (current.isPublish === isPublish) return { errors: [`« ${title} » est déjà ${isPublish ? 'publiée' : 'en brouillon'} : rechargez la liste.`] };
+
+	const file = current.technique ? 'index.mdx' : 'index.md';
+	const source = (await readFile(join(pagesSourceDir(), path, file), 'utf8')).replace(/^\uFEFF/, '').replace(/\r\n?/g, '\n');
+	const match = source.match(/^---\n([\s\S]*?)\n---(?=\n|$)/);
+	const doc = parseDocument(match?.[1] ?? '');
+	if (doc.errors.length || (doc.contents !== null && !isMap(doc.contents))) return { errors: ["L'en-tête de la page est illisible : corrigez-la avec « Modifier »."] };
+	if (isPublish) doc.delete('isPublish');
+	else doc.set('isPublish', false);
+	const yaml = isMap(doc.contents) && doc.contents.items.length ? doc.toString({ lineWidth: 0 }) : '';
+	const applied = await transaction((root) =>
+		writeFile(join(root, path, file), `---\n${yaml}---${match ? source.slice(match[0].length) : `\n\n${source}`}`, 'utf8'),
+	);
+	return { title, applied, errors: [] };
 }
 
 /** Supprime une page (dossier entier, photo comprise). */
@@ -746,6 +775,7 @@ export function readPageInput(raw: unknown): PageInput {
 		slug: text(data.slug),
 		title: text(data.title),
 		description: text(data.description),
+		isPublish: data.isPublish !== false,
 		type: data.type === 'enrichie' ? 'enrichie' : 'classique',
 		sections: Array.isArray(data.sections) ? data.sections : [],
 		menu: { show: menu.show === true, order: Number(menu.order ?? 99), label: text(menu.label) },

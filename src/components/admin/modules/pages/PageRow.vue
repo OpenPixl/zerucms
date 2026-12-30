@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /**
  * Ligne d'une page dans la liste du module « Pages » : le titre ouvre l'édition, l'œil la page sur le site,
- * suppression confirmée dans la ligne (avec ou sans publication), badge « À publier ».
+ * « Publier » (brouillon) ou « Retirer du site », suppression confirmée dans la ligne (avec ou sans publication), badge « À publier ».
  */
 import type { PageSourceView } from '../../client';
 import ConfirmIconButton from '../../ConfirmIconButton.vue';
@@ -13,8 +13,16 @@ import { isPendingHref } from '../../lot';
  * `nested` : page d'un menu déroulant, légèrement en retrait sous son libellé. Slot `handle` : poignée de
  * glisser-déposer en début de ligne (menu de navigation) ; slot `order` : flèches ↑/↓.
  */
-const props = defineProps<{ page: PageSourceView; locked: boolean; confirming: boolean; nested?: boolean }>();
-const emit = defineEmits<{ edit: []; askDelete: []; confirmDelete: [deferred: boolean]; cancelDelete: [] }>();
+const props = defineProps<{ page: PageSourceView; locked: boolean; confirming: boolean; confirmingPublish: boolean; nested?: boolean }>();
+const emit = defineEmits<{
+	edit: [];
+	askDelete: [];
+	confirmDelete: [deferred: boolean];
+	askPublish: [];
+	confirmPublish: [deferred: boolean];
+	/** « Annuler » d'une confirmation (suppression ou publication). */
+	cancelConfirm: [];
+}>();
 const slots = useSlots();
 </script>
 
@@ -26,7 +34,7 @@ const slots = useSlots();
 		]"
 	>
 		<slot name="handle" />
-		<span class="min-w-0">
+		<span :class="['min-w-0', { 'opacity-60': !props.page.isPublish }]">
 			<button
 				type="button"
 				class="text-left font-medium text-gray-900 hover:text-primary disabled:cursor-default disabled:hover:text-gray-900"
@@ -37,6 +45,7 @@ const slots = useSlots();
 				{{ props.page.title || props.page.path }}
 			</button>
 		</span>
+		<span v-if="!props.page.isPublish" class="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800" title="Absente du site : visible seulement ici">brouillon</span>
 		<span v-if="props.page.type === 'enrichie'" class="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">enrichie</span>
 		<span v-if="isPendingHref(`/${props.page.path}`)" class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800" title="Modification enregistrée, pas encore publiée">
 			À publier
@@ -45,10 +54,45 @@ const slots = useSlots();
 		<span v-if="props.page.technique" class="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800" title="Page .mdx : se modifie dans le code">
 			technique
 		</span>
-		<span class="ml-auto flex items-center gap-1">
+		<!-- `relative` : sur téléphone, la confirmation de publication s'aligne sur le bord de la ligne (sinon coupée à gauche). -->
+		<span class="relative ml-auto flex items-center gap-1">
 			<!-- Flèches ↑/↓ quand la ligne fait partie du menu de navigation. -->
 			<slot name="order" />
+			<ConfirmIconButton
+				v-if="!props.page.isPublish"
+				class="max-sm:static"
+				label="Publier"
+				title="Publier la page sur le site"
+				icon="fa-upload"
+				tone="primary"
+				text
+				:confirming="props.confirmingPublish"
+				:disabled="props.locked"
+				deferrable
+				defer-label="Plus tard"
+				defer-title="La page sera mise en ligne avec les prochaines modifications publiées"
+				@ask="emit('askPublish')"
+				@confirm="emit('confirmPublish', $event)"
+				@cancel="emit('cancelConfirm')"
+			/>
+			<ConfirmIconButton
+				v-else
+				class="max-sm:static"
+				label="Retirer du site"
+				title="Retirer la page du site (elle repasse en brouillon, rien n'est supprimé)"
+				icon="fa-eye-slash"
+				tone="primary"
+				:confirming="props.confirmingPublish"
+				:disabled="props.locked"
+				deferrable
+				defer-label="Plus tard"
+				defer-title="La page sera retirée avec les prochaines modifications publiées"
+				@ask="emit('askPublish')"
+				@confirm="emit('confirmPublish', $event)"
+				@cancel="emit('cancelConfirm')"
+			/>
 			<a
+				v-if="props.page.isPublish"
 				:href="`/${props.page.path}`"
 				:class="[iconButtonClass, 'text-gray-400 hover:text-gray-700']"
 				:aria-label="`Voir « ${props.page.title || props.page.path} » sur le site`"
@@ -74,7 +118,7 @@ const slots = useSlots();
 				deferrable
 				@ask="emit('askDelete')"
 				@confirm="emit('confirmDelete', $event)"
-				@cancel="emit('cancelDelete')"
+				@cancel="emit('cancelConfirm')"
 			/>
 		</span>
 	</li>

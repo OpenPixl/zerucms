@@ -130,9 +130,14 @@ function toPage(entry: CollectionEntry<'pages'>): ContentPage {
 	};
 }
 
-/** Toutes les pages de contenu, triées par slug. */
+/**
+ * Pages de contenu publiées, triées par slug. Les brouillons (`isPublish:
+ * false`) sont écartés ici, donc absents partout : routes (404), menu, pied
+ * de page, plan du site, pages réservées. L'Espace Admin lit les sources
+ * (`page-writer.ts`), brouillons compris.
+ */
 export async function getContentPages(): Promise<ContentPage[]> {
-	const entries = await getCollection('pages');
+	const entries = await getCollection('pages', ({ data }) => data.isPublish);
 	return entries.map(toPage).sort((a, b) => a.slug.localeCompare(b.slug));
 }
 

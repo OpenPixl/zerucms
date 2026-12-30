@@ -49,6 +49,8 @@ export type JournalAction =
 	| 'page.ajout'
 	| 'page.modification'
 	| 'page.suppression'
+	| 'page.publication'
+	| 'page.retrait'
 	| 'menu-deroulant.ajout'
 	| 'menu-deroulant.modification'
 	| 'menu-deroulant.suppression'

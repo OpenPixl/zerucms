@@ -157,6 +157,20 @@ sont remplacés par les valeurs configurées pour le site
 marchent aussi dans le texte des actualités et des activités. Liste complète :
 `src/lib/page-variables.ts` (exemple : `pages/mentions-legales/index.md`).
 
+### Page pas encore publiée (brouillon)
+
+Ajouter `isPublish: false` : la page reste dans les fichiers et dans le
+module « Pages », mais elle est absente du site (adresse, menu, pied de page,
+plan du site). La publier : bouton **Publier** de la liste des pages, ou
+retirer la ligne.
+
+```md
+---
+title: "Notre projet"
+isPublish: false
+---
+```
+
 ### Page accessible mais absente du menu
 
 Ne pas mettre de bloc `menu:`, ou mettre `show: false` :
@@ -303,6 +317,7 @@ Les noms des textes de chaque page sont dans `src/lib/site-pages.ts`.
 | --- | --- | --- |
 | `title` | oui | Titre de la page (onglet, en-tête, fil d'ariane) |
 | `description` | non | Chapô sous le titre + méta description SEO |
+| `isPublish` | non | `false` = brouillon, page absente du site (défaut : publiée) |
 | `menu.show` | non | `true` pour afficher dans la navigation (défaut : masqué) |
 | `menu.order` | non | Position dans son niveau (défaut : `99`) |
 | `menu.label` | non | Texte du menu si différent de `title` |

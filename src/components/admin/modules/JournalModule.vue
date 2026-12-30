@@ -53,6 +53,8 @@ const ACTIONS: Record<string, { label: string; icon: string }> = {
 	'site.confidentialite': { label: 'Confidentialité modifiée', icon: 'fa-user-shield' },
 	'page.ajout': { label: 'Page ajoutée', icon: 'fa-file-circle-plus' },
 	'page.modification': { label: 'Page modifiée', icon: 'fa-file-pen' },
+	'page.publication': { label: 'Page publiée', icon: 'fa-eye' },
+	'page.retrait': { label: 'Page retirée du site', icon: 'fa-eye-slash' },
 	'page.suppression': { label: 'Page supprimée', icon: 'fa-file-circle-minus' },
 	'menu-deroulant.ajout': { label: 'Menu déroulant ajouté', icon: 'fa-bars' },
 	'menu-deroulant.modification': { label: 'Menu déroulant modifié', icon: 'fa-bars' },
