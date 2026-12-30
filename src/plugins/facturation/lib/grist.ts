@@ -2,21 +2,21 @@
  * Document Grist de la facturation (schéma dans le README du plugin) :
  * tables, colonnes et client. ⚠️ SEUL ENDROIT à ajuster si ce schéma change.
  *
- * Adresse de l'instance, document et clé : variables d'environnement lues
- * au démarrage (`astro:env`, `.env` ou secrets de l'assistant
- * d'installation) : `GRIST_BASE_URL`, `GRIST_DOC_ID_FACTURATION`,
+ * Adresse de l'instance, document et clé, lus à chaque usage
+ * (`src/lib/grist-acces.ts` : `.env`, assistant d'installation ou module
+ * « Site », onglet Grist) : `GRIST_BASE_URL`, `GRIST_DOC_ID_FACTURATION`,
  * `GRIST_API_KEY_FACTURATION` (sinon `GRIST_API_KEY`).
  */
-import { GRIST_API_KEY, GRIST_API_KEY_FACTURATION, GRIST_BASE_URL, GRIST_DOC_ID_FACTURATION } from 'astro:env/server';
+import { secretGrist, serveurGrist } from '../../../lib/grist-acces';
 import { clientGrist } from '../../../lib/grist-client';
 import type { Tarif } from '../../../lib/tarif';
 
 export { GristError, dateDepuisGrist, dateVersGrist, type GristRecord } from '../../../lib/grist-client';
 
 export const grist = clientGrist(() => ({
-	url: GRIST_BASE_URL,
-	document: GRIST_DOC_ID_FACTURATION,
-	cle: GRIST_API_KEY_FACTURATION || GRIST_API_KEY,
+	url: serveurGrist(),
+	document: secretGrist('GRIST_DOC_ID_FACTURATION'),
+	cle: secretGrist('GRIST_API_KEY_FACTURATION', 'GRIST_API_KEY'),
 	nom: 'facturation',
 }));
 

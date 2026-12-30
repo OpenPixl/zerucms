@@ -31,8 +31,9 @@ SIRET, entrepreneur·e) viennent d'`association.yaml` (module « Entreprise »).
 
 ## Schéma Grist attendu
 
-Créer un document avec ces tables et colonnes (identifiants exacts ; seul
-`lib/grist.ts` est à modifier si le schéma change).
+Créé par **Paramètres → Site → Grist** ([docs/grist.md](../../../docs/grist.md)), ou à la
+main avec ces tables et colonnes (identifiants exacts ; si le schéma change :
+`lib/grist.ts` et `lib/schema.ts`).
 
 ### `Clients`
 

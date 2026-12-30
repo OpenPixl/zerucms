@@ -891,6 +891,20 @@ Création : choix facultatif parmi les adhérent·e·s à jour (`lib/adherents.t
 Grist : `Adhesions.Regle` + saison de la cotisation, pas
 `Adhesion_en_cours`), numéro de ligne gardé dans `adherent:`.
 
+### Serveur et documents Grist
+
+[docs/grist.md](docs/grist.md). Module « Site », onglet **Grist**
+(`site/Grist.vue`, route `/api/admin/grist`, garde `admin`, journal `grist`,
+`src/lib/grist-documents.ts`) : serveur + clé vérifiés puis gardés dans
+`<DATA_DIR>/installation/secrets.env` (le `.env` l'emporte), document créé par
+l'API dans un espace, rattaché, vérifié, complété (**ajoute, ne modifie ni ne
+supprime jamais** ; créer = vide, rattaché, puis complété). Documents :
+`src/plugins/documents-grist.ts` (`association`, `facturation`), schémas
+`src/lib/grist-asso/schema.ts` et `src/plugins/facturation/lib/schema.ts` (types
+`src/lib/grist-modele.ts`) : **toute colonne lue ou écrite par le site y
+figure**. Accès lu à chaque usage par `secretGrist()` / `serveurGrist()` de
+`src/lib/grist-acces.ts`, jamais par import nommé d'`astro:env/server`.
+
 ### Devis et facturation (plugin `facturation`, auto-entrepreneur)
 
 `src/plugins/facturation/` (doc et **schéma Grist** : [src/plugins/facturation/README.md](src/plugins/facturation/README.md)),

@@ -40,7 +40,7 @@ export function dateDepuisGrist(v: unknown): string {
 export function clientGrist(config: () => GristConfig) {
 	async function appel<T>(chemin: string, init?: RequestInit): Promise<T> {
 		const { url, document, cle, nom } = config();
-		if (!url || !document || !cle) throw new GristError(`Configuration Grist (${nom}) manquante côté serveur.`, 500);
+		if (!url || !document || !cle) throw new GristError(`Grist n’est pas encore relié (${nom}) : module « Site », onglet Grist.`, 500);
 		const res = await fetch(`${url.replace(/\/+$/, '')}/api/docs/${document}${chemin}`, {
 			...init,
 			headers: { Authorization: `Bearer ${cle}`, 'Content-Type': 'application/json', ...init?.headers },

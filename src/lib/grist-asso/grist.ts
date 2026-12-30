@@ -9,15 +9,12 @@
  * La clé Grist ne vit QUE côté serveur, jamais exposée au navigateur.
  * Voir docs/api.md.
  *
- * Configuration lue au DÉMARRAGE du serveur (`astro:env`, variables
- * `secret` déclarées dans `astro.config.mjs`) : jamais figée dans dist/, un
- * changement de `.env` ne demande qu'un redémarrage.
+ * Serveur, document et clé : lus à chaque usage (`../grist-acces.ts`, `.env`
+ * ou module « Site », onglet Grist), jamais figés dans dist/. Noms des
+ * tables : variables lues au démarrage.
  */
 
 import {
-	GRIST_API_KEY,
-	GRIST_BASE_URL,
-	GRIST_DOC_ID,
 	GRIST_TABLE_ACTIVITES,
 	GRIST_TABLE_ADHESIONS,
 	GRIST_TABLE_COTISATIONS,
@@ -26,6 +23,7 @@ import {
 	GRIST_TABLE_PRESENCE,
 	GRIST_TABLE_SAISONS,
 } from 'astro:env/server';
+import { secretGrist, serveurGrist } from '../grist-acces';
 import { GristError } from '../grist-error';
 
 export const TABLES = {
@@ -136,8 +134,10 @@ export type { GenreGrist } from './choices';
 
 export { GristError };
 
+export const gristConfigure = (): boolean => Boolean(serveurGrist() && secretGrist('GRIST_DOC_ID') && secretGrist('GRIST_API_KEY'));
+
 export function assertGristConfig(): void {
-	if (!GRIST_BASE_URL || !GRIST_DOC_ID || !GRIST_API_KEY) {
+	if (!gristConfigure()) {
 		throw new GristError('Configuration Grist manquante côté serveur.', 500);
 	}
 }
@@ -168,7 +168,7 @@ export function membreLabel(fields: Record<string, unknown>): string {
 }
 
 function docUrl(path: string): string {
-	return `${GRIST_BASE_URL}/api/docs/${GRIST_DOC_ID}${path}`;
+	return `${serveurGrist()}/api/docs/${secretGrist('GRIST_DOC_ID')}${path}`;
 }
 
 async function gristFetch<T>(path: string, init?: RequestInit): Promise<T> {
@@ -176,7 +176,7 @@ async function gristFetch<T>(path: string, init?: RequestInit): Promise<T> {
 	const res = await fetch(docUrl(path), {
 		...init,
 		headers: {
-			Authorization: `Bearer ${GRIST_API_KEY}`,
+			Authorization: `Bearer ${secretGrist('GRIST_API_KEY')}`,
 			'Content-Type': 'application/json',
 			...init?.headers,
 		},

@@ -1106,6 +1106,14 @@ données dans un document Grist dont le schéma est décrit dans
 En tête du module : demandes à traiter et montant des factures émises non
 encore payées ; une échéance dépassée est signalée en rouge.
 
+### Relier le site à Grist (bureau)
+
+**Paramètres ▾** → module **Site** → onglet **Grist** : saisir l'adresse du
+serveur et la clé d'API, puis **Créer le document** (adhésions et activités, ou
+devis et facturation) ou **Utiliser un document existant**. **Vérifier le
+document** dit s'il manque une table ou une colonne et propose de l'ajouter ;
+rien d'autre n'est modifié. Détail : [grist.md](grist.md).
+
 ### Mode maintenance (bureau)
 
 **Paramètres ▾** → module **Site** → onglet **Maintenance** :

@@ -50,6 +50,7 @@ const ACTIONS: Record<string, { label: string; icon: string }> = {
 	'maintenance.activation': { label: 'Site mis en maintenance', icon: 'fa-screwdriver-wrench' },
 	'maintenance.modification': { label: 'Message de maintenance modifié', icon: 'fa-screwdriver-wrench' },
 	'maintenance.fin': { label: 'Maintenance levée', icon: 'fa-circle-check' },
+	grist: { label: 'Grist', icon: 'fa-table' },
 	'site.adresse': { label: 'Adresse du site changée', icon: 'fa-globe' },
 	'site.confidentialite': { label: 'Confidentialité modifiée', icon: 'fa-user-shield' },
 	'page.ajout': { label: 'Page ajoutée', icon: 'fa-file-circle-plus' },

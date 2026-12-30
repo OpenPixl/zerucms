@@ -45,6 +45,7 @@ export type JournalAction =
 	| 'maintenance.modification'
 	| 'maintenance.fin'
 	| 'site.adresse'
+	| 'grist'
 	| 'site.confidentialite'
 	| 'page.ajout'
 	| 'page.modification'

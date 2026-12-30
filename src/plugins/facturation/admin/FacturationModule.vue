@@ -94,7 +94,7 @@ async function clientEnregistre() {
 	<div v-else-if="!donnees" class="space-y-3">
 		<p class="alerte-erreur" role="alert">{{ error || 'Données indisponibles.' }}</p>
 		<p class="text-sm text-gray-600">
-			Le tableau Grist de la facturation est injoignable : contactez la personne qui gère le site.
+			Les devis et factures sont dans un document Grist : il se crée et se vérifie dans Paramètres → Site, onglet Grist.
 		</p>
 	</div>
 

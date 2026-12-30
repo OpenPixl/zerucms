@@ -32,6 +32,7 @@ La documentation détaillée est dans le dossier [`docs/`](docs/), organisée **
 | Créer ou modifier une page (ex: une nouvelle rubrique) | [docs/pages.md](docs/pages.md) |
 | Rédiger une page éditoriale et la placer dans le menu (guide éditeur) | [src/content/README.md](src/content/README.md) |
 | Installer un nouveau site (assistant : structure, compte, plugins, secrets, exemples) | [docs/installation.md](docs/installation.md) |
+| Relier le site à Grist, créer ou vérifier son document | [docs/grist.md](docs/grist.md) |
 | Choisir entre site d'association et site d'auto-entrepreneur | [docs/structure.md](docs/structure.md) |
 | Gérer devis et factures (auto-entrepreneur, plugin Grist) | [docs/facturation.md](docs/facturation.md) |
 | Sauvegarder / restaurer le contenu, les comptes et le journal d'un site (ZIP) | [docs/sauvegarde.md](docs/sauvegarde.md) |

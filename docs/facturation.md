@@ -11,6 +11,9 @@ Référence technique (schéma Grist complet, fichiers, règles) :
 
 ## Mise en place
 
+> Le plus simple : **Paramètres → Site → Grist**, « Créer le document »
+> ([grist.md](grist.md)) remplace les étapes 1 et 2 ci-dessous.
+
 1. **Créer le document Grist** avec les cinq tables `Clients`,
    `Services`, `Devis`, `Factures`, `Lignes` et leurs colonnes, **avec
    exactement les identifiants** du
@@ -23,7 +26,8 @@ Référence technique (schéma Grist complet, fichiers, règles) :
    l'adresse de l'instance et l'identifiant du document (dans son adresse :
    `https://…/o/…/<identifiant>/…`).
 3. **Assistant d'installation** : type « Auto-entrepreneur », cocher
-   « Devis et facturation », saisir les trois valeurs Grist et, pour les PDF,
+   « Devis et facturation », saisir le serveur et la clé Grist (identifiant du document : vide s'il reste à
+   créer) et, pour les PDF,
    l'adresse du service Gotenberg ([bulletin-pdf.md](bulletin-pdf.md) pour
    l'installer). Le fichier de réglages `src/content/facturation.yaml` est
    créé. Sans l'assistant, voir le

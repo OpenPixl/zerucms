@@ -8,7 +8,8 @@
  * logique `scripts/maintenance.mjs` (aucune reconstruction du site).
  * Onglets (`FormTabs`) : Adresse (adresse publique `SITE_URL` :
  * `site/AdresseSite.vue`, route `/api/admin/adresse-site`), Confidentialité
- * (e-mails et téléphones masqués aux robots : `site/Confidentialite.vue`), Maintenance et E-mails (**compte e-mail** du site (envoi d'e-mails : serveur SMTP,
+ * (e-mails et téléphones masqués aux robots : `site/Confidentialite.vue`), Grist
+ * (serveur, documents à créer ou vérifier : `site/Grist.vue`), Maintenance et E-mails (**compte e-mail** du site (envoi d'e-mails : serveur SMTP,
  * identifiants masqués, vérification, e-mail de test) : `ConnexionPlugin.vue`
  * avec `emailApi`, route `/api/admin/email`, logique `src/lib/email.ts`).
  */
@@ -18,10 +19,12 @@ import ConnexionPlugin from './plugins/ConnexionPlugin.vue';
 import FormTabs from '../FormTabs.vue';
 import AdresseSite from './site/AdresseSite.vue';
 import Confidentialite from './site/Confidentialite.vue';
+import Grist from './site/Grist.vue';
 
 const TABS = [
 	{ id: 'maintenance', label: 'Maintenance', icon: 'fa-screwdriver-wrench' },
 	{ id: 'email', label: 'E-mails', icon: 'fa-envelope' },
+	{ id: 'grist', label: 'Grist', icon: 'fa-table' },
 	{ id: 'adresse', label: 'Adresse', icon: 'fa-globe' },
 	{ id: 'confidentialite', label: 'Confidentialité', icon: 'fa-user-shield' },
 ] as const;
@@ -249,6 +252,10 @@ const dateFr = (iso: string) =>
 			<p v-if="testErreur" class="mt-3 alerte-erreur" role="alert">{{ testErreur }}</p>
 			<p v-if="testSucces" class="mt-3 alerte-succes" role="status">{{ testSucces }}</p>
 		</form>
+	</section>
+
+	<section v-if="tab === 'grist'" id="site-panel-grist" role="tabpanel" aria-labelledby="site-tab-grist">
+		<Grist @session-expiree="sessionExpired" />
 	</section>
 
 	<section v-if="tab === 'adresse'" id="site-panel-adresse" role="tabpanel" aria-labelledby="site-tab-adresse">
