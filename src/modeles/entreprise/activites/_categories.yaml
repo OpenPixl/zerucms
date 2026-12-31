@@ -1,0 +1,8 @@
+# Catégories de services (facultatives) : groupes de la page /services, dans
+# l'ordre du site. Gérées depuis l'Espace Admin (module « Services »). Exemple :
+#
+# - slug: formation            # valeur de « category: » dans les fiches
+#   label: Formation
+#   icon: fa-graduation-cap    # icône Font Awesome, style « solid »
+#   description: Texte sous le titre du groupe (facultatif).
+[]

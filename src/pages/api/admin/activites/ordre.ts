@@ -12,6 +12,8 @@ import { jsonError, readJson, withErrors } from '../../../../lib/auth/api';
 import { publishBlocked, publishChange } from '../../../../lib/admin-publish';
 import { saveCatalogOrder } from '../../../../lib/category-writer';
 
+import { OFFRE } from '../../../../lib/offre';
+
 export const prerender = false;
 
 export const PUT: APIRoute = withErrors(async ({ request, locals }) => {
@@ -30,8 +32,8 @@ export const PUT: APIRoute = withErrors(async ({ request, locals }) => {
 		request,
 		user: locals.user!,
 		action: 'activite.ordre',
-		subject: result.categoriesMoved ? 'Ordre des catégories et des activités' : 'Ordre des activités',
-		label: result.categoriesMoved ? 'Nouvel ordre des catégories et des activités' : 'Nouvel ordre des activités',
+		subject: result.categoriesMoved ? `Ordre des catégories et des ${OFFRE.pluriel}` : `Ordre des ${OFFRE.pluriel}`,
+		label: result.categoriesMoved ? `Nouvel ordre des catégories et des ${OFFRE.pluriel}` : `Nouvel ordre des ${OFFRE.pluriel}`,
 		applied: result.applied,
 	});
 });

@@ -2,12 +2,15 @@
 /**
  * Page publique « Demander un devis », à l'adresse `adresse:` de
  * `src/content/facturation.yaml` (route ajoutée par `src/integrations/plugins.ts`).
- * Prestations proposées lues dans Grist par le formulaire (`/api/facturation/prestations`).
+ * Services proposés : fiches publiées du site (`/services`), celui de
+ * `?service=<slug>` déjà coché (bouton « Demander un devis » de sa fiche) ;
+ * aucune fiche = catalogue Grist, lu par le formulaire (`/api/facturation/services`).
  */
 import Layout from '../../../layouts/Layout.astro';
 import PageHeader from '../../../components/sections/PageHeader.astro';
 import FormGate from '../../../components/forms/FormGate.astro';
 import DemandeDevisForm from '../formulaire/DemandeDevisForm.vue';
+import { getServicesParCategorie } from '../../../lib/activites';
 import { association } from '../../../lib/association';
 import { facturationConfig } from '../lib/config';
 import { devisToggle } from '../index';
@@ -15,6 +18,8 @@ import { devisToggle } from '../index';
 export const prerender = false;
 
 const { textes } = facturationConfig;
+const services = (await getServicesParCategorie()).flatMap((g) => g.services).map(({ slug, title, tarif }) => ({ slug, titre: title, tarif }));
+const choisis = Astro.url.searchParams.getAll('service').filter((s) => services.some((x) => x.slug === s));
 ---
 
 <Layout
@@ -25,6 +30,6 @@ const { textes } = facturationConfig;
 	<PageHeader slot="page-header" title={textes.titre} description={textes.description} />
 
 	<FormGate toggle={devisToggle()}>
-		<DemandeDevisForm client:load consentement={textes.consentement} confirmation={textes.confirmation} />
+		<DemandeDevisForm client:load services={services} choisis={choisis} consentement={textes.consentement} confirmation={textes.confirmation} />
 	</FormGate>
 </Layout>

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * Ligne d'une page dans la liste du module « Pages » : le titre ouvre l'édition, l'œil la page sur le site,
+ * Ligne d'une page dans la liste du module « Pages » : le titre ouvre l'édition, l'œil la page sur le site (brouillon : son aperçu),
  * « Publier » (brouillon) ou « Retirer du site », suppression confirmée dans la ligne (avec ou sans publication), badge « À publier ».
  */
 import type { PageSourceView } from '../../client';
@@ -45,7 +45,7 @@ const slots = useSlots();
 				{{ props.page.title || props.page.path }}
 			</button>
 		</span>
-		<span v-if="!props.page.isPublish" class="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800" title="Absente du site : visible seulement ici">brouillon</span>
+		<span v-if="!props.page.isPublish" class="rounded-full bg-amber-50 px-2 py-0.5 text-xs text-amber-800" title="Absente du site : visible seulement en aperçu, une fois connecté·e">brouillon</span>
 		<span v-if="props.page.type === 'enrichie'" class="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">enrichie</span>
 		<span v-if="isPendingHref(`/${props.page.path}`)" class="rounded-full bg-amber-100 px-2 py-0.5 text-xs text-amber-800" title="Modification enregistrée, pas encore publiée">
 			À publier
@@ -92,11 +92,10 @@ const slots = useSlots();
 				@cancel="emit('cancelConfirm')"
 			/>
 			<a
-				v-if="props.page.isPublish"
-				:href="`/${props.page.path}`"
+				:href="props.page.isPublish ? `/${props.page.path}` : `/espace-benevoles/apercu/${props.page.path}`"
 				:class="[iconButtonClass, 'text-gray-400 hover:text-gray-700']"
-				:aria-label="`Voir « ${props.page.title || props.page.path} » sur le site`"
-				title="Voir sur le site"
+				:aria-label="props.page.isPublish ? `Voir « ${props.page.title || props.page.path} » sur le site` : `Aperçu de « ${props.page.title || props.page.path} »`"
+				:title="props.page.isPublish ? 'Voir sur le site' : 'Aperçu du brouillon (personnes connectées seulement)'"
 			>
 				<i class="fa-solid fa-eye" aria-hidden="true"></i>
 			</a>

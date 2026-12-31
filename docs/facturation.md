@@ -2,7 +2,7 @@
 
 Plugin **« Devis et facturation »** (`facturation`), proposé aux sites de
 type **auto-entrepreneur** ([structure.md](structure.md)). Les clients, le
-catalogue de prestations, les devis et les factures sont rangés dans un
+catalogue des services, les devis et les factures sont rangés dans un
 **document Grist** ; on les gère depuis le module **Facturation** de
 l'Espace Admin, et les visiteurs peuvent **demander un devis** en ligne.
 
@@ -11,17 +11,23 @@ Référence technique (schéma Grist complet, fichiers, règles) :
 
 ## Mise en place
 
+> Le plus simple : **Paramètres → Site → Grist**, « Créer le document »
+> ([grist.md](grist.md)) remplace les étapes 1 et 2 ci-dessous.
+
 1. **Créer le document Grist** avec les cinq tables `Clients`,
-   `Prestations`, `Devis`, `Factures`, `Lignes` et leurs colonnes, **avec
+   `Services`, `Devis`, `Factures`, `Lignes` et leurs colonnes, **avec
    exactement les identifiants** du
    [schéma](../src/plugins/facturation/README.md#schéma-grist-attendu)
-   (types compris : Reference, Date, Numeric, Choice). Remplir la table
-   `Prestations` (libellé, description, prix, unité, active).
+   (types compris : Reference, Date, Numeric, Choice). La table
+   `Services` se remplit toute seule avec les services publiés du site ; y
+   ajouter seulement ce qui est réservé aux devis (déplacement, majoration…),
+   colonne `Fiche` vide.
 2. Dans Grist, créer une **clé d'API** (Paramètres du compte) ; noter
    l'adresse de l'instance et l'identifiant du document (dans son adresse :
    `https://…/o/…/<identifiant>/…`).
 3. **Assistant d'installation** : type « Auto-entrepreneur », cocher
-   « Devis et facturation », saisir les trois valeurs Grist et, pour les PDF,
+   « Devis et facturation », saisir le serveur et la clé Grist (identifiant du document : vide s'il reste à
+   créer) et, pour les PDF,
    l'adresse du service Gotenberg ([bulletin-pdf.md](bulletin-pdf.md) pour
    l'installer). Le fichier de réglages `src/content/facturation.yaml` est
    créé. Sans l'assistant, voir le
@@ -45,13 +51,15 @@ Référence technique (schéma Grist complet, fichiers, règles) :
 
 La page publique **« Demander un devis »** (`/devis`, adresse réglable dans
 le module Plugins ou `facturation.yaml`) recueille : nom, société,
-coordonnées, prestations du catalogue qui intéressent, message, accord
-RGPD. Chaque demande :
+coordonnées, **services du site** qui intéressent (sans service publié :
+lignes actives de la table Grist `Services`), message, accord RGPD. Le bouton « Demander un
+devis » d'une fiche de service y mène avec ce service déjà coché. Chaque demande :
 
 - retrouve le client par son **email** (ses coordonnées manquantes sont
   complétées, jamais effacées) ou le crée ;
-- crée un devis au statut **« Demande »**, avec une ligne par prestation
-  cochée et le message du client.
+- crée un devis au statut **« Demande »**, avec une ligne par service
+  coché (nom, unité et prix de sa fiche ; « sur devis » = 0 €, à compléter) et
+  le message du client.
 
 Protection : champ piège invisible pour les robots, 5 demandes par quart
 d'heure et par adresse IP. Fermer les demandes : `ouvert: false` dans
@@ -68,7 +76,7 @@ Module **Facturation → Devis** :
 
 1. ouvrir la demande (ou **Nouveau devis**) ; choisir le client (ou
    **Nouveau client**) ;
-2. ajuster les **lignes** : prestation du catalogue (désignation, unité et
+2. ajuster les **lignes** : service du site ou réservé aux devis (désignation, unité et
    prix repris) ou **ligne libre** ; quantité et prix modifiables ; total
    recalculé ;
 3. statut **Brouillon** ou **Envoyé**, puis **Enregistrer le devis** : il
@@ -125,5 +133,7 @@ conservation des factures (dix ans).
 
 - Pas d'envoi d'email (devis, facture, avis de demande).
 - Pas de facture d'avoir ni d'acompte dans le module.
-- Le catalogue de prestations se tient dans Grist.
+- Un service du site se modifie dans sa fiche (module « Services »), pas dans
+  Grist : la fiche fait référence. Les lignes réservées aux devis se tiennent
+  dans Grist.
 - Sans `GOTENBERG_URL`, pas de PDF (le bouton est masqué).

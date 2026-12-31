@@ -519,8 +519,8 @@ const reload = () => window.location.reload();
 				statuts, règlement intérieur), une annonce et un partenaire.
 			</p>
 			<p v-else class="text-gray-600">
-				Contenu de démonstration d'un auto-entrepreneur : une actualité, les pages « À propos » et « Prestations », un accueil
-				adapté et une annonce. Les mentions légales d'entreprise individuelle sont posées dans tous les cas.
+				Contenu de démonstration d'un auto-entrepreneur : une actualité, trois services avec leur tarif, la page « À propos », un
+				accueil adapté et une annonce. Les mentions légales d'entreprise individuelle sont posées dans tous les cas.
 			</p>
 			<label class="flex cursor-pointer items-start gap-3 rounded-xl border px-4 py-3" :class="exemples ? 'border-primary bg-primary/5' : 'border-gray-200'">
 				<input v-model="exemples" type="radio" class="mt-1" :value="true" name="inst-exemples" />

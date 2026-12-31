@@ -11,6 +11,8 @@
  * section en tient lieu (Bandeau, Présentation).
  * `denied` : `login` = personne connectée requise (encart « Se connecter »),
  * `forbidden` = groupe insuffisant ; le contenu n'est alors pas rendu.
+ * `apercu` : brouillon vu par une personne connectée (bandeau « Aperçu »,
+ * ni partage ni référencement) ; `enAttente` = modifications pas encore publiées.
  */
 import ArticleLayout from '../../layouts/ArticleLayout.astro';
 import Layout from '../../layouts/Layout.astro';
@@ -20,6 +22,7 @@ import PageHeader from '../sections/PageHeader.astro';
 import TableOfContents from './TableOfContents.astro';
 import FigureImage from './FigureImage.astro';
 import ShareTools from './ShareTools.astro';
+import ApercuBandeau from './ApercuBandeau.astro';
 import { association } from '../../lib/association';
 import ContenuBlocs from '../blocs/ContenuBlocs.astro';
 import { getGroups, groupMetaOf, pageParts, renderPage, type ContentPage } from '../../lib/content-pages';
@@ -27,10 +30,12 @@ import { getGroups, groupMetaOf, pageParts, renderPage, type ContentPage } from 
 interface Props {
 	page: ContentPage;
 	denied?: 'login' | 'forbidden' | null;
+	apercu?: { enAttente: boolean } | null;
 }
 
-const { page, denied = null } = Astro.props;
-const restricted = page.access !== null;
+const { page, denied = null, apercu = null } = Astro.props;
+/** Page que tout le monde ne voit pas (réservée, brouillon) : ni partage ni référencement. */
+const restricted = page.access !== null || apercu !== null;
 // `.md` : HTML nettoyé découpé aux blocs ; `.mdx` (code) : composant `Content`.
 const md = denied ? null : pageParts(page);
 const { Content, headings } = denied
@@ -77,6 +82,7 @@ const sectionTitre = Boolean(sections?.length && ['bandeau', 'presentation'].inc
 				</Article>
 			</section>
 		</Sections>
+		{apercu && <ApercuBandeau enAttente={apercu.enAttente} />}
 	</Layout>
 ) : (
 
@@ -136,5 +142,6 @@ const sectionTitre = Boolean(sections?.length && ['bandeau', 'presentation'].inc
 
 	{/* La colonne de droite est masquée sous `lg` : on y replace le partage. */}
 	{!restricted && <ShareTools title={page.title} class="mt-12 lg:hidden" />}
+	{apercu && <ApercuBandeau enAttente={apercu.enAttente} />}
 </ArticleLayout>
 )}

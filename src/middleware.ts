@@ -25,6 +25,7 @@ import { readSession } from './lib/auth/session';
 import { EXTENSIONS } from './lib/extensions';
 import { masquerCoordonnees } from './lib/coordonnees-masquees';
 import { site } from './config/site';
+import { tachesDeDemarrage } from './plugins/demarrage';
 
 /** Routes réservées à certains groupes (en plus de la connexion). Tenir aligné avec `ADMIN_MODULES`. */
 const GUARDS: { prefix: string; groups: AuthGroup[]; message: string; noAdmin?: true }[] = [
@@ -48,6 +49,7 @@ const GUARDS: { prefix: string; groups: AuthGroup[]; message: string; noAdmin?: 
 	{ prefix: '/api/admin/maintenance', groups: ['admin'], message: 'Le mode maintenance est réservé au bureau.' },
 	{ prefix: '/api/admin/adresse-site', groups: ['admin'], message: "L'adresse du site est réservée au bureau." },
 	{ prefix: '/api/admin/confidentialite', groups: ['admin'], message: 'La confidentialité du site est réservée au bureau.' },
+	{ prefix: '/api/admin/grist', groups: ['admin'], message: 'La connexion à Grist est réservée au bureau.' },
 	{ prefix: '/api/admin/email', groups: ['admin'], message: 'Le compte e-mail du site est réservé au bureau.' },
 	{ prefix: '/api/admin/association', groups: ['admin'], message: "Les informations de l'association sont réservées au bureau." },
 	{ prefix: '/api/admin/charte', groups: ['admin'], message: 'La charte graphique est réservée au bureau.' },
@@ -79,6 +81,7 @@ function startsWithSegment(path: string, prefix: string): boolean {
 
 export const onRequest = defineMiddleware(async (context, next) => {
 	if (context.isPrerendered) return sansCoordonneesEnClair(await next());
+	tachesDeDemarrage();
 
 	const path = context.url.pathname.replace(/\/+$/, '') || '/';
 	const isAuthApi = startsWithSegment(path, '/api/auth') || startsWithSegment(path, '/api/admin');

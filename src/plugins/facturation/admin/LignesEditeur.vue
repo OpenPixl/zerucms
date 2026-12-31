@@ -1,22 +1,31 @@
 <script setup lang="ts">
 /**
  * Lignes d'un devis ou d'une facture : désignation, quantité, unité, prix
- * unitaire, montant calculé ; ajout depuis le catalogue des prestations
- * (table Grist `Prestations`) ou ligne libre. `readonly` : facture émise.
+ * unitaire, montant calculé ; ajout depuis le catalogue des services
+ * (table Grist `Services` : ceux du site, puis ceux réservés aux devis) ou
+ * ligne libre ; service « sur devis » = prix à saisir. `readonly` : facture émise.
  */
-import { ref } from 'vue';
+import { computed, ref } from 'vue';
 import { compactInputClass, iconButtonClass } from '../../../components/admin/context';
-import { euros, montantLigne, totalLignes, type Ligne, type Prestation } from '../lib/types';
+import { euros, montantLigne, totalLignes, type Ligne, type ServiceCatalogue } from '../lib/types';
 
 const lignes = defineModel<Ligne[]>({ required: true });
-defineProps<{ prestations: Prestation[]; readonly?: boolean }>();
+const props = defineProps<{ services: ServiceCatalogue[]; readonly?: boolean }>();
+
+const groupes = computed(() =>
+	[
+		{ label: 'Services du site', services: props.services.filter((s) => s.fiche) },
+		{ label: 'Réservés aux devis', services: props.services.filter((s) => !s.fiche) },
+	].filter((g) => g.services.length),
+);
+const prix = (s: ServiceCatalogue) => (s.surDevis ? 'sur devis' : `${euros(s.prixUnitaire)}${s.unite ? ` / ${s.unite}` : ''}`);
 
 const choix = ref('');
-function ajouter(p?: Prestation) {
+function ajouter(p?: ServiceCatalogue) {
 	lignes.value = [...lignes.value, p ? { libelle: p.libelle, quantite: 1, unite: p.unite, prixUnitaire: p.prixUnitaire } : { libelle: '', quantite: 1, unite: '', prixUnitaire: 0 }];
 }
-function ajouterPrestation(prestations: Prestation[]) {
-	const p = prestations.find((x) => String(x.id) === choix.value);
+function ajouterService() {
+	const p = props.services.find((x) => String(x.id) === choix.value);
 	if (p) ajouter(p);
 	choix.value = '';
 }
@@ -71,9 +80,11 @@ function deplacer(i: number, sens: -1 | 1) {
 		<p v-if="!lignes.length" class="text-sm font-light text-gray-500">Aucune ligne.</p>
 
 		<div v-if="!readonly" class="flex flex-wrap items-center gap-2">
-			<select v-if="prestations.length" v-model="choix" :class="[compactInputClass, 'w-auto min-w-0 flex-1']" aria-label="Ajouter une prestation du catalogue" @change="ajouterPrestation(prestations)">
-				<option value="">Ajouter une prestation du catalogue…</option>
-				<option v-for="p in prestations" :key="p.id" :value="String(p.id)">{{ p.libelle }} — {{ euros(p.prixUnitaire) }}{{ p.unite ? ` / ${p.unite}` : '' }}</option>
+			<select v-if="services.length" v-model="choix" :class="[compactInputClass, 'w-auto min-w-0 flex-1']" aria-label="Ajouter un service du catalogue" @change="ajouterService">
+				<option value="">Ajouter un service…</option>
+				<optgroup v-for="g in groupes" :key="g.label" :label="g.label">
+					<option v-for="s in g.services" :key="s.id" :value="String(s.id)">{{ s.libelle }} — {{ prix(s) }}</option>
+				</optgroup>
 			</select>
 			<button type="button" class="bouton bouton-neutre" @click="ajouter()"><i class="fa-solid fa-plus" aria-hidden="true"></i>Ligne libre</button>
 		</div>

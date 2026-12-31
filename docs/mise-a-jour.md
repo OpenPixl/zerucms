@@ -104,7 +104,8 @@ dans la barre dès qu'une version plus récente est publiée
 badge (ou ouvre le module **« Mise à jour »**) puis **Mettre à jour** ; le
 site passe en maintenance (page avec barre de progression), se met à jour
 et revient tout seul dans sa nouvelle version, ou reste tel qu'il était en
-cas d'échec (message dans le module). Même procédure que `./update.sh`
+cas d'échec (message dans le module). Un site mis hors ligne avant la mise à
+jour le reste après. Même procédure que `./update.sh`
 ci-dessous (`src/lib/mise-a-jour.ts` lance `scripts/update.mjs --suivi`),
 journal `modele.mise-a-jour`. **Image Docker seule** (NAS) : même bouton,
 voir [plus bas](#image-docker-seule-bouton-de-lespace-admin). Docker avec le

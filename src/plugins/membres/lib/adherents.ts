@@ -8,12 +8,11 @@
  *
  * Lecture seule. Code serveur uniquement.
  */
-import { GRIST_API_KEY, GRIST_BASE_URL, GRIST_DOC_ID } from 'astro:env/server';
-import { COLS, currentSaisonId, listRecords, membreLabel, parseRefList, TABLES, type GristRecord } from '../../../lib/grist-asso/grist';
+import { COLS, currentSaisonId, gristConfigure, listRecords, membreLabel, parseRefList, TABLES, type GristRecord } from '../../../lib/grist-asso/grist';
 import type { Adherent, AdherentCoordonnees } from './types';
 
 /** Document Grist configuré sur ce site ; sinon les fiches se saisissent à la main. */
-export const adherentsDisponibles = (): boolean => Boolean(GRIST_BASE_URL && GRIST_DOC_ID && GRIST_API_KEY);
+export const adherentsDisponibles = gristConfigure;
 
 async function lireAJour(): Promise<GristRecord[]> {
 	const saison = await currentSaisonId();

@@ -38,7 +38,9 @@ l'adaptateur — et lève la maintenance une fois à l'écoute ; progression =
 « Paramètres »), route `/api/admin/maintenance`, `manuel: true` + message
 dans `maintenance.json`, membres connectés admis (cookie
 `numerik_connecte`), formulaire de connexion sur la page, aperçu
-`/__maintenance/apercu`, gardée au redémarrage, pastille « Maintenance »
+`/__maintenance/apercu`, gardée au redémarrage et après une mise à jour,
+restauration… (`horsLigne` : mise de côté par `ouvrirMaintenance`, remise par
+`fermerMaintenance`), pastille « Maintenance »
 de la barre (`src/components/admin/maintenance.ts`) ; en dev, porte posée
 sur le serveur Vite par `src/integrations/maintenance.ts` (le middleware ne
 voit pas les cookies des pages prérendues). Sauvegarde de
@@ -195,7 +197,9 @@ Fonctionnement technique :
   `isPublish: false` (écarté par `getContentPages()`, donc absent partout),
   bouton « Publier » / « Retirer du site » de `PageRow.vue` → `PATCH
   /api/admin/pages/<chemin>` (`setPagePublished()`), case « Publiée » du
-  formulaire ; emplacement racine / menu déroulant / réservée ; menus déroulants =
+  formulaire, aperçu pour les personnes connectées
+  `/espace-benevoles/apercu/<chemin>` (`getPageOuBrouillon()`, dernière
+  version construite) ; emplacement racine / menu déroulant / réservée ; menus déroulants =
   `_group.md`, un seul niveau, suppression si vide. Vocabulaire : « menu »
   = menu de navigation (frontmatter `menu:`), « menu déroulant » = groupe
   type « Association » (code : `dropdown`). **Pages du site** :
@@ -237,6 +241,20 @@ Fonctionnement technique :
   `?raw` + zod via `import.meta.glob` ; absent = `DEFAULT_CATEGORIES`),
   adresse fixée à la création, suppression d'une catégorie vide seulement,
   icônes proposées : `src/lib/category-icons.ts`.
+- **Services** (entreprise, `structure: entreprise`) : même moteur que les
+  activités (dossier `src/content/activites/`, module, routes
+  `/api/admin/activites*`, page du site d'id `activites`), autre vocabulaire et
+  autres adresses : `src/lib/offre.ts` (`SERVICES`, `OFFRE`, `ficheHref()`,
+  `categorieHref()` — **jamais `/activites/…` en dur**). `/services/<slug>`
+  sans catégorie ; catégories facultatives = groupes de `/services`
+  (`#<slug>`) ; champs `tarif` / `prix` / `unite` / `duree`
+  (`src/lib/tarif.ts`) et `devis: false` ; bouton « Demander un devis »
+  `lienDevis()` (`src/lib/lien-devis.ts` : plugin facturation
+  `?service=<slug>`, sinon `/contact?sujet=…`). Pages `src/services/pages/`,
+  routes ajoutées par `src/integrations/services.ts` **seulement si la page
+  « Services » est active** (sinon `/services` libre pour une page de contenu,
+  et `getAllActivities()` vide). Demande de devis : services du site, prix de
+  la fiche (référence) ; sans service = table Grist `Services`.
 - `src/lib/navigation.ts` — `getNavTree()` fusionne les pages du site actives et les
   pages `menu.show: true`, l'arborescence de dossiers produisant les menus
   déroulants (libellé de dropdown non cliquable, enfants seuls cliquables).
@@ -875,16 +893,35 @@ Création : choix facultatif parmi les adhérent·e·s à jour (`lib/adherents.t
 Grist : `Adhesions.Regle` + saison de la cotisation, pas
 `Adhesion_en_cours`), numéro de ligne gardé dans `adherent:`.
 
+### Serveur et documents Grist
+
+[docs/grist.md](docs/grist.md). Module « Site », onglet **Grist**
+(`site/Grist.vue`, route `/api/admin/grist`, garde `admin`, journal `grist`,
+`src/lib/grist-documents.ts`) : serveur + clé vérifiés puis gardés dans
+`<DATA_DIR>/installation/secrets.env` (le `.env` l'emporte), document créé par
+l'API dans un espace, rattaché, vérifié, complété (**ajoute, ne modifie ni ne
+supprime jamais** ; créer = vide, rattaché, puis complété). Documents :
+`src/plugins/documents-grist.ts` (`association`, `facturation`), schémas
+`src/lib/grist-asso/schema.ts` et `src/plugins/facturation/lib/schema.ts` (types
+`src/lib/grist-modele.ts`) : **toute colonne lue ou écrite par le site y
+figure**. Accès lu à chaque usage par `secretGrist()` / `serveurGrist()` de
+`src/lib/grist-acces.ts`, jamais par import nommé d'`astro:env/server`.
+
 ### Devis et facturation (plugin `facturation`, auto-entrepreneur)
 
 `src/plugins/facturation/` (doc et **schéma Grist** : [src/plugins/facturation/README.md](src/plugins/facturation/README.md)),
 `structures: ['entreprise']`. Réglages `src/content/facturation.yaml`
 (`lib/config.ts`, modèle `facturation.exemple.yaml` : adresse de la page,
 textes, validité, délai, conditions, TVA, IBAN, numérotation). Document Grist
-(tables `Clients`, `Prestations`, `Devis`, `Factures`, `Lignes` : `lib/grist.ts`)
+(tables `Clients`, `Services`, `Devis`, `Factures`, `Lignes` : `lib/grist.ts`)
 via le client générique `src/lib/grist-client.ts` ; secrets
 `GRIST_DOC_ID_FACTURATION`, `GRIST_API_KEY_FACTURATION` (repli
-`GRIST_API_KEY`). Règles `lib/documents.ts` : devis numéroté hors « Demande »,
+`GRIST_API_KEY`). **Table `Services` = copie des fiches de services**
+(`lib/catalogue.ts` : colonne `Fiche` = slug, la fiche fait référence, retirée =
+`Active` décochée, jamais supprimée ; `Fiche` vide = ligne réservée aux devis,
+jamais touchée), synchronisée à l'ouverture du module et après chaque
+publication (`src/plugins/demarrage.ts` : tâches d'un plugin au démarrage du
+serveur, lancées par le middleware, jamais en dev). Règles `lib/documents.ts` : devis numéroté hors « Demande »,
 « Créer la facture » → brouillon, **émission** = numéro continu de l'année
 (file en mémoire), date du jour, échéance, plus modifiable ni supprimable ;
 montants recalculés serveur (`lib/types.ts`, partagé avec l'îlot). PDF

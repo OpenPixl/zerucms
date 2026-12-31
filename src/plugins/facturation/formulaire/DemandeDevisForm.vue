@@ -1,26 +1,35 @@
 <script setup lang="ts">
 /**
- * Formulaire public « Demander un devis » : coordonnées, prestations
- * souhaitées (catalogue Grist, facultatif), message, accord RGPD. Envoi à
+ * Formulaire public « Demander un devis » : coordonnées, services
+ * souhaités (fiches du site, sinon catalogue Grist ; facultatif), message, accord RGPD. Envoi à
  * `/api/facturation/demande` (devis « Demande » dans Grist). Champ piège
  * `site` caché aux personnes (robots).
  */
 import { onMounted, ref } from 'vue';
 
-const props = defineProps<{ consentement: string; confirmation: string }>();
+const props = defineProps<{
+	consentement: string;
+	confirmation: string;
+	/** Services publiés sur le site (vide = catalogue Grist). */
+	services: { slug: string; titre: string; tarif: string }[];
+	/** Services cochés d'avance (`?service=`). */
+	choisis: string[];
+}>();
 
-const prestations = ref<{ id: number; libelle: string; description: string }[]>([]);
+const catalogue = ref<{ id: number; libelle: string; description: string }[]>([]);
 const form = ref({ nom: '', societe: '', email: '', telephone: '', adresse: '', codePostal: '', ville: '', message: '', site: '' });
-const choisies = ref<number[]>([]);
+const choisisCatalogue = ref<number[]>([]);
+const servicesChoisis = ref<string[]>([...props.choisis]);
 const accord = ref(false);
 const envoi = ref(false);
 const envoye = ref(false);
 const erreur = ref('');
 
 onMounted(async () => {
+	if (props.services.length) return;
 	try {
-		const r = await fetch('/api/facturation/prestations');
-		if (r.ok) prestations.value = (await r.json()).prestations ?? [];
+		const r = await fetch('/api/facturation/services');
+		if (r.ok) catalogue.value = (await r.json()).services ?? [];
 	} catch {
 		// Catalogue indisponible : la demande reste possible avec le message.
 	}
@@ -33,7 +42,7 @@ async function envoyer() {
 		const r = await fetch('/api/facturation/demande', {
 			method: 'POST',
 			headers: { 'content-type': 'application/json' },
-			body: JSON.stringify({ ...form.value, prestationIds: choisies.value, consentement: accord.value }),
+			body: JSON.stringify({ ...form.value, catalogue: choisisCatalogue.value, services: servicesChoisis.value, consentement: accord.value }),
 		});
 		const d = await r.json().catch(() => null);
 		if (!r.ok) throw new Error((d && d.error) || 'Envoi impossible, réessayez.');
@@ -47,7 +56,7 @@ async function envoyer() {
 </script>
 
 <template>
-	<div class="mx-auto max-w-2xl">
+	<div class="mx-auto max-w-2xl px-4 pt-4 pb-16 sm:px-0">
 		<p v-if="envoye" class="alerte-succes text-base" role="status">
 			<i class="fa-solid fa-circle-check mr-1.5" aria-hidden="true"></i>{{ props.confirmation }}
 		</p>
@@ -83,16 +92,34 @@ async function envoyer() {
 				</div>
 			</div>
 
-			<fieldset v-if="prestations.length">
-				<legend class="champ-libelle">Prestations qui vous intéressent</legend>
+			<fieldset v-if="props.services.length">
+				<legend class="champ-libelle">Services qui vous intéressent</legend>
 				<div class="mt-2 grid gap-2 sm:grid-cols-2">
 					<label
-						v-for="p in prestations"
+						v-for="s in props.services"
+						:key="s.slug"
+						class="flex cursor-pointer items-start gap-2 rounded-xl border px-3 py-2 text-sm"
+						:class="servicesChoisis.includes(s.slug) ? 'border-primary bg-primary/5' : 'border-gray-200'"
+					>
+						<input v-model="servicesChoisis" type="checkbox" :value="s.slug" class="mt-1" />
+						<span>
+							<span class="block font-semibold text-gray-900">{{ s.titre }}</span>
+							<span v-if="s.tarif" class="block text-xs text-gray-600">{{ s.tarif }}</span>
+						</span>
+					</label>
+				</div>
+			</fieldset>
+
+			<fieldset v-else-if="catalogue.length">
+				<legend class="champ-libelle">Services qui vous intéressent</legend>
+				<div class="mt-2 grid gap-2 sm:grid-cols-2">
+					<label
+						v-for="p in catalogue"
 						:key="p.id"
 						class="flex cursor-pointer items-start gap-2 rounded-xl border px-3 py-2 text-sm"
-						:class="choisies.includes(p.id) ? 'border-primary bg-primary/5' : 'border-gray-200'"
+						:class="choisisCatalogue.includes(p.id) ? 'border-primary bg-primary/5' : 'border-gray-200'"
 					>
-						<input v-model="choisies" type="checkbox" :value="p.id" class="mt-1" />
+						<input v-model="choisisCatalogue" type="checkbox" :value="p.id" class="mt-1" />
 						<span>
 							<span class="block font-semibold text-gray-900">{{ p.libelle }}</span>
 							<span v-if="p.description" class="block text-xs text-gray-600">{{ p.description }}</span>

@@ -10,6 +10,7 @@ import type { APIRoute } from 'astro';
 import { jsonError, withErrors } from '../../../../../lib/auth/api';
 import { publishBlocked, publishChange } from '../../../../../lib/admin-publish';
 import { writeActivityNews } from '../../../../../lib/activity-news';
+import { SERVICES } from '../../../../../lib/offre';
 import { removeNews } from '../../../../../lib/news-writer';
 
 export const prerender = false;
@@ -29,7 +30,7 @@ export const POST: APIRoute = withErrors(async ({ params, request, locals }) => 
 		subject: title!,
 		label: `Actualité : ${title}`,
 		href: `/actualites/${slug}`,
-		message: `depuis l'activité ${activite}`,
+		message: `depuis ${SERVICES ? 'le service' : "l'activité"} ${activite}`,
 		applied: { restore: () => removeNews(slug), purge: async () => {} },
 	});
 });

@@ -1,5 +1,7 @@
 ---
+/** Carte d'une fiche : activité (pastille du niveau) ou service (tarif, durée). */
 import { Image } from 'astro:assets';
+import { SERVICES } from '../../lib/offre';
 
 interface Props {
 	activity: {
@@ -7,16 +9,23 @@ interface Props {
 		title: string;
 		excerpt: string;
 		level?: string;
+		tarif?: string;
+		duree?: string;
 		image?: any;
 	};
 	loading?: 'lazy' | 'eager';
+	/** Services sans photo : icône affichée à la place (celle de la catégorie). */
+	icon?: string;
+	/** Niveau du titre. */
+	niveau?: 2 | 3;
 }
 
-const { activity, loading = 'lazy' } = Astro.props;
+const { activity, loading = 'lazy', icon = 'fa-briefcase', niveau = 3 } = Astro.props;
+const Titre = `h${niveau}` as 'h2' | 'h3';
 ---
 
 <article class="flex h-full flex-col overflow-hidden rounded-2xl border border-gray-100 bg-surface shadow-sm transition-shadow hover:shadow-md">
-	<a href={activity.href} class="block aspect-video overflow-hidden">
+	<a href={activity.href} class="block aspect-video overflow-hidden" aria-label={activity.image ? undefined : activity.title}>
 		{activity.image ? (
 			<Image
 				src={activity.image}
@@ -28,15 +37,25 @@ const { activity, loading = 'lazy' } = Astro.props;
 			/>
 		) : (
 			<span class="flex h-full w-full items-center justify-center bg-gradient-to-br from-primary/10 to-secondary/10 text-xl">
-				Images à venir
+				{SERVICES ? <i class={`fa-solid ${icon} text-4xl text-primary`} aria-hidden="true"></i> : 'Images à venir'}
 			</span>
 		)}
 	</a>
 	<div class="flex flex-1 flex-col p-6">
-		<h3 class="text-lg text-gray-900">
+		<Titre class="text-lg text-gray-900">
 			<a href={activity.href} class="hover:text-primary">{activity.title}</a>
-		</h3>
+		</Titre>
 		<p class="mt-2 font-light text-sm text-gray-600">{activity.excerpt}</p>
+		{SERVICES && (activity.tarif || activity.duree) && (
+			<p class="mt-4 flex flex-wrap items-baseline gap-x-4 gap-y-1">
+				{activity.tarif && <span class="font-heading font-semibold text-gray-900">{activity.tarif}</span>}
+				{activity.duree && (
+					<span class="text-sm font-light text-gray-600">
+						<i class="fa-regular fa-clock mr-1" aria-hidden="true"></i>{activity.duree}
+					</span>
+				)}
+			</p>
+		)}
 		<div class="mt-auto flex items-end justify-between gap-4 pt-4">
 			<a
 				href={activity.href}
@@ -47,7 +66,7 @@ const { activity, loading = 'lazy' } = Astro.props;
 					<path stroke-linecap="round" stroke-linejoin="round" d="M17 8l4 4m0 0l-4 4m4-4H3" />
 				</svg>
 			</a>
-			{activity.level && (
+			{!SERVICES && activity.level && (
 				<span class="shrink-0 rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary">
 					{activity.level}
 				</span>

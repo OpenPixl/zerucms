@@ -19,6 +19,7 @@ import { defineAsyncComponent, type Component } from 'vue';
 import { hasAdminRights, type AuthGroup } from '../../lib/auth/groups';
 import { disponible, type PluginId } from '../../plugins';
 import { site } from '../../config/site';
+import { OFFRE } from '../../lib/offre';
 import { vocabulaire } from '../../lib/structure';
 import { idDuChemin } from '../../lib/extensions';
 
@@ -76,8 +77,8 @@ export const ADMIN_MODULES: AdminModule[] = [
 	},
 	{
 		id: 'activites',
-		label: 'Activités',
-		icon: 'fa-person-chalkboard',
+		label: OFFRE.titre,
+		icon: OFFRE.icone,
 		groups: ['redacteur'],
 		menu: 'contenu',
 		component: defineAsyncComponent(() => import('./modules/ActivitiesModule.vue')),

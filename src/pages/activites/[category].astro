@@ -4,10 +4,12 @@ import PageHeader from '../../components/sections/PageHeader.astro';
 import ActivityCard from '../../components/cards/ActivityCard.astro';
 import { categories } from '../../lib/categories';
 import { getActivitiesByCategory } from '../../lib/activites';
+import { SERVICES } from '../../lib/offre';
 import { association } from '../../lib/association';
 
 export async function getStaticPaths() {
-	return categories.map((category) => ({
+	// Entreprise : services groupés sur /services, pas de page par catégorie.
+	return (SERVICES ? [] : categories).map((category) => ({
 		params: { category: category.slug },
 		props: { category },
 	}));

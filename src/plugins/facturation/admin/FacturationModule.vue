@@ -4,8 +4,8 @@
  * onglets Devis (demandes en ligne en tête), Factures et Clients ; un clic
  * ouvre le document (`DocumentForm.vue`) ou la fiche client
  * (`ClientForm.vue`). Données dans Grist (`lib/documents.ts`), écrites sans
- * reconstruction du site. Prestations du catalogue : table Grist
- * `Prestations`, tenue dans Grist.
+ * reconstruction du site. Catalogue des services : table Grist `Services`,
+ * tenue à jour d'après les fiches du site (`lib/catalogue.ts`).
  */
 import { computed, inject, onMounted, ref } from 'vue';
 import { ApiError } from '../../../components/admin/client';
@@ -94,7 +94,7 @@ async function clientEnregistre() {
 	<div v-else-if="!donnees" class="space-y-3">
 		<p class="alerte-erreur" role="alert">{{ error || 'Données indisponibles.' }}</p>
 		<p class="text-sm text-gray-600">
-			Le tableau Grist de la facturation est injoignable : contactez la personne qui gère le site.
+			Les devis et factures sont dans un document Grist : il se crée et se vérifie dans Paramètres → Site, onglet Grist.
 		</p>
 	</div>
 
@@ -113,6 +113,7 @@ async function clientEnregistre() {
 
 	<template v-else>
 		<p v-if="error" class="mb-4 alerte-erreur" role="alert">{{ error }}</p>
+		<p v-if="donnees.avertissement" class="mb-4 alerte-attention" role="status">{{ donnees.avertissement }}</p>
 
 		<div class="mb-4 grid grid-cols-2 gap-3 text-sm">
 			<div class="rounded-xl border border-gray-200 p-3">

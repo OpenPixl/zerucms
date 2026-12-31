@@ -60,7 +60,7 @@ configurée »), le reste du site fonctionne.
 | Variable | Rôle |
 | :--- | :--- |
 | `SITE_URL` | Adresse publique du site — **obligatoire**, lue à la construction (`site`, `security.allowedDomains`) |
-| `GRIST_BASE_URL` | URL de l'instance Grist (ex. `https://grist.exemple.org`) |
+| `GRIST_BASE_URL` | URL de l'instance Grist (ex. `https://grist.exemple.org`) ; comme la clé et l'identifiant du document, peut se régler dans **Paramètres → Site → Grist** ([grist.md](grist.md)) |
 | `GRIST_DOC_ID` | Identifiant du document Grist contenant les tables d'adhésion |
 | `GRIST_API_KEY` | Clé API Grist — **secret**, ne doit exister que dans `.env` côté serveur |
 | `GRIST_TABLE_MEMBRES` | Nom technique de la table des membres (défaut `Membres`) — optionnel |

@@ -1,0 +1,55 @@
+---
+/**
+ * Aperçu d'une page en brouillon (`isPublish: false`) :
+ * `/espace-benevoles/apercu/<chemin de la page>`, ouvert par l'œil de la liste
+ * du module « Pages ». Rendu à la demande, pour toute personne connectée
+ * (brouillon d'une page réservée : ses groupes seulement). Sans session, 401
+ * identique que la page existe ou non : rien n'est révélé d'un brouillon.
+ * Page publiée : redirection vers sa vraie adresse.
+ *
+ * Lit le site construit : un brouillon « enregistré sans publier » n'y est
+ * qu'après la prochaine publication, l'aperçu le signale.
+ *
+ * `[dossier]/[...page]` plutôt que `[...page]` : `/espace-benevoles/apercu`
+ * seul reste libre pour une page réservée de ce nom.
+ */
+import ContentPageView from '../../../../components/article/ContentPageView.astro';
+import PageHeader from '../../../../components/sections/PageHeader.astro';
+import ArticleLayout from '../../../../layouts/ArticleLayout.astro';
+import { canAccess } from '../../../../lib/auth/access';
+import { getPageOuBrouillon } from '../../../../lib/content-pages';
+import { readPageSource } from '../../../../lib/page-writer';
+import { readLot } from '../../../../lib/publication-lot';
+
+export const prerender = false;
+
+const slug = [Astro.params.dossier, Astro.params.page].filter(Boolean).join('/').replace(/\/+$/, '');
+const user = Astro.locals.user;
+const trouve = user ? await getPageOuBrouillon(slug) : null;
+if (trouve && !trouve.brouillon) return Astro.redirect(trouve.page.url);
+// Brouillon enregistré mais pas encore dans le site construit ; sinon 404 du site.
+if (user && !trouve && !(await readPageSource(slug))) return new Response(null, { status: 404 });
+
+const denied = trouve && !canAccess(user, trouve.page.access) ? 'forbidden' : null;
+const enAttente = trouve ? (await readLot()).some((c) => c.href === trouve.page.url) : false;
+if (!user) Astro.response.status = 401;
+else if (denied) Astro.response.status = 403;
+---
+
+{trouve ? (
+	<ContentPageView page={trouve.page} denied={denied} apercu={{ enAttente }} />
+) : (
+	<ArticleLayout title="Aperçu d'une page" description="Aperçu réservé aux personnes connectées." noindex>
+		<PageHeader slot="page-header" title="Aperçu d'une page" />
+		<div class="rounded-2xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-800" role="alert">
+			{user ? (
+				<p>Cette page a été enregistrée sans publier : son aperçu sera disponible après la prochaine publication (elle restera en brouillon).</p>
+			) : (
+				<>
+					<p>Cet aperçu est réservé aux personnes connectées.</p>
+					<button type="button" data-auth-open class="mt-3 font-medium text-primary hover:underline">Se connecter</button>
+				</>
+			)}
+		</div>
+	</ArticleLayout>
+)}

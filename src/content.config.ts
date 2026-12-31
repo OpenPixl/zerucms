@@ -17,6 +17,8 @@ import { validateBloc, type Bloc } from './lib/blocs';
 import { validateHomeModules } from './lib/home-modules';
 import { SITE_PAGE_IDS, SITE_PAGES, sitePageTextNames } from './lib/site-pages';
 import { categories } from './lib/categories';
+import { SERVICES } from './lib/offre';
+import { problemesTarif, TARIFS } from './lib/tarif';
 import { pluginActif } from './plugins';
 import { membreFields } from './plugins/membres/lib/schema';
 import { annonceFields, END_AFTER_START, endAfterStart } from './lib/annonce-schema';
@@ -233,11 +235,13 @@ const sitePages = defineCollection({
 });
 
 /**
- * Fiches d'activité : `src/content/activites/<slug>/index.md` →
+ * Fiches d'activité (association) ou de service (entreprise, `/services/<slug>`,
+ * catégorie facultative, cf. `src/lib/offre.ts`) : `src/content/activites/<slug>/index.md` →
  * `/activites/<category>/<slug>`. La catégorie doit exister dans
  * `src/lib/categories.ts`.
  */
 const categorySlugs = categories.map((c) => c.slug) as [string, ...string[]];
+const categorie = z.enum(categorySlugs);
 
 const activites = defineCollection({
 	loader: glob({
@@ -249,7 +253,7 @@ const activites = defineCollection({
 		z.object({
 			title: z.string(),
 			excerpt: z.string(),
-			category: z.enum(categorySlugs),
+			category: SERVICES ? categorie.optional() : categorie,
 			/** `false` = brouillon, absent du site. */
 			isPublish: z.boolean().default(true),
 			/** Public visé, affiché sur la carte (ex. « Tous niveaux »). */
@@ -262,10 +266,19 @@ const activites = defineCollection({
 			activiteGrist: z.union([z.string(), z.array(z.string())]).optional(),
 			/** `Activite.Type` dans Grist ciblé par « S'inscrire ». */
 			typeGrist: z.string().optional(),
+			/** Services : tarif, unité et durée affichés (`src/lib/tarif.ts`). */
+			tarif: z.enum(TARIFS).optional(),
+			prix: z.number().optional(),
+			unite: z.string().optional(),
+			duree: z.string().optional(),
+			/** Services : `false` masque le bouton « Demander un devis ». */
+			devis: z.boolean().default(true),
 			cover: image().optional(),
 			imageCredit: z.string().optional(),
 			/** Blocs placés dans le texte (photos, vidéo, carrousel…). */
 			blocs: blocsSchema(),
+		}).superRefine((data, ctx) => {
+			if (SERVICES) for (const message of problemesTarif(data)) ctx.addIssue({ code: 'custom', path: ['tarif'], message });
 		}),
 });
 

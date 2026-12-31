@@ -1,0 +1,78 @@
+---
+/**
+ * Fiche d'un service (`/services/<slug>`, route ajoutée par
+ * `src/integrations/services.ts`) : tarif, durée et bouton « Demander un
+ * devis » dans la colonne de droite, au-dessus du texte sur petit écran.
+ */
+import ArticleLayout from '../../layouts/ArticleLayout.astro';
+import PageHeader from '../../components/sections/PageHeader.astro';
+import FigureImage from '../../components/article/FigureImage.astro';
+import PrevNextNav from '../../components/article/PrevNextNav.astro';
+import TableOfContents from '../../components/article/TableOfContents.astro';
+import ReadingProgress from '../../components/article/ReadingProgress.astro';
+import ContenuBlocs from '../../components/blocs/ContenuBlocs.astro';
+import ServiceInfos from '../composants/ServiceInfos.astro';
+import { getServicesParCategorie, renderActivity } from '../../lib/activites';
+import { association } from '../../lib/association';
+import { lienDevis } from '../../lib/lien-devis';
+import { OFFRE_HREF } from '../../lib/offre';
+import { getSitePage } from '../../lib/site-pages-content';
+
+export const prerender = true;
+
+export async function getStaticPaths() {
+	const services = (await getServicesParCategorie()).flatMap((g) => g.services);
+	return services.map((service, i) => ({
+		params: { slug: service.slug },
+		props: { service, prev: services[i - 1] ?? null, next: services[i + 1] ?? null },
+	}));
+}
+
+const { service, prev, next } = Astro.props;
+const { parts, headings } = await renderActivity(service);
+const { label } = await getSitePage('activites');
+const devis = await lienDevis(service);
+---
+
+<ArticleLayout
+	title={`${service.title} · ${association.name}`}
+	description={service.excerpt}
+	image={service.image}
+	breadcrumbs={[{ label: 'Accueil', href: '/' }, { label, href: OFFRE_HREF }, { label: service.title }]}
+>
+	<PageHeader slot="page-header" title={service.title} description={service.excerpt} />
+
+	<Fragment slot="sidebar">
+		<ServiceInfos service={service} devis={devis} class="mb-6" />
+		{headings.length > 1 && (
+			<>
+				<ReadingProgress minutes={service.readingTime} />
+				<TableOfContents headings={headings} />
+			</>
+		)}
+	</Fragment>
+
+	{/* La colonne de droite est masquée sous `lg`. */}
+	<ServiceInfos service={service} devis={devis} class="mb-8 lg:hidden" />
+
+	{service.image && (
+		<FigureImage image={service.image} alt={service.title} caption={service.imageCredit} loading="eager" class="mb-8" />
+	)}
+
+	<div class="markdown-content mt-6 font-light text-gray-700">
+		<ContenuBlocs parts={parts} dossier={`activites/${service.slug}`} />
+	</div>
+
+	<div class="mt-12 border-t border-gray-100 pt-8">
+		<PrevNextNav prev={prev} next={next} />
+		<div class="mt-8 text-center">
+			<a
+				href={OFFRE_HREF}
+				class="inline-flex items-center gap-2 font-heading text-sm font-semibold text-primary transition-colors hover:text-secondary"
+			>
+				<i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+				Tous les services
+			</a>
+		</div>
+	</div>
+</ArticleLayout>

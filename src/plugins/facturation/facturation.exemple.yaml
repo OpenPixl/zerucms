@@ -4,7 +4,7 @@
 #
 #  Réglages propres à l'entreprise : page publique « Demander un devis »,
 #  conditions et mentions des devis et factures. Les données (clients,
-#  prestations, devis, factures) sont dans un document Grist dont la
+#  services, devis, factures) sont dans un document Grist dont la
 #  structure est décrite dans src/plugins/facturation/README.md ; son adresse,
 #  son identifiant et la clé d'API sont des secrets (.env ou assistant
 #  d'installation) : GRIST_BASE_URL, GRIST_DOC_ID_FACTURATION,

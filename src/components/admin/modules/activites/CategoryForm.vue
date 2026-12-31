@@ -6,6 +6,7 @@
  * valide tout (src/lib/category-writer.ts) et reconstruit le site.
  */
 import { computed, inject, reactive, ref } from 'vue';
+import { OFFRE_HREF, SERVICES } from '../../../../lib/offre';
 import { CATEGORY_ICONS } from '../../../../lib/category-icons';
 import { ApiError, activityCategoriesApi, type ActivityCategory, type SaveResult } from '../../client';
 import { isDeferredSubmit } from '../../lot';
@@ -78,7 +79,8 @@ async function submit(event: Event) {
 <template>
 	<form class="space-y-5" @submit.prevent="submit">
 		<p class="text-sm font-light text-gray-600">
-			Une catégorie (comme « Ateliers ») regroupe des activités sur sa propre page.
+			<template v-if="SERVICES">Une catégorie (comme « Formation ») regroupe des services sous un même titre, dans la page Services.</template>
+			<template v-else>Une catégorie (comme « Ateliers ») regroupe des activités sur sa propre page.</template>
 		</p>
 		<p v-if="error" class="alerte-erreur" role="alert">{{ error }}</p>
 
@@ -91,7 +93,7 @@ async function submit(event: Event) {
 			<div
 				class="mt-1 champ-groupe"
 			>
-				<span>/activites/</span>
+				<span>{{ OFFRE_HREF }}{{ SERVICES ? '#' : '/' }}</span>
 				<input
 					id="cat-slug"
 					:value="slug"
@@ -130,7 +132,7 @@ async function submit(event: Event) {
 				Description <span class="font-light text-gray-500">(facultative)</span>
 			</label>
 			<textarea id="cat-description" v-model="form.description" rows="6" maxlength="300" :class="inputClass"></textarea>
-			<p class="champ-aide">Une phrase, affichée dans le bandeau de la page de la catégorie.</p>
+			<p class="champ-aide">Une phrase, {{ SERVICES ? 'affichée sous le titre de la catégorie' : 'affichée dans le bandeau de la page de la catégorie' }}.</p>
 		</div>
 
 		<div class="flex flex-wrap items-center gap-3 border-t border-gray-100 pt-4">

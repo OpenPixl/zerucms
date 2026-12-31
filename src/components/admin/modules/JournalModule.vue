@@ -7,6 +7,7 @@
 import { computed, inject, onMounted, ref } from 'vue';
 import { ApiError, journalApi, type JournalEntry } from '../client';
 import { ADMIN_CONTEXT, inputClass } from '../context';
+import { OFFRE, SERVICES } from '../../../lib/offre';
 import { DEFINITIONS_EXTENSIONS } from '../../../lib/extensions';
 
 const { sessionExpired } = inject(ADMIN_CONTEXT)!;
@@ -21,10 +22,10 @@ const ACTIONS: Record<string, { label: string; icon: string }> = {
 	publication: { label: 'Publication', icon: 'fa-rocket' },
 	'publication.message-ferme': { label: 'Message de publication fermé', icon: 'fa-xmark' },
 	'publication.lot-annule': { label: 'Modifications en attente annulées', icon: 'fa-rotate-left' },
-	'activite.ajout': { label: 'Activité ajoutée', icon: 'fa-person-chalkboard' },
-	'activite.modification': { label: 'Activité modifiée', icon: 'fa-pen' },
-	'activite.suppression': { label: 'Activité supprimée', icon: 'fa-trash' },
-	'activite.ordre': { label: 'Ordre des activités modifié', icon: 'fa-arrows-up-down' },
+	'activite.ajout': { label: SERVICES ? 'Service ajouté' : 'Activité ajoutée', icon: OFFRE.icone },
+	'activite.modification': { label: SERVICES ? 'Service modifié' : 'Activité modifiée', icon: 'fa-pen' },
+	'activite.suppression': { label: SERVICES ? 'Service supprimé' : 'Activité supprimée', icon: 'fa-trash' },
+	'activite.ordre': { label: `Ordre des ${OFFRE.pluriel} modifié`, icon: 'fa-arrows-up-down' },
 	'categorie.ajout': { label: 'Catégorie ajoutée', icon: 'fa-folder-plus' },
 	'categorie.modification': { label: 'Catégorie modifiée', icon: 'fa-pen' },
 	'categorie.suppression': { label: 'Catégorie supprimée', icon: 'fa-trash' },
@@ -49,6 +50,7 @@ const ACTIONS: Record<string, { label: string; icon: string }> = {
 	'maintenance.activation': { label: 'Site mis en maintenance', icon: 'fa-screwdriver-wrench' },
 	'maintenance.modification': { label: 'Message de maintenance modifié', icon: 'fa-screwdriver-wrench' },
 	'maintenance.fin': { label: 'Maintenance levée', icon: 'fa-circle-check' },
+	grist: { label: 'Grist', icon: 'fa-table' },
 	'site.adresse': { label: 'Adresse du site changée', icon: 'fa-globe' },
 	'site.confidentialite': { label: 'Confidentialité modifiée', icon: 'fa-user-shield' },
 	'page.ajout': { label: 'Page ajoutée', icon: 'fa-file-circle-plus' },

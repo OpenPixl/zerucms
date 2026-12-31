@@ -161,7 +161,8 @@ marchent aussi dans le texte des actualités et des activités. Liste complète 
 
 Ajouter `isPublish: false` : la page reste dans les fichiers et dans le
 module « Pages », mais elle est absente du site (adresse, menu, pied de page,
-plan du site). La publier : bouton **Publier** de la liste des pages, ou
+plan du site). Les personnes connectées peuvent en voir l'aperçu (icône œil
+de la liste des pages). La publier : bouton **Publier** de la liste des pages, ou
 retirer la ligne.
 
 ```md

@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { parse as parseYaml } from 'yaml';
 import { SITE_PAGES } from '../lib/site-pages';
+import { SERVICES } from '../lib/offre';
 
 async function inactiveIds(root: URL): Promise<string[]> {
 	try {
@@ -39,6 +40,8 @@ export default function sitePages(): AstroIntegration {
 				for (const id of await inactiveIds(root)) {
 					const page = SITE_PAGES.find((p) => p.id === id);
 					if (!page?.canDisable || page.href === '/') continue;
+					// Services désactivés : route non ajoutée (integrations/services.ts), `/services` peut être une page de contenu.
+					if (SERVICES && id === 'activites') continue;
 					const file = new URL(`.${page.href}/index.html`, dir);
 					await rm(fileURLToPath(file), { force: true });
 					await rmdir(fileURLToPath(new URL('.', file))).catch(() => {}); // dossier vide seulement

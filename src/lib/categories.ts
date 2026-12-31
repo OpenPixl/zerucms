@@ -9,10 +9,14 @@
  * `import.meta.glob` pour qu'il puisse manquer), validé ici, lecture
  * synchrone (utilisé par `content.config.ts`) ; fichier invalide = build en
  * échec avec un message clair.
+ *
+ * Entreprise (services, `src/lib/offre.ts`) : catégories facultatives, liste
+ * vide admise et aucune par défaut ; simples groupes de la page `/services`.
  */
 
 import { z } from 'astro/zod';
 import { parse as parseYaml } from 'yaml';
+import { SERVICES } from './offre';
 
 export interface Category {
 	/** Adresse de la page de la catégorie (`/activites/<slug>`), valeur de `category:` dans les fiches. */
@@ -29,8 +33,8 @@ export const CATEGORY_ICON = /^fa-[a-z0-9]+(?:-[a-z0-9]+)*$/;
 export const CATEGORY_LABEL_MAX = 40;
 export const CATEGORY_DESCRIPTION_MAX = 300;
 
-/** Catégories du modèle, quand l'association n'a pas (encore) de `_categories.yaml`. */
-export const DEFAULT_CATEGORIES: Category[] = [
+/** Catégories du modèle, quand l'association n'a pas (encore) de `_categories.yaml` (entreprise : aucune). */
+export const DEFAULT_CATEGORIES: Category[] = SERVICES ? [] : [
 	{
 		slug: 'parcours',
 		label: 'Parcours',
@@ -71,7 +75,7 @@ const schema = z
 		}),
 		{ error: 'liste de catégories attendue' },
 	)
-	.min(1, 'au moins une catégorie')
+	.min(SERVICES ? 0 : 1, 'au moins une catégorie')
 	.superRefine((list, ctx) => {
 		const seen = new Set<string>();
 		list.forEach((c, i) => {

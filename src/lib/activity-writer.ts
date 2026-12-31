@@ -22,6 +22,10 @@
  * Chaque modification se fait dans une transaction sur tout
  * `src/content/activites/` (`content-transaction.ts`).
  *
+ * Entreprise : les fiches sont des **services** (`src/lib/offre.ts`), adresse
+ * `/services/<slug>`, catégorie facultative, tarif (`src/lib/tarif.ts`). Les
+ * champs de l'autre type de structure sont gardés tels quels.
+ *
  * Code serveur uniquement.
  */
 
@@ -33,6 +37,8 @@ import { categories } from './categories';
 import type { Bloc } from './blocs';
 import { BLOC_PHOTO_ERREUR, BlocPhotoError, ecrireBlocPhotos, marqueursSansBloc, preparerBlocs } from './bloc-writer';
 import { contentTransaction, type Applied } from './content-transaction';
+import { ficheHref, OFFRE, SERVICES } from './offre';
+import { lirePrix, problemesTarif } from './tarif';
 import { checkBody, COVER_ERROR, siteRoot, slugify, writeCover, type CoverChange } from './news-writer';
 
 export type { Applied, CoverChange };
@@ -59,6 +65,13 @@ export interface ActivityInput {
 	activiteGrist: string[];
 	/** `Activite.Type` dans Grist (cf. `TYPES_ACTIVITE_INSCRIPTION`), vide = aucun. */
 	typeGrist: string;
+	/** Services (`src/lib/tarif.ts`) ; tarif vide = aucun affiché, `prix` `null` = aucun. */
+	tarif: string;
+	prix: number | null;
+	unite: string;
+	duree: string;
+	/** Bouton « Demander un devis » affiché (`devis: false` sinon). */
+	devis: boolean;
 	imageCredit: string;
 	body: string;
 	/** Blocs placés dans le texte (`[[bloc:<id>]]`), cf. `src/lib/bloc-writer.ts`. */
@@ -99,6 +112,11 @@ function toSource(slug: string, data: Record<string, unknown>, body: string): Ac
 		inscription: data.inscription !== false,
 		activiteGrist: (Array.isArray(grist) ? grist : grist ? [grist] : []).map(String),
 		typeGrist: str(data.typeGrist),
+		tarif: str(data.tarif),
+		prix: typeof data.prix === 'number' ? data.prix : null,
+		unite: str(data.unite),
+		duree: str(data.duree),
+		devis: data.devis !== false,
 		imageCredit: str(data.imageCredit),
 		body,
 		blocs: data.blocs && typeof data.blocs === 'object' && !Array.isArray(data.blocs) ? (data.blocs as Record<string, unknown>) : {},
@@ -156,7 +174,8 @@ function validate(input: ActivityInput): string[] {
 	const errors: string[] = [];
 	if (!input.title.trim()) errors.push('Le titre est obligatoire.');
 	if (!input.excerpt.trim()) errors.push('Le résumé est obligatoire (affiché sur les cartes).');
-	if (!categories.some((c) => c.slug === input.category)) errors.push('Choisissez une catégorie.');
+	if (!(SERVICES && !input.category) && !categories.some((c) => c.slug === input.category)) errors.push('Choisissez une catégorie.');
+	if (SERVICES) errors.push(...problemesTarif(input));
 	if (input.typeGrist && !(TYPES_ACTIVITE_INSCRIPTION as readonly string[]).includes(input.typeGrist)) {
 		errors.push(`Type Grist inconnu (attendu : ${TYPES_ACTIVITE_INSCRIPTION.join(', ')}).`);
 	}
@@ -176,13 +195,19 @@ function applyFields(doc: Document, input: ActivityInput, extra: { order: number
 	doc.set('title', input.title.trim());
 	doc.set('isPublish', input.isPublish);
 	doc.set('excerpt', input.excerpt.trim());
-	doc.set('category', input.category);
+	setOrDelete('category', input.category);
 	setOrDelete('level', input.level.trim());
 	doc.set('order', extra.order);
 	setOrDelete('inscription', input.inscription ? undefined : false);
 	const grist = input.activiteGrist.map((n) => n.trim()).filter(Boolean);
 	setOrDelete('activiteGrist', grist.length === 1 ? grist[0] : grist);
 	setOrDelete('typeGrist', input.typeGrist);
+	setOrDelete('tarif', input.tarif);
+	// Prix et unité seulement avec un tarif affiché.
+	setOrDelete('prix', !input.tarif || input.tarif === 'devis' ? undefined : (input.prix ?? undefined));
+	setOrDelete('unite', input.tarif ? input.unite.trim() : '');
+	setOrDelete('duree', input.duree.trim());
+	setOrDelete('devis', input.devis ? undefined : false);
 	setOrDelete('cover', extra.cover);
 	setOrDelete('imageCredit', input.imageCredit.trim());
 	setOrDelete('blocs', extra.blocs);
@@ -227,20 +252,18 @@ export function activitiesTransaction(mutate: (root: string) => Promise<void>): 
 
 export type ActivityResult = { slug?: string; title?: string; href?: string; applied?: Applied; errors: string[] };
 
-const hrefOf = (category: string, slug: string) => `/activites/${category}/${slug}`;
-
 /** Crée (`currentSlug` null) ou modifie une fiche. */
 export async function saveActivity(input: ActivityInput, currentSlug: string | null, coverChange: CoverChange): Promise<ActivityResult> {
 	const errors = validate(input);
 	const current = currentSlug ? await readSourceFile(currentSlug) : null;
-	if (currentSlug && !current) return { errors: ['Activité introuvable dans les sources.'] };
+	if (currentSlug && !current) return { errors: [`${OFFRE.introuvable} dans les sources.`] };
 
 	let slug = currentSlug ?? '';
 	if (!currentSlug) {
 		slug = (input.slug.trim() || slugify(input.title)).slice(0, SLUG_MAX).replace(/-+$/, '');
 		if (!SLUG.test(slug)) errors.push('Adresse invalide : minuscules, chiffres et tirets seulement (ex. atelier-photo).');
 		else if (RESERVED_SLUGS.has(slug)) errors.push(`L'adresse « ${slug} » est réservée : choisissez-en une autre.`);
-		else if (await readSourceFile(slug)) errors.push(`Une activité utilise déjà l'adresse « ${slug} ».`);
+		else if (await readSourceFile(slug)) errors.push(`${SERVICES ? 'Un service' : 'Une activité'} utilise déjà l'adresse « ${slug} ».`);
 	}
 	const prepares = await preparerBlocs(input.blocs ?? {}, input.photos ?? {}, currentSlug ? join(activitesSourceDir(), currentSlug) : null);
 	errors.push(...prepares.errors);
@@ -268,13 +291,13 @@ export async function saveActivity(input: ActivityInput, currentSlug: string | n
 		if (err instanceof BlocPhotoError) return { errors: [BLOC_PHOTO_ERREUR] };
 		throw err;
 	}
-	return { slug, title: input.title.trim(), href: hrefOf(input.category, slug), applied, errors: [] };
+	return { slug, title: input.title.trim(), href: ficheHref(input.category, slug), applied, errors: [] };
 }
 
 /** Supprime une fiche (dossier entier, photo comprise). */
 export async function deleteActivity(slug: string): Promise<ActivityResult> {
 	const current = await readActivitySource(slug);
-	if (!current) return { errors: ['Activité introuvable dans les sources (déjà supprimée ?).'] };
+	if (!current) return { errors: [`${OFFRE.introuvable} dans les sources (${SERVICES ? 'déjà supprimé' : 'déjà supprimée'} ?).`] };
 	const applied = await activitiesTransaction((root) => rm(join(root, slug), { recursive: true, force: true }));
 	return { slug, title: current.title || slug, applied, errors: [] };
 }
@@ -293,7 +316,7 @@ export async function activityOrderChanges(levels: Record<string, string[]>): Pr
 	const changes: OrderChange[] = [];
 	for (const [category, slugs] of Object.entries(levels)) {
 		const expected = sources.filter((s) => s.category === category).map((s) => s.slug);
-		if (!categories.some((c) => c.slug === category)) return { changes: [], errors: [`Catégorie inconnue : ${category}.`] };
+		if (!(SERVICES && category === '') && !categories.some((c) => c.slug === category)) return { changes: [], errors: [`Catégorie inconnue : ${category}.`] };
 		if (slugs.length !== expected.length || new Set(slugs).size !== slugs.length || slugs.some((s) => !expected.includes(s))) {
 			return { changes: [], errors: ['La liste a changé entre-temps : rechargez le module puis recommencez.'] };
 		}
@@ -328,6 +351,11 @@ export function readActivityInput(raw: unknown): ActivityInput {
 		inscription: r.inscription !== false,
 		activiteGrist: Array.isArray(r.activiteGrist) ? r.activiteGrist.map(String) : [],
 		typeGrist: text('typeGrist'),
+		tarif: text('tarif'),
+		prix: lirePrix(r.prix),
+		unite: text('unite'),
+		duree: text('duree'),
+		devis: r.devis !== false,
 		imageCredit: text('imageCredit'),
 		body: text('body').replace(/\r\n?/g, '\n'),
 		blocs: r.blocs && typeof r.blocs === 'object' && !Array.isArray(r.blocs) ? (r.blocs as Record<string, unknown>) : {},

@@ -7,7 +7,7 @@
  * tout à l'enregistrement.
  */
 import { parse as parseYaml, stringify } from 'yaml';
-import { CONTENT_KEY, type ContentKind } from './content-import';
+import { CONTENT_KEY, contentKindWord, type ContentKind } from './content-import';
 
 /** Même limite que le texte côté serveur. */
 export const MARKDOWN_FILE_MAX = 200 * 1024;
@@ -16,7 +16,7 @@ const empty = (v: unknown) => v === undefined || v === null || v === '' || (Arra
 
 /** `---` + `contenu: <type>` + en-tête (valeurs vides retirées) + `---` + texte. */
 export function buildMarkdownFile(kind: ContentKind, frontmatter: Record<string, unknown>, body: string): string {
-	const data = Object.fromEntries(Object.entries({ [CONTENT_KEY]: kind, ...frontmatter }).filter(([, v]) => !empty(v)));
+	const data = Object.fromEntries(Object.entries({ [CONTENT_KEY]: contentKindWord(kind), ...frontmatter }).filter(([, v]) => !empty(v)));
 	return `---\n${stringify(data, { lineWidth: 0 })}---\n\n${body.trim()}\n`;
 }
 

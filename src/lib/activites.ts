@@ -1,12 +1,16 @@
 /**
- * Fiches d'activité : collection `activites` (`src/content.config.ts`), un
+ * Fiches d'activité ou de service (`src/lib/offre.ts`) : collection `activites` (`src/content.config.ts`), un
  * dossier par fiche dans `src/content/activites/`. Résolu au build.
  */
 
 import { getCollection, type CollectionEntry } from 'astro:content';
 import { association } from './association';
+import { categories, type Category } from './categories';
 import { decouperBlocs, type BlocPart } from './bloc-parts';
 import type { Heading } from './headings';
+import { ficheHref, SERVICES } from './offre';
+import { getSitePagesState } from './site-pages-content';
+import { tarifTexte } from './tarif';
 import { estimateReadingTime } from './reading-time';
 import { applyPageVariables } from './page-variables';
 import { sanitizeNewsHtml } from './sanitize-news';
@@ -15,6 +19,7 @@ export type ActivityEntry = CollectionEntry<'activites'>;
 
 export interface Activity {
 	slug: string;
+	/** Vide = sans catégorie (services seulement). */
 	category: string;
 	href: string;
 	title: string;
@@ -31,6 +36,13 @@ export interface Activity {
 	 * ni l'autre : le titre de la fiche.
 	 */
 	inscriptionHref: string;
+	/** Services : `prix` et `unite` repris tels quels dans une demande de devis, `tarif` prêt à afficher (vide = aucun). */
+	tarif: string;
+	prix?: number;
+	unite: string;
+	duree: string;
+	/** Services : `false` masque le bouton « Demander un devis ». */
+	devis: boolean;
 	order: number;
 	readingTime: number;
 	/** Entrée brute de la collection (pour `render()` sur la page de détail). */
@@ -50,13 +62,18 @@ function toActivity(entry: ActivityEntry): Activity {
 	const { data } = entry;
 	return {
 		slug: entry.id,
-		category: data.category,
-		href: `/activites/${data.category}/${entry.id}`,
+		category: data.category ?? '',
+		href: ficheHref(data.category ?? '', entry.id),
 		title: data.title,
 		excerpt: data.excerpt,
 		level: data.level,
 		inscription: data.inscription,
 		inscriptionHref: inscriptionHref(data),
+		tarif: SERVICES ? tarifTexte(data) : '',
+		prix: data.prix,
+		unite: data.unite ?? '',
+		duree: SERVICES ? (data.duree ?? '') : '',
+		devis: data.devis,
 		image: data.cover,
 		imageCredit: data.imageCredit || `Photo : ${association.name}`,
 		order: data.order,
@@ -65,14 +82,27 @@ function toActivity(entry: ActivityEntry): Activity {
 	};
 }
 
-/** Activités publiées (`isPublish` ≠ false), par `order` croissant. */
+/**
+ * Activités publiées (`isPublish` ≠ false), par `order` croissant. Services :
+ * aucun si la page « Services » est désactivée (leurs adresses n'existent
+ * pas, cf. `src/integrations/services.ts`).
+ */
 export async function getAllActivities(): Promise<Activity[]> {
+	if (SERVICES && !(await getSitePagesState()).some((p) => p.id === 'activites' && p.active)) return [];
 	const entries = await getCollection('activites', ({ data }) => data.isPublish);
 	return entries.map(toActivity).sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug));
 }
 
 export async function getActivitiesByCategory(categorySlug: string): Promise<Activity[]> {
 	return (await getAllActivities()).filter((activity) => activity.category === categorySlug);
+}
+
+/** Services dans l'ordre du site : une entrée par catégorie qui en a, puis ceux sans catégorie (`null`). */
+export async function getServicesParCategorie(): Promise<{ category: Category | null; services: Activity[] }[]> {
+	const services = await getAllActivities();
+	return [...categories, null]
+		.map((category) => ({ category, services: services.filter((s) => s.category === (category?.slug ?? '')) }))
+		.filter((g) => g.services.length > 0);
 }
 
 /**

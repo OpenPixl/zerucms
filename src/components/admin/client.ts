@@ -93,6 +93,13 @@ export interface ActivityInput {
 	inscription: boolean;
 	activiteGrist: string[];
 	typeGrist: string;
+	/** Services d'une entreprise (`src/lib/tarif.ts`). Prix envoyé tel que saisi (« 45,50 »), lu par le serveur. */
+	tarif: string;
+	prix: number | string | null;
+	unite: string;
+	duree: string;
+	/** Bouton « Demander un devis ». */
+	devis: boolean;
 	imageCredit: string;
 	body: string;
 	/** Blocs placés dans le texte (`[[bloc:<id>]]`). */
@@ -477,6 +484,31 @@ export const emailApi = {
 	tester: (a: string) => request<{ ok: true }>('POST', '/api/admin/email', { action: 'test', a }),
 };
 
+/** Serveur et documents Grist (module « Site », onglet Grist, bureau) : cf. src/pages/api/admin/grist.ts. */
+export interface GristEtat {
+	url: string;
+	urlFixe: boolean;
+	cle: boolean;
+	cleFixe: boolean;
+	documents: { id: string; label: string; description: string; suite: string; rattache: boolean; fixe: boolean; lien: string; actif: boolean }[];
+}
+export interface GristVerification {
+	tables: string[];
+	colonnes: string[];
+	types: { colonne: string; attendu: string; trouve: string }[];
+}
+const gristPost = <T = { etat: GristEtat }>(corps: Record<string, unknown>) => request<T>('POST', '/api/admin/grist', corps);
+export const gristApi = {
+	charger: () => request<{ etat: GristEtat }>('GET', '/api/admin/grist'),
+	serveur: (url: string, cle: string) => gristPost({ action: 'serveur', url, cle }),
+	espaces: (document: string) => gristPost<{ espaces: { id: number; label: string }[] }>({ action: 'espaces', document }),
+	creer: (document: string, espace: number, nom: string) => gristPost({ action: 'creer', document, espace, nom }),
+	rattacher: (document: string, adresse: string) => gristPost({ action: 'rattacher', document, adresse }),
+	detacher: (document: string) => gristPost({ action: 'detacher', document }),
+	verifier: (document: string) => gristPost<{ verification: GristVerification }>({ action: 'verifier', document }),
+	completer: (document: string) => gristPost<{ verification: GristVerification }>({ action: 'completer', document }),
+};
+
 /** Extensions installées (module « Extensions », super admin) : cf. src/pages/api/admin/extensions.ts. */
 export const extensionsApi = {
 	list: () =>
@@ -592,6 +624,8 @@ export const activitiesApi = {
 		request<{
 			activities: ActivityItem[];
 			categories: ActivityCategory[];
+			/** Faux = page « Services » désactivée : fiches absentes du site. */
+			pageActive: boolean;
 			status: PublishStatus;
 			availability: { ok: boolean; reason?: string };
 		}>('GET', '/api/admin/activites'),

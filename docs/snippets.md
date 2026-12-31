@@ -63,6 +63,21 @@ activiteGrist:
   - "Initiation Jeudi 16h30"
 ```
 
+### Frontmatter d'un service (auto-entrepreneur)
+
+```yaml
+---
+title: "Accompagnement individuel"
+excerpt: "Une séance personnalisée, chez vous ou à distance."
+tarif: "a-partir"   # fixe | a-partir | devis
+prix: 40
+unite: "heure"
+duree: "1 h à 2 h"
+---
+```
+
+Détail : [activites.md](activites.md#services-auto-entrepreneur).
+
 ### Frontmatter d'une page de contenu
 
 `src/content/pages/<slug>/index.md` → URL `/<slug>`. Détail :

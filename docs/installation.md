@@ -101,7 +101,10 @@ l'écrire. `data/` est le volume des données : il survit aux mises à jour.
 
 - Une variable déjà présente dans le `.env` est affichée « déjà définie »
   dans l'assistant, ni demandée ni écrite.
-- Les secrets ne se saisissent **qu'à l'installation**. Ensuite, pour en
+- **Grist** (serveur, clé, document) se change ensuite dans **Paramètres → Site →
+  Grist** ([grist.md](grist.md)) ; identifiant du document laissé vide à
+  l'installation = le site le crée là.
+- Les autres secrets ne se saisissent **qu'à l'installation**. Ensuite, pour en
   changer un : l'écrire dans le `.env` (qui l'emporte) puis redémarrer ;
   ou modifier `secrets.env` sur le serveur.
 - Ils ne sont **jamais** dans les sauvegardes (comme le `.env`) : à garder à

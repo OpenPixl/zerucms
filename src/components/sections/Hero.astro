@@ -70,7 +70,7 @@ const overlayClass = {
 		</h1>
 		<!-- `**gras**` / `*italique*` de l'accroche (texte échappé, src/lib/inline-markdown.ts). -->
 		<p
-			class={`mx-auto mt-6 max-w-2xl font-light [&_strong]:font-semibold ${isDark ? 'text-white/90 [&_strong]:text-white' : 'text-gray-600 [&_strong]:text-gray-900'}`}
+			class={`mx-auto mt-6 max-w-6xl font-light [&_strong]:font-semibold ${isDark ? 'text-white/90 [&_strong]:text-white' : 'text-gray-600 [&_strong]:text-gray-900'}`}
 			set:html={inlineMarkdownHtml(description)}
 		/>
 		<div class="mt-8 flex flex-wrap items-center justify-center gap-4">

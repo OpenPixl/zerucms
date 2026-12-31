@@ -16,7 +16,9 @@
  *    Admin) : message libre, pas de progression ; les membres connectés
  *    (cookie indicateur `numerik_connecte`) voient le site normalement, la
  *    page propose un formulaire de connexion ; survit aux redémarrages,
- *    levée depuis le module. Ce n'est pas une protection : le contenu reste
+ *    levée depuis le module seulement : une mise à jour, une restauration ou
+ *    un changement d'adresse la met de côté (`horsLigne`) et la remet à la fin,
+ *    réussie ou non. Ce n'est pas une protection : le contenu reste
  *    public, seul l'affichage est suspendu.
  *
  * Site neuf sans aucun compte : la même porte sert l'écran « Bienvenue »
@@ -35,7 +37,7 @@ import { aucunCompte, pageBienvenue } from './bienvenue.mjs';
 
 /**
  * @typedef {{ etat: 'en-cours' | 'redemarrage', motif: string, etape: string, progression: number, debut: string,
- *   nature?: 'restauration' | 'installation' | 'mise-a-jour' | 'preparation', manuel?: boolean, message?: string, par?: string }} Maintenance
+ *   nature?: 'restauration' | 'installation' | 'mise-a-jour' | 'preparation', manuel?: boolean, message?: string, par?: string, horsLigne?: Maintenance }} Maintenance
  */
 
 export const ROUTE_ETAT = '/__maintenance';
@@ -66,9 +68,12 @@ function ecrireMaintenance(dataDir, etat) {
 /**
  * Met le site en maintenance pendant une reconstruction (barre de
  * progression) ; `nature` complète la phrase « Le site est en cours de … ».
+ * Site déjà mis hors ligne à la main : état gardé, remis par `fermerMaintenance`.
  */
 export function ouvrirMaintenance(dataDir, motif, etape = 'Préparation…', nature = 'restauration') {
-	ecrireMaintenance(dataDir, { etat: 'en-cours', motif, nature, etape, progression: 2, debut: new Date().toISOString() });
+	const m = lireMaintenance(dataDir);
+	const horsLigne = m?.manuel ? m : m?.horsLigne;
+	ecrireMaintenance(dataDir, { etat: 'en-cours', motif, nature, etape, progression: 2, debut: new Date().toISOString(), ...(horsLigne ? { horsLigne } : {}) });
 }
 
 /** Maintenance décidée depuis l'Espace Admin : message libre, membres connectés admis. */
@@ -97,9 +102,11 @@ export function avancerMaintenance(dataDir, { etape, progression, etat } = {}) {
 	});
 }
 
-/** Rouvre le site. */
+/** Fin de la maintenance en cours : le site rouvre, ou redevient hors ligne s'il l'était avant elle. */
 export function fermerMaintenance(dataDir) {
-	rmSync(fichierMaintenance(dataDir), { force: true });
+	const horsLigne = lireMaintenance(dataDir)?.horsLigne;
+	if (horsLigne) ecrireMaintenance(dataDir, horsLigne);
+	else rmSync(fichierMaintenance(dataDir), { force: true });
 }
 
 /** Nom de l'association, relu à chaque affichage (le contenu change pendant une restauration). */
@@ -195,7 +202,8 @@ export function pageMaintenance({ nom = '', etat, apercu = false } = {}) {
 			const r = await fetch('${ROUTE_ETAT}', { cache: 'no-store' });
 			if (r.ok) {
 				const m = await r.json();
-				if (m.etat === 'aucune') { montrer(100, 'Terminé : chargement du site…'); setTimeout(() => location.reload(), 800); return; }
+				// Terminé : site rouvert, ou de nouveau hors ligne (maintenance manuelle).
+				if (m.etat === 'aucune' || Boolean(m.manuel) !== manuel) { montrer(100, 'Terminé : chargement du site…'); setTimeout(() => location.reload(), 800); return; }
 				if (!manuel) montrer(m.progression, m.etape);
 			} else montrer(vu, 'Redémarrage du serveur…');
 		} catch { montrer(vu, 'Redémarrage du serveur…'); }

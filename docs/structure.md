@@ -16,9 +16,10 @@ structure: entreprise   # absent = association
 | --- | --- | --- |
 | **Plugins proposés** | Adhésion et activités, Inscription aux activités, Prise de rendez-vous | Devis et facturation, Prise de rendez-vous |
 | **Module de l'Espace Admin** | « Association » | « Entreprise » |
+| **Ce que le site présente** | **Activités** (`/activites`) : catégories obligatoires, niveau, inscription, planning | **Services** (`/services`) : catégories facultatives, tarif, durée, « Demander un devis » (cf. [activites.md](activites.md#services-auto-entrepreneur)) |
 | **Identité** | Nom de l'association, adresse du siège | Nom commercial, adresse |
 | **Mentions légales** | Numéro RNA, SIRET, président·e, responsable de la publication et sa fonction | SIRET, entrepreneur·e (prénom et nom), responsable de la publication ; page « Mentions légales » d'entreprise individuelle (« EI ») |
-| **Contenu d'exemple** | Actualité, deux activités, pages « Qui sommes-nous ? » (menu « Association »), statuts, règlement intérieur, annonce, partenaire | Actualité, pages « À propos » et « Prestations », accueil adapté (« Mes prestations », « Demander un devis »), annonce, logo « Mon entreprise » ; page Activités désactivée |
+| **Contenu d'exemple** | Actualité, deux activités, pages « Qui sommes-nous ? » (menu « Association »), statuts, règlement intérieur, annonce, partenaire | Actualité, trois services, page « À propos », accueil adapté (« Mes services », « Demander un devis »), annonce, logo « Mon entreprise » |
 
 Un plugin non proposé au type du site est **inactif** même si
 `reglages.yaml` le dit actif, et n'apparaît ni dans l'assistant ni dans le
@@ -43,8 +44,8 @@ démonstration d'association (`src/modeles/association/`). Si l'assistant choisi
 
 « Partir d'un site vide » ne pose que le **socle** :
 `association.yaml`, `images/logo.svg`, `pages/mentions-legales/`,
-`pages/_pages-site.md` (accueil, page Activités désactivée) et
-`partenaires.yaml` (liste vide) ; les autres exemples sont retirés.
+`pages/_pages-site.md` (accueil), `activites/_categories.yaml`
+(aucune catégorie) et `partenaires.yaml` (liste vide) ; les autres exemples sont retirés.
 
 Le pied de page n'affiche que les pages légales qui existent (mentions
 légales, statuts, règlement intérieur).
@@ -66,6 +67,8 @@ Pas prévu depuis l'Espace Admin. À la main, sur le serveur :
 - `src/lib/structure.ts` : `STRUCTURES`, `estStructure()`, `VOCABULAIRE` /
   `vocabulaire(s)` (libellés : titre, « de l'… », numéro légal,
   responsable). Module pur, utilisable dans le navigateur.
+- `src/lib/offre.ts` : `SERVICES`, `OFFRE`, `ficheHref()`, `categorieHref()` :
+  activités ou services.
 - `src/config/site.ts` : `structure` dans le schéma de `reglages.yaml`,
   `site.structure`.
 - Catalogue des plugins (`src/plugins/catalogue.ts`) : `structures` (types à

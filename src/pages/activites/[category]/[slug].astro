@@ -8,12 +8,14 @@ import PageHeader from '../../../components/sections/PageHeader.astro';
 import ContenuBlocs from '../../../components/blocs/ContenuBlocs.astro';
 import { getActivitiesByCategory, renderActivity } from '../../../lib/activites';
 import { categories, getCategory } from '../../../lib/categories';
+import { SERVICES } from '../../../lib/offre';
 import { association } from '../../../lib/association';
 import { lienInscription } from '../../../plugins/activites';
 
 export async function getStaticPaths() {
 	const perCategory = await Promise.all(
-		categories.map(async (cat) => ({ cat, activities: await getActivitiesByCategory(cat.slug) })),
+		// Entreprise : fiches de services sur /services/<slug> (src/services/pages/).
+		(SERVICES ? [] : categories).map(async (cat) => ({ cat, activities: await getActivitiesByCategory(cat.slug) })),
 	);
 	return perCategory.flatMap(({ cat, activities }) => {
 		return activities.map((activity, index) => ({

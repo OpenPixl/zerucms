@@ -1,0 +1,16 @@
+---
+/** Bandeau fixe en bas de l'aperçu d'un brouillon (`src/pages/espace-benevoles/apercu/`). */
+interface Props {
+	/** Des modifications enregistrées sans publier ne figurent pas encore dans l'aperçu. */
+	enAttente: boolean;
+}
+const { enAttente } = Astro.props;
+---
+
+<div class="pointer-events-none fixed inset-x-0 bottom-4 z-30 flex justify-center px-4">
+	<p class="pointer-events-auto max-w-xl rounded-xl border border-amber-200 bg-amber-50 px-4 py-2.5 text-sm text-amber-900 shadow-lg" role="status">
+		<i class="fa-solid fa-eye mr-1.5" aria-hidden="true"></i>
+		<strong class="font-semibold">Aperçu du brouillon</strong> : visible seulement par les personnes connectées.
+		{enAttente && <span class="block text-xs">Des modifications enregistrées sans publier n'apparaissent pas encore ici.</span>}
+	</p>
+</div>

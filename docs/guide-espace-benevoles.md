@@ -148,8 +148,8 @@ du site »** s'ouvre :
    devis et facturation pour un auto-entrepreneur, rendez-vous pour les
    deux), du vocabulaire de l'Espace Admin (module « Association » ou
    « Entreprise »), des mentions légales (RNA et président·e, ou SIRET et
-   entrepreneur individuel « EI ») et du contenu d'exemple (pages « À
-   propos » et « Prestations », accueil adapté, page Activités désactivée).
+   entrepreneur individuel « EI ») et du contenu d'exemple (trois
+   services, page « À propos », accueil adapté).
 1. **Compte** : le compte administrateur (bureau) de l'association. Un mot
    de passe provisoire est proposé : notez-le et transmettez-le, il sera
    changé à la première connexion.
@@ -619,7 +619,12 @@ blocs :
 **Préparer une page sans l'afficher** : décochez **Publiée** dans le
 formulaire (onglet Informations) avant d'enregistrer. La page porte la mention
 « brouillon » dans la liste et reste absente du site. Quand elle est prête,
-cliquez sur **Publier** dans sa ligne ; l'icône œil barré d'une page en ligne
+cliquez sur **Publier** dans sa ligne. L'icône **œil** d'un brouillon ouvre son
+**aperçu**, mis en page comme sur le site : toute personne connectée peut le
+voir (vous pouvez envoyer l'adresse à un·e collègue qui a un compte), personne
+d'autre. L'aperçu montre la page après « Enregistrer et publier » (elle reste en
+brouillon) ; avec « Enregistrer sans publier », il attend la prochaine
+publication. L'icône œil barré d'une page en ligne
 fait l'inverse (**Retirer du site**, rien n'est supprimé). « Plus tard »
 regroupe le changement avec les autres modifications à publier.
 
@@ -827,6 +832,21 @@ d'inscription en présélectionnant les activités Grist correspondantes :
   d'inscription est fermé.
 
 Détail : [inscription.md](inscription.md#présélection).
+
+#### Services d'un auto-entrepreneur
+
+Le module s'appelle **« Services »** et fonctionne de la même façon, avec ces
+différences :
+
+- **Tarif** : prix fixe, « à partir de » ou « sur devis », avec une unité
+  (heure, jour, forfait…) et une durée facultatives. La ligne « Affiché »
+  montre le résultat.
+- **Catégories facultatives** : elles regroupent les services sous un titre
+  dans la page Services. Changer un service de catégorie ne change pas son
+  adresse.
+- **« Demander un devis »** remplace « S'inscrire » : il ouvre la demande de
+  devis avec le service déjà coché, ou la page Contact si le plugin « Devis
+  et facturation » n'est pas actif.
 
 #### Annoncer une activité (onglet « Partage »)
 
@@ -1071,7 +1091,7 @@ données dans un document Grist dont le schéma est décrit dans
 
 - **Devis** : les demandes reçues par la page publique « Demander un
   devis » arrivent en tête (statut « Demande », message du client).
-  Compléter le client, les lignes (prestations du catalogue Grist ou lignes
+  Compléter le client, les lignes (services du site, lignes réservées aux devis ou lignes
   libres), le statut, puis **Enregistrer** : le devis reçoit son numéro
   (`D-2026-001`). **PDF** pour l'envoyer ; **Créer la facture** quand il
   est accepté.
@@ -1086,6 +1106,14 @@ données dans un document Grist dont le schéma est décrit dans
 En tête du module : demandes à traiter et montant des factures émises non
 encore payées ; une échéance dépassée est signalée en rouge.
 
+### Relier le site à Grist (bureau)
+
+**Paramètres ▾** → module **Site** → onglet **Grist** : saisir l'adresse du
+serveur et la clé d'API, puis **Créer le document** (adhésions et activités, ou
+devis et facturation) ou **Utiliser un document existant**. **Vérifier le
+document** dit s'il manque une table ou une colonne et propose de l'ajouter ;
+rien d'autre n'est modifié. Détail : [grist.md](grist.md).
+
 ### Mode maintenance (bureau)
 
 **Paramètres ▾** → module **Site** → onglet **Maintenance** :
@@ -1097,13 +1125,13 @@ encore payées ; une échéance dépassée est signalée en rouge.
 - Vous, **connecté·e**, continuez de voir et modifier le site normalement
   (pastille rouge **Maintenance** dans la barre). Un membre non connecté
   peut se connecter depuis la page de maintenance (lien **Espace Admin**).
-- La maintenance reste en place après une publication ou un redémarrage du
-  serveur : **Remettre le site en ligne** pour la lever. **Enregistrer le
+- La maintenance reste en place après une publication, une mise à jour, une
+  restauration, un changement d'adresse ou un redémarrage du serveur : **Remettre le site en ligne** pour la lever. **Enregistrer le
   message** change le texte sans la lever.
 - Pendant une **restauration** de sauvegarde, le module affiche sa
   progression ; la maintenance prend fin avec elle (**Lever la maintenance
-  quand même** : seulement pour une restauration bloquée). Une restauration
-  lancée pendant une maintenance manuelle la lève à sa fin.
+  quand même** : seulement pour une restauration bloquée). Un site qui était
+  hors ligne avant le reste après.
 
 Ce n'est pas une protection : le contenu reste public (qui connaît le
 mécanisme peut passer) ; seul l'affichage est suspendu.
