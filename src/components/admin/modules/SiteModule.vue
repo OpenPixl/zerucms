@@ -92,7 +92,11 @@ function activer() {
 		manuelle.value ? 'Message enregistré.' : 'Le site est en maintenance. Vous, connecté·e, continuez de le voir normalement.',
 	);
 }
-const lever = () => act(() => maintenanceApi.lever(restauration.value), 'Le site est de nouveau en ligne pour tout le monde.');
+const lever = async () => {
+	await act(() => maintenanceApi.lever(restauration.value), 'Le site est de nouveau en ligne pour tout le monde.');
+	// Opération bloquée levée sur un site déjà hors ligne : il le reste.
+	if (notice.value && manuelle.value) notice.value = 'Opération levée. Le site reste hors ligne, comme avant elle.';
+};
 
 onMounted(charger);
 

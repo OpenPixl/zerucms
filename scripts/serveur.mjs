@@ -202,12 +202,12 @@ log('site prêt.');
 process.send?.('pret');
 // Fin du redémarrage qui suit une restauration ou de la préparation (ou reste
 // d'un serveur arrêté en cours de route). Une maintenance manuelle (Espace
-// Admin) est gardée.
+// Admin) est gardée, ou remise si l'opération l'avait mise de côté.
 const maintenance = lireMaintenance(dataDir);
 if (maintenance?.manuel) log('site en maintenance (manuelle : à lever depuis l\'Espace Admin, module « Site »).');
 else if (maintenance) {
 	fermerMaintenance(dataDir);
-	log('mode maintenance terminé.');
+	log(lireMaintenance(dataDir) ? 'mode maintenance terminé : le site reste hors ligne, comme avant (à lever depuis le module « Site »).' : 'mode maintenance terminé.');
 }
 
 // Arrêt demandé (docker stop, update.sh, systemd, Ctrl-C) : on termine les

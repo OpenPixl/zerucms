@@ -1125,13 +1125,13 @@ rien d'autre n'est modifié. Détail : [grist.md](grist.md).
 - Vous, **connecté·e**, continuez de voir et modifier le site normalement
   (pastille rouge **Maintenance** dans la barre). Un membre non connecté
   peut se connecter depuis la page de maintenance (lien **Espace Admin**).
-- La maintenance reste en place après une publication ou un redémarrage du
-  serveur : **Remettre le site en ligne** pour la lever. **Enregistrer le
+- La maintenance reste en place après une publication, une mise à jour, une
+  restauration, un changement d'adresse ou un redémarrage du serveur : **Remettre le site en ligne** pour la lever. **Enregistrer le
   message** change le texte sans la lever.
 - Pendant une **restauration** de sauvegarde, le module affiche sa
   progression ; la maintenance prend fin avec elle (**Lever la maintenance
-  quand même** : seulement pour une restauration bloquée). Une restauration
-  lancée pendant une maintenance manuelle la lève à sa fin.
+  quand même** : seulement pour une restauration bloquée). Un site qui était
+  hors ligne avant le reste après.
 
 Ce n'est pas une protection : le contenu reste public (qui connaît le
 mécanisme peut passer) ; seul l'affichage est suspendu.

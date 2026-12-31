@@ -160,7 +160,8 @@ En ligne de commande, la même rotation : `./sauvegarde.sh "motif" --garder 5`.
   le site, qui se reconstruit avant d'écouter. Même mécanisme pour la
   **maintenance manuelle** du module « Site » (menu « Paramètres » :
   message libre, membres connectés admis, gardée au redémarrage) ; une
-  restauration la remplace et la lève à sa fin.
+  restauration, une mise à jour ou un changement d'adresse la met de côté
+  (`horsLigne` du fichier) et la remet à sa fin, réussie ou non.
 - Empreinte (`empreinte` de `sauvegarde.json`, SHA-256 des chemins et
   contenus) : sert à reconnaître un état déjà sauvegardé (archives créées à
   partir de la 0.5.6).

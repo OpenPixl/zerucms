@@ -38,7 +38,9 @@ l'adaptateur — et lève la maintenance une fois à l'écoute ; progression =
 « Paramètres »), route `/api/admin/maintenance`, `manuel: true` + message
 dans `maintenance.json`, membres connectés admis (cookie
 `numerik_connecte`), formulaire de connexion sur la page, aperçu
-`/__maintenance/apercu`, gardée au redémarrage, pastille « Maintenance »
+`/__maintenance/apercu`, gardée au redémarrage et après une mise à jour,
+restauration… (`horsLigne` : mise de côté par `ouvrirMaintenance`, remise par
+`fermerMaintenance`), pastille « Maintenance »
 de la barre (`src/components/admin/maintenance.ts`) ; en dev, porte posée
 sur le serveur Vite par `src/integrations/maintenance.ts` (le middleware ne
 voit pas les cookies des pages prérendues). Sauvegarde de
