@@ -6,6 +6,7 @@
  * Brouillon en `v-model` (`FontsDraft`), envoyé avec le reste de la charte ;
  * le serveur revalide tout (`brand-writer.ts`).
  */
+import { SERVICES } from '../../../../lib/offre';
 import { computed, ref } from 'vue';
 import {
 	FONT_FILE_MAX,
@@ -125,6 +126,11 @@ function removeAdded(key: number) {
 	for (const r of FONT_ROLES) if (added && roles[r.role] === added.nom.trim()) roles[r.role] = props.source.fonts[r.role];
 	draft.value = { ...roles, ajouts: draft.value.ajouts.filter((a) => a.key !== key) };
 }
+
+/** Phrases d'aperçu des polices. */
+const EXEMPLES: Record<string, string> = SERVICES
+	? { titres: 'Des services sur mesure, près de chez vous', texte: 'Interventions à domicile ou à distance : décrivez votre besoin, recevez un devis.' }
+	: { titres: 'Le numérique, ensemble et pour tous', texte: 'Ateliers, accompagnement et prêt de matériel : bienvenue à toutes et à tous.' };
 </script>
 
 <template>
@@ -164,7 +170,7 @@ function removeAdded(key: number) {
 						:class="r.role === 'titres' ? 'text-lg font-semibold' : 'text-sm'"
 						:style="{ fontFamily: family(draft[r.role]) }"
 					>
-						{{ r.role === 'titres' ? 'Le numérique, ensemble et pour tous' : 'Ateliers, accompagnement et prêt de matériel : bienvenue à toutes et à tous.' }}
+						{{ EXEMPLES[r.role] }}
 					</p>
 				</div>
 				<p v-if="missingWeights(r.role).length" class="text-xs text-amber-800">

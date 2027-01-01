@@ -5,6 +5,7 @@
  * src/lib/news-writer.ts) ; l'adresse et la photo restent dans le
  * formulaire. Le serveur revalide tout à l'enregistrement.
  */
+import { SERVICES } from '../../../../lib/offre';
 import type { Bloc } from '../../../../lib/blocs';
 import { lireBlocsFichier, type PhotoDeposee } from '../../blocs-fichier';
 import type { NewsFields } from '../../client';
@@ -77,7 +78,7 @@ contenu: actualite
 title: "Titre de l'actualité"
 publishAt: ${today}
 excerpt: "Résumé en une ou deux phrases, affiché sur les cartes et en page d'accueil."
-tag: "Ateliers"
+tag: "${SERVICES ? 'Réalisations' : 'Ateliers'}"
 author: ""
 # Facultatif — retirer le « # » en début de ligne pour activer :
 # isPublish: false
@@ -117,7 +118,7 @@ Du texte en **gras** ou en *italique*, et un [lien](https://exemple.org).
 
 - **Quand :** jour, horaires
 - **Où :** lieu
-- **Inscription :** téléphone ou email
+- **${SERVICES ? 'Contact' : 'Inscription'} :** téléphone ou email
 `,
 	);
 }

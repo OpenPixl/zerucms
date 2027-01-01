@@ -37,7 +37,7 @@ import { categories } from './categories';
 import type { Bloc } from './blocs';
 import { BLOC_PHOTO_ERREUR, BlocPhotoError, ecrireBlocPhotos, marqueursSansBloc, preparerBlocs } from './bloc-writer';
 import { contentTransaction, type Applied } from './content-transaction';
-import { ficheHref, OFFRE, SERVICES } from './offre';
+import { ficheHref, OFFRE, OFFRE_DOSSIER, SERVICES } from './offre';
 import { lirePrix, problemesTarif } from './tarif';
 import { checkBody, COVER_ERROR, siteRoot, slugify, writeCover, type CoverChange } from './news-writer';
 
@@ -87,8 +87,9 @@ export interface ActivitySource extends ActivityInput {
 	cover: string | null;
 }
 
+/** `src/content/activites/`, ou `src/content/services/` pour une entreprise. */
 export function activitesSourceDir(): string {
-	return join(siteRoot(), 'src', 'content', 'activites');
+	return join(siteRoot(), 'src', 'content', OFFRE_DOSSIER);
 }
 
 // --- Lecture ---------------------------------------------------------------
@@ -243,9 +244,9 @@ async function applyCover(dir: string, current: string | null, change: CoverChan
 	return cover;
 }
 
-/** Transaction sur tout `src/content/activites/` (fiches et `_categories.yaml`). */
+/** Transaction sur tout le dossier des fiches (fiches et `_categories.yaml`). */
 export function activitiesTransaction(mutate: (root: string) => Promise<void>): Promise<Applied> {
-	return contentTransaction(activitesSourceDir(), 'activites', mutate);
+	return contentTransaction(activitesSourceDir(), OFFRE_DOSSIER, mutate);
 }
 
 // --- Écriture --------------------------------------------------------------

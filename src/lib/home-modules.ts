@@ -78,7 +78,7 @@ export function sectionPhotos(module: HomeModule): string[] {
 	return def ? photosDesChamps(def, module) : [];
 }
 
-const LIEN_HELP = 'Adresse du site (/adherer) ou externe (https://…).';
+const LIEN_HELP = `Adresse du site (${SERVICES ? '/contact' : '/adherer'}) ou externe (https://…).`;
 
 /** Champ « Couleur du fond » d'une section (teintes de la charte, `src/lib/section-fonds.ts`). */
 function champFond(defaut: FondSection): HomeField {
@@ -99,20 +99,21 @@ const MODULES_DU_CMS = {
 		description: "Photo d'accueil avec grand titre, accroche et deux boutons.",
 		icon: 'fa-image',
 		fields: [
-			{ name: 'titre', label: 'Titre', type: 'text', required: true, default: 'Le numérique, ensemble et pour toutes et tous' },
-			{ name: 'mot', label: 'Mot mis en couleur', type: 'text', default: 'ensemble', help: 'Doit figurer tel quel dans le titre ; vide = aucun.' },
+			{ name: 'titre', label: 'Titre', type: 'text', required: true, default: SERVICES ? 'Des services sur mesure, près de chez vous' : 'Le numérique, ensemble et pour toutes et tous' },
+			{ name: 'mot', label: 'Mot mis en couleur', type: 'text', default: SERVICES ? 'sur mesure' : 'ensemble', help: 'Doit figurer tel quel dans le titre ; vide = aucun.' },
 			{
 				name: 'accroche',
 				label: 'Accroche',
 				type: 'textarea',
 				help: 'Mots clés en gras : **mot** ; italique : *mot*.',
-				default:
-					"{{association.nom}} accompagne les habitant·e·s, les associations et les écoles dans la découverte et l'appropriation des outils numériques.",
+				default: SERVICES
+					? '{{association.description}}'
+					: "{{association.nom}} accompagne les habitant·e·s, les associations et les écoles dans la découverte et l'appropriation des outils numériques.",
 			},
 			{ name: 'bouton1-texte', label: 'Bouton principal', type: 'text', default: SERVICES ? 'Mes services' : 'Découvrir nos activités', help: 'Vide = pas de bouton.' },
 			{ name: 'bouton1-lien', label: 'Lien du bouton principal', type: 'url', default: OFFRE_HREF, help: LIEN_HELP },
-			{ name: 'bouton2-texte', label: 'Second bouton', type: 'text', default: 'Nous rejoindre', help: 'Vide = pas de bouton.' },
-			{ name: 'bouton2-lien', label: 'Lien du second bouton', type: 'url', default: '/adherer', help: LIEN_HELP },
+			{ name: 'bouton2-texte', label: 'Second bouton', type: 'text', default: SERVICES ? 'Me contacter' : 'Nous rejoindre', help: 'Vide = pas de bouton.' },
+			{ name: 'bouton2-lien', label: 'Lien du second bouton', type: 'url', default: SERVICES ? '/contact' : '/adherer', help: LIEN_HELP },
 			{
 				name: 'voile',
 				label: 'Voile sur la photo',
@@ -140,7 +141,7 @@ const MODULES_DU_CMS = {
 				help: 'Mots clés en gras : **mot** ; italique : *mot*.',
 				default: '',
 			},
-			{ name: 'bouton1-texte', label: 'Bouton principal', type: 'text', default: 'Nous contacter', help: 'Vide = pas de bouton.' },
+			{ name: 'bouton1-texte', label: 'Bouton principal', type: 'text', default: SERVICES ? 'Me contacter' : 'Nous contacter', help: 'Vide = pas de bouton.' },
 			{ name: 'bouton1-lien', label: 'Lien du bouton principal', type: 'url', default: '/contact', help: LIEN_HELP },
 			{ name: 'bouton2-texte', label: 'Second bouton', type: 'text', default: '', help: 'Vide = pas de bouton.' },
 			{ name: 'bouton2-lien', label: 'Lien du second bouton', type: 'url', default: '', help: LIEN_HELP },
@@ -165,7 +166,7 @@ const MODULES_DU_CMS = {
 		icon: 'fa-newspaper',
 		fields: [
 			{ name: 'surtitre', label: 'Surtitre', type: 'text', default: 'Actualités' },
-			{ name: 'titre', label: 'Titre', type: 'text', required: true, default: "Les dernières actus de l'association" },
+			{ name: 'titre', label: 'Titre', type: 'text', required: true, default: SERVICES ? 'Les dernières nouvelles' : "Les dernières actus de l'association" },
 			{ name: 'lien-texte', label: 'Lien vers la page Actualités', type: 'text', default: 'Voir toutes les actualités', help: 'Vide = pas de lien.' },
 			{
 				name: 'nombre',
@@ -212,32 +213,34 @@ const MODULES_DU_CMS = {
 			},
 	appel: {
 		label: "Appel à l'action",
-		description: 'Bandeau coloré avec un titre, un texte et un bouton (ex. « Envie de nous rejoindre ? »).',
+		description: 'Bandeau coloré avec un titre, un texte et un bouton (ex. « ' + (SERVICES ? 'Un projet ? Parlons-en' : 'Envie de nous rejoindre ?') + ' »).',
 		icon: 'fa-bullhorn',
 		multiple: true,
 		fields: [
-			{ name: 'titre', label: 'Titre', type: 'text', required: true, default: 'Envie de nous rejoindre ?' },
+			{ name: 'titre', label: 'Titre', type: 'text', required: true, default: SERVICES ? 'Un projet ? Parlons-en' : 'Envie de nous rejoindre ?' },
 			{
 				name: 'texte',
 				label: 'Texte',
 				type: 'textarea',
-				default: 'Bénévoles, adhérent·e·s ou partenaires : chacun·e a sa place chez {{association.nom}}.',
+				default: SERVICES
+					? 'Décrivez votre besoin : vous recevez un devis détaillé, sans engagement.'
+					: 'Bénévoles, adhérent·e·s ou partenaires : chacun·e a sa place chez {{association.nom}}.',
 			},
-			{ name: 'bouton-texte', label: 'Bouton', type: 'text', default: "Adhérer à l'association", help: 'Vide = pas de bouton.' },
-			{ name: 'bouton-lien', label: 'Lien du bouton', type: 'url', default: '/adherer', help: LIEN_HELP },
+			{ name: 'bouton-texte', label: 'Bouton', type: 'text', default: SERVICES ? 'Demander un devis' : "Adhérer à l'association", help: 'Vide = pas de bouton.' },
+			{ name: 'bouton-lien', label: 'Lien du bouton', type: 'url', default: SERVICES ? '/contact' : '/adherer', help: LIEN_HELP },
 		],
 	},
 	partenaires: {
 		label: 'Partenaires',
-		description: "Les partenaires de l'association, en cartes.",
+		description: SERVICES ? 'Les partenaires, en cartes.' : "Les partenaires de l'association, en cartes.",
 		icon: 'fa-handshake',
 		fields: [
-			{ name: 'titre', label: 'Titre', type: 'text', required: true, default: "Les partenaires de l'association" },
+			{ name: 'titre', label: 'Titre', type: 'text', required: true, default: SERVICES ? 'Mes partenaires' : "Les partenaires de l'association" },
 			{
 				name: 'texte',
 				label: 'Texte',
 				type: 'textarea',
-				default: "{{association.nom}} agit aux côtés d'institutions et de réseaux qui soutiennent la médiation et l'inclusion numériques.",
+				default: SERVICES ? '' : "{{association.nom}} agit aux côtés d'institutions et de réseaux qui soutiennent la médiation et l'inclusion numériques.",
 			},
 		],
 	},
@@ -255,9 +258,9 @@ const MODULES_DU_CMS = {
 		multiple: true,
 		fields: [
 			{ name: 'surtitre', label: 'Surtitre', type: 'text', default: '' },
-			{ name: 'titre', label: 'Titre', type: 'text', default: 'Nos tarifs' },
+			{ name: 'titre', label: 'Titre', type: 'text', default: SERVICES ? 'Mes tarifs' : 'Nos tarifs' },
 			{ name: 'texte', label: 'Texte d’introduction', type: 'textarea', default: '' },
-			{ name: 'note', label: 'Mention sous la grille', type: 'text', default: '', help: 'Ex. « Tarifs TTC, adhésion comprise. »' },
+			{ name: 'note', label: 'Mention sous la grille', type: 'text', default: '', help: SERVICES ? 'Ex. « Déplacement compris. »' : 'Ex. « Tarifs TTC, adhésion comprise. »' },
 			champFond('gris'),
 		],
 		items: {
@@ -270,7 +273,7 @@ const MODULES_DU_CMS = {
 				{ name: 'periode', label: 'Période', type: 'text', help: 'Ex. « / an », « / séance »' },
 				{ name: 'description', label: 'Phrase de présentation', type: 'text' },
 				{ name: 'details', label: 'Ce qui est compris', type: 'markdown', help: 'Une ligne « - » par point : affichée en liste cochée.' },
-				{ name: 'bouton', label: 'Texte du bouton', type: 'text', help: 'Ex. « Je m’inscris » ; sans lien, pas de bouton.' },
+				{ name: 'bouton', label: 'Texte du bouton', type: 'text', help: `Ex. « ${SERVICES ? 'Je réserve' : 'Je m’inscris'} » ; sans lien, pas de bouton.` },
 				{ name: 'lien', label: 'Lien du bouton', type: 'url', help: LIEN_HELP },
 				{ name: 'avant', label: 'Mettre cette formule en avant', type: 'interrupteur', defaut: false },
 				{ name: 'mention', label: 'Pastille de la formule mise en avant', type: 'text', si: 'avant', help: 'Ex. « La plus choisie »' },
@@ -307,7 +310,7 @@ const MODULES_DU_CMS = {
 			fields: [
 				{ name: 'photo', label: 'Photo', type: 'photo', help: 'Facultative : sans photo, les initiales s’affichent.' },
 				{ name: 'nom', label: 'Nom', type: 'text', required: true },
-				{ name: 'role', label: 'Rôle', type: 'text', help: 'Ex. « Présidente », « Animateur numérique »' },
+				{ name: 'role', label: 'Rôle', type: 'text', help: SERVICES ? 'Ex. « Gérante », « Technicien »' : 'Ex. « Présidente », « Animateur numérique »' },
 				{ name: 'texte', label: 'Quelques mots', type: 'markdown' },
 				{ name: 'lien', label: 'Lien', type: 'url', help: 'Facultatif : adresse e-mail (mailto:…), site ou réseau social.' },
 			],
@@ -321,7 +324,7 @@ const MODULES_DU_CMS = {
 		multiple: true,
 		fields: [
 			{ name: 'surtitre', label: 'Surtitre', type: 'text', default: '' },
-			{ name: 'titre', label: 'Titre', type: 'text', default: 'Ils nous soutiennent', help: 'Vide = aucun.' },
+			{ name: 'titre', label: 'Titre', type: 'text', default: SERVICES ? 'Ils me font confiance' : 'Ils nous soutiennent', help: 'Vide = aucun.' },
 			{ name: 'texte', label: 'Texte d’introduction', type: 'textarea', default: '' },
 			{
 				name: 'vitesse',

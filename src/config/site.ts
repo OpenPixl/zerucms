@@ -177,6 +177,8 @@ export const DEFAULT_COLORS: Readonly<typeof DEFAULTS.colors> = DEFAULTS.colors;
 export type ThemeColors = typeof DEFAULTS.colors;
 /** Bouton d'action de l'en-tête du modèle (« rétablir » du module « Charte graphique », onglet En-tête). */
 export const DEFAULT_CTA: Readonly<LinkToggle> = DEFAULTS.cta;
+/** Le même pour une entreprise, sans adhésion (aussi posé par l'assistant d'installation). */
+export const DEFAULT_CTA_ENTREPRISE: Readonly<LinkToggle> = { label: 'Me contacter', href: '/contact', enabled: true };
 /** Texte du bouton d'action de l'en-tête : longueur maximale (admin). */
 export const CTA_LABEL_MAX = 30;
 /** Format accepté pour une couleur (`'#2f7fc1'` ou `'#28c'`). */

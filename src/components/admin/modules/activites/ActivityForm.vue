@@ -17,7 +17,7 @@ import { computed, defineAsyncComponent, inject, onBeforeUnmount, reactive, ref,
 import type { Bloc } from '../../../../lib/blocs';
 import BlocsEditor from '../pages/BlocsEditor.vue';
 import { fournirBlocPhotos } from '../pages/bloc-photos';
-import { ficheHref, OFFRE_HREF, SERVICES } from '../../../../lib/offre';
+import { ficheHref, OFFRE_DOSSIER, OFFRE_HREF, SERVICES } from '../../../../lib/offre';
 import { lirePrix, TARIF_LABELS, TARIFS, tarifTexte, UNITES } from '../../../../lib/tarif';
 import { outilActif } from '../../../../plugins';
 import { TYPES_ACTIVITE_INSCRIPTION } from '../../../../lib/grist-asso/choices';
@@ -172,7 +172,7 @@ async function downloadFile() {
 	try {
 		await telechargerContenu({
 			nom: slug.value || (SERVICES ? 'service' : 'activite'),
-			dossier: editing ? `activites/${editing.slug}` : null,
+			dossier: editing ? `${OFFRE_DOSSIER}/${editing.slug}` : null,
 			blocs,
 			photos: blocPhotos.api,
 			couverture: { actuelle: editing?.cover ?? null, nouvelle: coverAction.value === 'replace' ? photo.value : null, retiree: coverAction.value === 'remove' },

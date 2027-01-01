@@ -12,7 +12,9 @@
  * (`PasswordModule`, aussi utilisé seul pour un mot de passe provisoire).
  */
 import { computed, inject, onBeforeUnmount, onMounted, reactive, ref } from 'vue';
-import { ASSIGNABLE_GROUPS, AUTH_GROUPS, type AuthGroup } from '../../../lib/auth/groups';
+import { ASSIGNABLE_GROUPS, type AuthGroup } from '../../../lib/auth/groups';
+import { SERVICES } from '../../../lib/offre';
+import { GROUPES } from '../groupes';
 import { ApiError, accountsApi, authApi, type AccountView } from '../client';
 import FormHeader from '../FormHeader.vue';
 import PasswordModule from './PasswordModule.vue';
@@ -46,7 +48,7 @@ const confirmDelete = ref('');
 // sauf le sien dans « Mon compte » (groupe affiché, non modifiable).
 const groupEntries = computed(() =>
 	(props.self && form.groups.includes('superadmin') ? (['superadmin', ...ASSIGNABLE_GROUPS] as AuthGroup[]) : ASSIGNABLE_GROUPS).map(
-		(g) => [g, AUTH_GROUPS[g]] as const,
+		(g) => [g, GROUPES[g]] as const,
 	),
 );
 
@@ -199,7 +201,7 @@ onBeforeUnmount(stopCloseRequest);
 					<span class="min-w-0 flex-1">
 						<span class="block truncate text-sm font-medium text-gray-900">{{ a.fullname }}</span>
 						<span class="block truncate text-xs font-light text-gray-500">
-							{{ a.login }} · {{ a.groups.map((g) => AUTH_GROUPS[g].label).join(', ') }}
+							{{ a.login }} · {{ a.groups.map((g) => GROUPES[g].label).join(', ') }}
 						</span>
 					</span>
 					<span v-if="a.state === 'disabled'" class="rounded-full bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
@@ -274,7 +276,7 @@ onBeforeUnmount(stopCloseRequest);
 						</span>
 					</label>
 				</div>
-				<p v-if="props.self" class="mt-2 text-xs font-light text-gray-500">Seul le bureau peut changer vos groupes.</p>
+				<p v-if="props.self" class="mt-2 text-xs font-light text-gray-500">{{ SERVICES ? "Seule l'administration" : 'Seul le bureau' }} peut changer vos groupes.</p>
 			</fieldset>
 			<div v-if="view.name === 'create'">
 				<label for="acc-password" class="champ-libelle">

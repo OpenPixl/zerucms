@@ -7,7 +7,7 @@
  *
  * Lit les fichiers directement (ni collections ni `?raw` à ce stade).
  */
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import type { AstroIntegration } from 'astro';
 import { parse as parseYaml } from 'yaml';
@@ -29,6 +29,15 @@ const yaml = (texte: string): any => {
 	}
 };
 
+/** Nombre de fiches (`<dossier>/<slug>/index.md`) ; 0 si le dossier manque. */
+const fichesDe = (dossier: URL): number => {
+	try {
+		return readdirSync(dossier).filter((slug) => existsSync(new URL(`${slug}/index.md`, dossier))).length;
+	} catch {
+		return 0;
+	}
+};
+
 export default function services(): AstroIntegration {
 	return {
 		name: 'numerik:services',
@@ -37,6 +46,9 @@ export default function services(): AstroIntegration {
 				const url = (chemin: string) => new URL(chemin, config.root);
 				// `reglages.yaml` est déjà surveillé par l'intégration des plugins.
 				if (yaml(lire(url('src/content/reglages.yaml')))?.structure !== 'entreprise') return;
+				// Dossier des associations (`OFFRE_DOSSIER`, src/lib/offre.ts) : jamais lu ici, le dire plutôt que de l'ignorer.
+				const anciennes = fichesDe(url('src/content/activites/'));
+				if (anciennes) logger.warn(`${anciennes} fiche(s) ignorée(s) dans src/content/activites/ : les services d'une entreprise sont dans src/content/services/. Déplacez-y celles à garder.`);
 				const pagesSite = url('src/content/pages/_pages-site.md');
 				addWatchFile(pagesSite);
 				const entete = lire(pagesSite).match(/^---\n([\s\S]*?)\n---/)?.[1] ?? '';

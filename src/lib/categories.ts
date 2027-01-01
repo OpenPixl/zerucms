@@ -10,13 +10,13 @@
  * synchrone (utilisé par `content.config.ts`) ; fichier invalide = build en
  * échec avec un message clair.
  *
- * Entreprise (services, `src/lib/offre.ts`) : catégories facultatives, liste
+ * Entreprise (`src/content/services/_categories.yaml`, `src/lib/offre.ts`) : catégories facultatives, liste
  * vide admise et aucune par défaut ; simples groupes de la page `/services`.
  */
 
 import { z } from 'astro/zod';
 import { parse as parseYaml } from 'yaml';
-import { SERVICES } from './offre';
+import { OFFRE_DOSSIER, SERVICES } from './offre';
 
 export interface Category {
 	/** Adresse de la page de la catégorie (`/activites/<slug>`), valeur de `category:` dans les fiches. */
@@ -89,11 +89,11 @@ export function parseCategories(text: string): Category[] {
 	const result = schema.safeParse(parseYaml(text));
 	if (result.success) return result.data;
 	const details = result.error.issues.map((i) => `  - ${i.path.join('.') || '(fichier)'} : ${i.message}`).join('\n');
-	throw new Error(`src/content/activites/_categories.yaml invalide :\n${details}`);
+	throw new Error(`src/content/${OFFRE_DOSSIER}/_categories.yaml invalide :\n${details}`);
 }
 
-const files = import.meta.glob<string>('../content/activites/_categories.yaml', { eager: true, query: '?raw', import: 'default' });
-const raw = Object.values(files)[0];
+const files = import.meta.glob<string>(['../content/activites/_categories.yaml', '../content/services/_categories.yaml'], { eager: true, query: '?raw', import: 'default' });
+const raw = files[`../content/${OFFRE_DOSSIER}/_categories.yaml`];
 
 export const categories: Category[] = raw === undefined ? DEFAULT_CATEGORIES : parseCategories(raw);
 

@@ -1,7 +1,7 @@
 /**
  * Catalogue des services proposés dans les devis et factures : table Grist
  * `Services`. Deux sortes de lignes :
- *  - **service du site** (`Fiche` = adresse de la fiche, `src/content/activites/`) :
+ *  - **service du site** (`Fiche` = adresse de la fiche, `src/content/services/`) :
  *    la fiche fait référence, le site recopie ici nom, résumé, tarif, prix et
  *    unité ; fiche retirée du site = `Active` décochée, jamais supprimée ;
  *  - **réservé aux devis** (`Fiche` vide) : ligne tenue dans Grist, jamais

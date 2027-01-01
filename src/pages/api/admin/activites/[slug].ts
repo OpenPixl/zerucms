@@ -14,7 +14,7 @@ import { json, jsonError, readJson, withErrors } from '../../../../lib/auth/api'
 import { publishBlocked, publishChange } from '../../../../lib/admin-publish';
 import { readCover } from '../../../../lib/admin-cover';
 import { blocPhotoUrls } from '../../../../lib/bloc-images';
-import { OFFRE } from '../../../../lib/offre';
+import { OFFRE, OFFRE_DOSSIER } from '../../../../lib/offre';
 import { newsOfActivity } from '../../../../lib/activity-news';
 import { deleteActivity, readActivityInput, readActivitySource, saveActivity, type CoverChange } from '../../../../lib/activity-writer';
 
@@ -33,7 +33,7 @@ export const GET: APIRoute = withErrors(async ({ params }) => {
 		isPublish: n.isPublish,
 		href: `/actualites/${n.slug}`,
 	}));
-	return json({ ...source, coverUrl, actualites, blocPhotoUrls: await blocPhotoUrls(`activites/${source.slug}`, source.blocs) });
+	return json({ ...source, coverUrl, actualites, blocPhotoUrls: await blocPhotoUrls(`${OFFRE_DOSSIER}/${source.slug}`, source.blocs) });
 });
 
 export const PUT: APIRoute = withErrors(async ({ params, request, locals }) => {

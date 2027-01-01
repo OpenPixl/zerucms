@@ -18,11 +18,11 @@
  * Code serveur uniquement. Route : `src/pages/api/admin/installation.ts`.
  */
 
-import { cp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
+import { cp, readFile, readdir, rm, rmdir, stat, writeFile } from 'node:fs/promises';
 import { dirname, join, relative } from 'node:path';
 import { mkdir } from 'node:fs/promises';
 import { isMap, parseDocument, YAMLMap } from 'yaml';
-import { parseReglages } from '../config/site';
+import { DEFAULT_CTA, DEFAULT_CTA_ENTREPRISE, parseReglages } from '../config/site';
 import { PLUGIN_IDS, PLUGINS, proposePour, requis, type PluginId, type PluginInfo, type SecretPlugin } from '../plugins/catalogue';
 import { estStructure, type Structure } from './structure';
 import { FORMATS, normaliserChamp } from '../plugins/champs';
@@ -55,7 +55,7 @@ const modelesEntreprise = () => dossierModele(siteRoot(), 'entreprise');
 /** Exemples propres aux associations, retirés pour une entreprise (s'ils sont inchangés). */
 const ASSOCIATION_SEULEMENT = ['activites/', 'pages/association/', 'pages/statuts/', 'pages/reglement-interieur/'];
 /** Fichiers de `src/modeles/entreprise/` appliqués même sans exemples. */
-const SOCLE_ENTREPRISE = ['association.yaml', 'images/logo.svg', 'pages/mentions-legales/index.md', 'pages/_pages-site.md', 'partenaires.yaml', 'activites/_categories.yaml'];
+const SOCLE_ENTREPRISE = ['association.yaml', 'images/logo.svg', 'pages/mentions-legales/index.md', 'pages/_pages-site.md', 'partenaires.yaml', 'services/_categories.yaml'];
 
 /**
  * Contenu de démonstration gardé quand on retire les exemples : identité,
@@ -487,6 +487,11 @@ async function ecrirePlugins(choisis: PluginId[], structure: Structure): Promise
 		for (const id of PLUGIN_IDS) doc.setIn(['plugins', id], choisis.includes(id));
 		if (structure === 'association') doc.delete('structure');
 		else doc.set('structure', structure);
+		// Bouton de l'en-tête encore d'origine (« Adhérer ») : sans objet pour une entreprise.
+		if (structure === 'entreprise' && doc.getIn(['cta', 'href']) === DEFAULT_CTA.href && doc.getIn(['cta', 'label']) === DEFAULT_CTA.label) {
+			doc.setIn(['cta', 'label'], DEFAULT_CTA_ENTREPRISE.label);
+			doc.setIn(['cta', 'href'], DEFAULT_CTA_ENTREPRISE.href);
+		}
 		const nouveau = doc.toString({ lineWidth: 0, flowCollectionPadding: false });
 		parseReglages(nouveau);
 		await writeFile(fichier, nouveau, 'utf8');
@@ -544,7 +549,7 @@ async function appliquerEntreprise(exemples: boolean): Promise<Applied> {
 	};
 	const retires: string[] = [];
 	for (const f of await fichiersDe(modeles())) {
-		if (f === 'activites/_categories.yaml' || !ASSOCIATION_SEULEMENT.some((p) => f.startsWith(p))) continue;
+		if (!ASSOCIATION_SEULEMENT.some((p) => f.startsWith(p))) continue;
 		if (!(await identique(f, modeles()))) continue;
 		await garder(f);
 		await rm(join(contenu(), f), { force: true });
@@ -559,6 +564,8 @@ async function appliquerEntreprise(exemples: boolean): Promise<Applied> {
 		await cp(join(modelesEntreprise(), f), join(contenu(), f));
 	}
 	await elaguer(retires);
+	// Ses fiches sont dans `services/` : dossier des associations retiré s'il est vide.
+	await rmdir(join(contenu(), 'activites')).catch(() => {});
 	return {
 		restore: async () => {
 			for (const [f, data] of avant) {

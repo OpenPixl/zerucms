@@ -1,4 +1,5 @@
 ---
+import { VOC } from '../../lib/offre';
 import { getAnnonces } from '../../lib/annonces';
 
 interface Props {
@@ -22,7 +23,7 @@ const toneClass: Record<string, string> = {
 		<div
 			id="annonce-banner"
 			role="region"
-			aria-label="Annonce de l'association"
+			aria-label={`Annonce ${VOC.de}`}
 			data-interval={intervalMs}
 			class={`relative transition-colors ${toneClass.info}`}
 			hidden

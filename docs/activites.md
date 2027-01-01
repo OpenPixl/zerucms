@@ -205,7 +205,8 @@ Voir [composants.md](composants.md) pour le détail de `CategoryCard.astro` et `
 
 Avec `structure: entreprise` (cf. [structure.md](structure.md)), le même
 moteur présente des **services** : module **« Services »**, page `/services`,
-même dossier `src/content/activites/<slug>/index.md`.
+dossier à part : `src/content/services/<slug>/index.md` (catégories :
+`src/content/services/_categories.yaml`). `src/content/activites/` n'est pas lu.
 
 ```yaml
 ---
@@ -237,7 +238,7 @@ duree: "1 h à 2 h"     # facultatif, texte libre
 - **Page « Services » désactivée** (module « Pages ») : ni page ni fiches, et
   l'adresse `/services` redevient libre pour une page de contenu.
 
-Code : `src/lib/offre.ts` (vocabulaire, adresses), `src/lib/tarif.ts`
+Code : `src/lib/offre.ts` (vocabulaire, dossier, adresses), `src/lib/tarif.ts`
 (tarif), `src/lib/lien-devis.ts` (bouton), `src/services/` (pages),
 `src/integrations/services.ts` (routes, ajoutées seulement si la page est
 active).

@@ -48,7 +48,7 @@ async function submit(event: Event) {
 		rememberOpenModule('association');
 		const result = await associationApi.update(form.value, { deferred: isDeferredSubmit(event) });
 		saved.value = copy(form.value);
-		emit('published', "Informations de l'association", result);
+		emit('published', `Informations ${voc.de}`, result);
 	} catch (e) {
 		takeModuleToReopen(); // l'enregistrement a échoué : pas de réouverture au prochain chargement
 		if (e instanceof ApiError && e.status === 401) return sessionExpired();

@@ -6,6 +6,7 @@
  * cf. src/content/README.md) ; le serveur revalide tout à l'envoi
  * (src/lib/page-writer.ts).
  */
+import { SERVICES } from '../../../../lib/offre';
 import type { Bloc } from '../../../../lib/blocs';
 import { lireBlocsFichier, lireSectionsFichier, type PhotoDeposee } from '../../blocs-fichier';
 import type { HomeModule } from '../../../../lib/home-modules';
@@ -159,8 +160,8 @@ blocs:
         texte: "Texte de la carte."
   prix:
     type: tarif
-    libelle: "Adhésion annuelle"
-    montant: "20 € / an"
+    libelle: "${SERVICES ? 'Forfait demi-journée' : 'Adhésion annuelle'}"
+    montant: "${SERVICES ? '180 €' : '20 € / an'}"
   a-savoir:
     type: encart
     style: info            # info, attention ou succes
@@ -178,7 +179,7 @@ blocs:
 ---
 
 Premier paragraphe : l'essentiel en quelques phrases. Les informations de
-l'association s'insèrent avec des variables : {{association.nom}},
+${SERVICES ? "l'entreprise" : "l'association"} s'insèrent avec des variables : {{association.nom}},
 {{association.email}}, {{association.telephone}}…
 
 ## Ce que nous proposons
@@ -202,6 +203,35 @@ Du texte en **gras** ou en *italique*, et un [lien](/contact).
 Écrivez-nous à {{association.email}}.
 
 [[bloc:contact]]
+`;
+
+const FORMULE_ADHESION = `      - titre: "Adhésion"
+        prix: "20 €"
+        periode: "/ an"
+        details: |
+          - Tous les ateliers
+          - Prêt de matériel
+        bouton: "J'adhère"
+        lien: "/adherer"
+`;
+const FORMULE_SERVICE = `      - titre: "Accompagnement"
+        prix: "45 €"
+        periode: "/ heure"
+        details: |
+          - Déplacement compris
+          - Compte rendu écrit
+        bouton: "Me contacter"
+        lien: "/contact"
+`;
+const APPEL_ADHESION = `    titre: "Envie de nous rejoindre ?"
+    texte: "Bénévoles, adhérent·e·s ou partenaires : chacun·e a sa place chez {{association.nom}}."
+    bouton-texte: "Adhérer"
+    bouton-lien: "/adherer"
+`;
+const APPEL_SERVICE = `    titre: "Un projet ? Parlons-en"
+    texte: "Décrivez votre besoin : vous recevez un devis détaillé, sans engagement."
+    bouton-texte: "Demander un devis"
+    bouton-lien: "/contact"
 `;
 
 const ENRICHIE = `---
@@ -230,7 +260,7 @@ type: enrichie
 #       - { photo: "logo-region.png", nom: "Région" }
 sections:
   - type: presentation
-    surtitre: "Notre association"
+    surtitre: "${SERVICES ? 'Mon entreprise' : 'Notre association'}"
     titre: "Titre accrocheur de la page"
     accroche: "Une phrase qui donne envie, avec des **mots en gras**."
     bouton1-texte: "Nous contacter"
@@ -246,33 +276,20 @@ sections:
         prix: "Gratuit"
         description: "Pour essayer"
         details: |        # une ligne « - » par point
-          - Un atelier d'essai
-          - Accès libre aux postes
-      - titre: "Adhésion"
-        prix: "20 €"
-        periode: "/ an"
-        details: |
-          - Tous les ateliers
-          - Prêt de matériel
-        bouton: "J'adhère"
-        lien: "/adherer"
-        avant: oui         # formule mise en avant
+${SERVICES ? '          - Un premier échange\n          - Un devis détaillé' : "          - Un atelier d'essai\n          - Accès libre aux postes"}
+${SERVICES ? FORMULE_SERVICE : FORMULE_ADHESION}        avant: oui         # formule mise en avant
         mention: "La plus choisie"
   - type: equipe
     titre: "L'équipe"
     colonnes: "3"          # "2", "3" ou "4" par ligne
     items:                 # photo facultative : photo: "prenom.jpg", déposée avec ce .md
       - nom: "Prénom Nom"
-        role: "Président·e"
+        role: "${SERVICES ? 'Gérant·e' : 'Président·e'}"
         texte: "Quelques mots de présentation."
       - nom: "Prénom Nom"
-        role: "Animateur·rice"
+        role: "${SERVICES ? 'Collaborateur·rice' : 'Animateur·rice'}"
   - type: appel
-    titre: "Envie de nous rejoindre ?"
-    texte: "Bénévoles, adhérent·e·s ou partenaires : chacun·e a sa place chez {{association.nom}}."
-    bouton-texte: "Adhérer"
-    bouton-lien: "/adherer"
----
+${SERVICES ? APPEL_SERVICE : APPEL_ADHESION}---
 
 Le texte de la page, affiché à l'emplacement de la section « contenu ».
 Il peut recevoir des blocs, comme une page simple.

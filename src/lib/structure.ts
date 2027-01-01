@@ -34,6 +34,14 @@ export interface Vocabulaire {
 	numero: string;
 	/** Personne responsable (mentions légales). */
 	responsable: string;
+	/** À qui est réservé l'Espace Admin (formulaire de connexion). */
+	acces: string;
+	/** À qui s'adresser pour un mot de passe ou un droit manquant. */
+	recours: string;
+	/** Lecteurs des pages réservées : « réservée aux … ». */
+	reserveeAux: string;
+	/** Exemple de menu déroulant. */
+	exempleMenu: string;
 }
 
 export const VOCABULAIRE: Record<Structure, Vocabulaire> = {
@@ -45,6 +53,10 @@ export const VOCABULAIRE: Record<Structure, Vocabulaire> = {
 		de: "de l'association",
 		numero: 'Numéro RNA',
 		responsable: 'Président·e',
+		acces: "Réservé au bureau et aux animateur·rice·s de l'association.",
+		recours: 'un membre du bureau',
+		reserveeAux: "aux bénévoles de l'association",
+		exempleMenu: 'Association',
 	},
 	entreprise: {
 		choix: 'Auto-entrepreneur',
@@ -54,6 +66,10 @@ export const VOCABULAIRE: Record<Structure, Vocabulaire> = {
 		de: "de l'entreprise",
 		numero: 'Numéro SIRET',
 		responsable: 'Entrepreneur·e (prénom et nom)',
+		acces: "Réservé aux personnes qui gèrent le site de l'entreprise.",
+		recours: "la personne qui administre le site",
+		reserveeAux: 'aux personnes qui ont un compte sur ce site',
+		exempleMenu: 'À propos',
 	},
 };
 

@@ -36,6 +36,7 @@ import { avancerMaintenance, fermerMaintenance } from '../../scripts/maintenance
 import { RELEASES_DIR, pruneReleases, releaseStamp, swapDist } from '../../scripts/releases.mjs';
 import { dataDir } from './data-dir';
 import { logEvent, type JournalActor } from './journal';
+import { OFFRE_DOSSIER } from './offre';
 import { clearLot } from './publication-lot';
 
 export interface BuildStatus {
@@ -262,7 +263,7 @@ function pagesDesSources(): number {
 			else if (/^index\.mdx?$/.test(e.name)) n++;
 		}
 	};
-	for (const d of ['news', 'pages', 'activites', 'membres']) {
+	for (const d of ['news', 'pages', OFFRE_DOSSIER, 'membres']) {
 		try {
 			walk(join(root(), 'src', 'content', d));
 		} catch {

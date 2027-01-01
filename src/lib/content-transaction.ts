@@ -1,5 +1,5 @@
 /**
- * « Transaction » sur un dossier de `src/content/` (pages, activités) pour les
+ * « Transaction » sur un dossier de `src/content/` (pages, activités, services) pour les
  * modules de l'Espace Admin : copie de sauvegarde du dossier entier
  * (quelques fichiers), modification, puis `restore` (reconstruction du site
  * en échec) ou `purge` (nouvelle version en ligne).
@@ -23,6 +23,7 @@ export interface Applied {
 export async function contentTransaction(root: string, name: string, mutate: (root: string) => Promise<void>): Promise<Applied> {
 	await mkdir(workRoot(), { recursive: true });
 	const backup = workDir(`${name}-sauvegarde`);
+	await mkdir(root, { recursive: true }); // premier contenu de ce type
 	await cp(root, backup, { recursive: true });
 	const restore = async () => {
 		const trash = workDir(`${name}-annulees`);

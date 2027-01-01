@@ -1,6 +1,6 @@
 /**
  * Fiches d'activité ou de service (`src/lib/offre.ts`) : collection `activites` (`src/content.config.ts`), un
- * dossier par fiche dans `src/content/activites/`. Résolu au build.
+ * dossier par fiche dans `src/content/activites/` ou `src/content/services/`. Résolu au build.
  */
 
 import { getCollection, type CollectionEntry } from 'astro:content';
@@ -107,7 +107,7 @@ export async function getServicesParCategorie(): Promise<{ category: Category | 
 
 /**
  * Contenu rendu d'une fiche : HTML nettoyé découpé aux blocs (`ContenuBlocs.astro`,
- * dossier `activites/<slug>`) et titres (sommaire). Les fiches
+ * dossier `<OFFRE_DOSSIER>/<slug>`) et titres (sommaire). Les fiches
  * se modifient depuis l'Espace Admin : même nettoyage que les actualités
  * (`sanitizeNewsHtml`, HTML autorisé, code exécutable retiré).
  */

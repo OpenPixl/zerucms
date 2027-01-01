@@ -8,6 +8,7 @@
  * Activer / désactiver se fait depuis la liste.
  */
 import { computed, inject, onBeforeUnmount, reactive, ref, toRaw } from 'vue';
+import { VOC } from '../../../../lib/offre';
 import { PAGE_VARIABLES } from '../../../../lib/page-variables';
 import { SITE_PAGES, type SitePageText } from '../../../../lib/site-pages';
 import { ApiError, sitePagesApi, type SaveResult, type SitePageView } from '../../client';
@@ -167,7 +168,7 @@ const variables = Object.entries(PAGE_VARIABLES).map(([name, v]) => ({ token: `{
 		</fieldset>
 
 		<details class="text-sm">
-			<summary class="cursor-pointer text-primary">Informations de l'association utilisables dans les textes</summary>
+			<summary class="cursor-pointer text-primary">Informations {{ VOC.de }} utilisables dans les textes</summary>
 			<ul class="mt-2 space-y-1 text-xs text-gray-600">
 				<li v-for="v in variables" :key="v.token"><code class="text-gray-900">{{ v.token }}</code> — {{ v.label }}</li>
 			</ul>
