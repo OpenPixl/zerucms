@@ -12,6 +12,8 @@ export default {
 	id: 'activites',
 	// Outil « planning » : aucune route (calendrier de /activites, page du site).
 	routes: () => [
+		// Onglet « Créneaux » des fiches (module « Activités ») ; garde `redacteur` : src/middleware.ts.
+		route('/api/admin/creneaux', 'api/creneaux.ts'),
 		route('/inscription', 'pages/inscription.astro', 'inscription'),
 		...['offre', 'preinscription', 'participant-exterieur'].map((nom) => route(`/api/inscription/${nom}`, `api/${nom}.ts`, 'inscription')),
 		// Routes communes du formulaire d'inscription (retrouver l'adhérent·e, inscrire).

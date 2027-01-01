@@ -234,6 +234,12 @@ Fonctionnement technique :
   `activite: <slug>` dans son en-tête, lien gardé par `updateNews`) ; la page
   de l'actualité se termine par « Voir l'activité » + « S'inscrire »
   (`lienInscription()` de `src/plugins/activites/index.ts`, fiche publiée seulement).
+  Onglet **Créneaux** (plugin `activites`, `admin/CreneauxActivite.vue`,
+  `lib/creneau.ts` règles communes, `lib/creneaux-grist.ts`, route
+  `/api/admin/creneaux`, garde `redacteur`, journal `activite.creneau`) :
+  « Créer le créneau dans Grist » = ajoute une ligne `Activite`, jamais de
+  modification ni suppression ; colonnes calculées non écrites
+  (`listColumns()`), `Tarif_non_adherent` vide = `null` écrit (sinon Grist met 0).
   **Catégories** gérées dans le même module (`CategoryForm.vue`,
   `src/lib/category-writer.ts`, routes `/api/admin/activites/categories*`,
   ordre avec celui des fiches dans `ordre`) : fichier de l'asso

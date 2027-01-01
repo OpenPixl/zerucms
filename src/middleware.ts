@@ -56,6 +56,8 @@ const GUARDS: { prefix: string; groups: AuthGroup[]; message: string; noAdmin?: 
 	{ prefix: '/api/admin/actualites', groups: ['redacteur'], message: 'La publication des actualités est réservée aux rédacteur·rice·s.' },
 	{ prefix: '/api/admin/publication', groups: ['redacteur'], message: 'Réservé aux rédacteur·rice·s.' },
 	{ prefix: '/api/admin/activites', groups: ['redacteur'], message: 'La gestion des activités est réservée aux rédacteur·rice·s.' },
+	// Plugin activités : créneaux Grist, depuis une fiche.
+	{ prefix: '/api/admin/creneaux', groups: ['redacteur'], message: 'Les créneaux des activités sont réservés aux rédacteur·rice·s.' },
 	{ prefix: '/api/admin/annonces', groups: ['redacteur'], message: 'La gestion des annonces est réservée aux rédacteur·rice·s.' },
 	{ prefix: '/api/admin/pages', groups: ['redacteur'], message: 'La gestion des pages est réservée aux rédacteur·rice·s.' },
 	{ prefix: '/api/admin/photos-contenu', groups: ['redacteur'], message: 'Réservé aux rédacteur·rice·s.' },

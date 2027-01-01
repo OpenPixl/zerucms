@@ -25,6 +25,7 @@ const ACTIONS: Record<string, { label: string; icon: string }> = {
 	'activite.ajout': { label: SERVICES ? 'Service ajouté' : 'Activité ajoutée', icon: OFFRE.icone },
 	'activite.modification': { label: SERVICES ? 'Service modifié' : 'Activité modifiée', icon: 'fa-pen' },
 	'activite.suppression': { label: SERVICES ? 'Service supprimé' : 'Activité supprimée', icon: 'fa-trash' },
+	'activite.creneau': { label: 'Créneau créé dans Grist', icon: 'fa-calendar-plus' },
 	'activite.ordre': { label: `Ordre des ${OFFRE.pluriel} modifié`, icon: 'fa-arrows-up-down' },
 	'categorie.ajout': { label: 'Catégorie ajoutée', icon: 'fa-folder-plus' },
 	'categorie.modification': { label: 'Catégorie modifiée', icon: 'fa-pen' },

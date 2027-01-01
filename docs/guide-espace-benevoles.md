@@ -848,6 +848,26 @@ différences :
   devis avec le service déjà coché, ou la page Contact si le plugin « Devis
   et facturation » n'est pas actif.
 
+#### Créer un créneau (onglet « Créneaux »)
+
+La fiche décrit l'activité ; ses **créneaux** (jour, heures, lieu, places,
+tarif) sont dans Grist. En modification, l'onglet **Créneaux** montre ceux de
+la saison en cours et permet d'en ajouter un sans ouvrir Grist :
+
+1. Vérifier le **nom** et le **type** : un message prévient si le bouton
+   « S'inscrire » de la fiche ne retrouverait pas ce créneau.
+2. Choisir le jour et les heures (de 9 h à 20 h, par demi-heure). Avec une
+   **première séance**, le jour se remplit tout seul ; sans date, le créneau
+   a lieu chaque semaine.
+3. Indiquer le **nombre de places** : au-delà, liste d'attente.
+4. **Publier tout de suite**, ou laisser décoché et cocher « Publiée » dans
+   Grist plus tard. Pour figurer au planning, il faut aussi choisir une
+   **couleur dans le planning**.
+5. **Créer le créneau dans Grist** : effet immédiat, sans publication du site.
+
+Un créneau se modifie ou se supprime ensuite dans Grist (table *Activite*).
+L'onglet est absent si le plugin Activités est inactif.
+
 #### Annoncer une activité (onglet « Partage »)
 
 En modification, l'onglet **Partage** de la fiche propose **Créer

@@ -200,9 +200,11 @@ Changer ce réglage demande une reconstruction du site (voir
 
 ## Gérer les inscriptions (côté association)
 
-Tout se fait **dans Grist**, table `Inscription` — il n'y a pas d'écran
-d'administration côté site :
+Les inscriptions se gèrent **dans Grist**, table `Inscription` — il n'y a pas
+d'écran d'administration côté site :
 
+- **nouveau créneau** : dans Grist, ou depuis la fiche (module « Activités »,
+  onglet **Créneaux**) ;
 - **places** : régler la capacité de l'activité dans `Activite` ;
   `Places_restantes` (formule) décide de l'affichage « Complet » et du
   passage en liste d'attente ;
