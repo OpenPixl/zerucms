@@ -114,7 +114,7 @@ main reste modifiable depuis le module, et inversement.
 | Élément | Rôle |
 | :--- | :--- |
 | `src/components/admin/modules/ActivitiesModule.vue` | Liste par catégorie (vignette, pastilles brouillon / niveau / sans inscription), ordre par glisser-déposer (poignée ⠿) ou flèches ↑/↓, bandeau « Enregistrer et publier », suppression confirmée |
-| `src/components/admin/modules/activites/ActivityForm.vue` | Formulaire de création / modification (même présentation que le module « Pages ») ; en modification, onglet **Partage** : « Créer l'actualité » (publier ou non) et liste des actualités déjà créées depuis la fiche |
+| `src/components/admin/modules/activites/ActivityForm.vue` | Formulaire de création / modification (même présentation que le module « Pages ») ; en modification, onglet **Partage** : « Créer l'actualité » (publier ou non) et liste des actualités déjà créées depuis la fiche ; onglet **Créneaux** (plugin `activites`, `src/plugins/activites/admin/CreneauxActivite.vue`) |
 | `src/lib/activity-news.ts` | Actualité dédiée : fiche **enregistrée** reprise (titre, résumé, catégorie → `tag`, texte, blocs — photos copiées —, photo et crédit), datée du jour, `activite: <slug>` ; `newsOfActivity()` |
 | Blocs (`blocs:` du frontmatter) | Photos, carrousel, vidéo… comme les pages enrichies ([pages.md](pages.md)) : éditeur dans l'onglet Contenu, photos `photo_<n>.jpg` dans le dossier de la fiche (`src/lib/bloc-writer.ts`), aussi par dépôt du `.md` avec ses photos ou en `.zip` |
 | `src/components/admin/modules/activites/CategoryForm.vue` | Formulaire d'une catégorie : nom, adresse (création), icône dans une grille (`src/lib/category-icons.ts`), description |
@@ -131,6 +131,7 @@ main reste modifiable depuis le module, et inversement.
 | `POST /api/admin/activites` | Création `{ activity, cover?: { type, data } }` (`data` en base64) |
 | `GET /api/admin/activites/<slug>` | Sources de la fiche (formulaire), URL de la photo, `actualites` liées (sources, brouillons compris) |
 | `POST /api/admin/activites/<slug>/actualite` | Crée l'actualité dédiée à la fiche (`writeActivityNews`) ; journal `actualite.ajout` |
+| `GET` / `POST /api/admin/creneaux` | Créneaux Grist de la saison ; `{ creneau }` ajoute une ligne à `Activite` (plugin `activites`, garde `redacteur`, journal `activite.creneau`) |
 | `PUT /api/admin/activites/<slug>` | Modification `{ activity, cover: { action: keep\|remove\|replace, type?, data? } }` |
 | `DELETE /api/admin/activites/<slug>` | Suppression `{ confirm: <slug> }` (dossier et photo) |
 | `PUT /api/admin/activites/ordre` | `{ levels?: { <catégorie>: [slugs…] }, categories?: [slugs…] }` : nouvel ordre des fiches d'une ou plusieurs catégories et/ou des catégories, en une publication |
@@ -204,7 +205,8 @@ Voir [composants.md](composants.md) pour le détail de `CategoryCard.astro` et `
 
 Avec `structure: entreprise` (cf. [structure.md](structure.md)), le même
 moteur présente des **services** : module **« Services »**, page `/services`,
-même dossier `src/content/activites/<slug>/index.md`.
+dossier à part : `src/content/services/<slug>/index.md` (catégories :
+`src/content/services/_categories.yaml`). `src/content/activites/` n'est pas lu.
 
 ```yaml
 ---
@@ -236,7 +238,7 @@ duree: "1 h à 2 h"     # facultatif, texte libre
 - **Page « Services » désactivée** (module « Pages ») : ni page ni fiches, et
   l'adresse `/services` redevient libre pour une page de contenu.
 
-Code : `src/lib/offre.ts` (vocabulaire, adresses), `src/lib/tarif.ts`
+Code : `src/lib/offre.ts` (vocabulaire, dossier, adresses), `src/lib/tarif.ts`
 (tarif), `src/lib/lien-devis.ts` (bouton), `src/services/` (pages),
 `src/integrations/services.ts` (routes, ajoutées seulement si la page est
 active).

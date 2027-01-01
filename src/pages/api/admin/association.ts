@@ -11,6 +11,7 @@ import type { APIRoute } from 'astro';
 import { json, jsonError, readJson, withErrors } from '../../../lib/auth/api';
 import { publishBlocked, publishChange } from '../../../lib/admin-publish';
 import { readAssociationInput, readAssociationSource, saveAssociation } from '../../../lib/association-writer';
+import { VOC } from '../../../lib/offre';
 import { canPublish, readStatus } from '../../../lib/site-build';
 
 export const prerender = false;
@@ -40,7 +41,7 @@ export const PUT: APIRoute = withErrors(async ({ request, locals }) => {
 		user: locals.user!,
 		action: 'association.modification',
 		subject: result.name!,
-		label: "Informations de l'association",
+		label: `Informations ${VOC.de}`,
 		applied: result.applied,
 	});
 });

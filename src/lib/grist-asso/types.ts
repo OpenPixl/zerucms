@@ -181,7 +181,7 @@ export interface ActiviteOption {
 	id: number;
 	label: string;
 	prix: number | null;
-	/** `Tarif_non_adherent` : prix total pour un·e non-adhérent·e ; null = pas de tarif distinct. */
+	/** `Tarif_non_adherent` : prix total pour un·e non-adhérent·e ; null (vide ou 0 dans Grist) = pas de tarif distinct. */
 	prixNonAdherent: number | null;
 	/** `Adhesion_requise` : le prix adhérent·e affiché inclut l'adhésion (adhésion + `prix`). */
 	adhesionRequise: boolean;

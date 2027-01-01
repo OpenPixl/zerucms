@@ -82,8 +82,10 @@ chacun·e, pour éviter tout malentendu :
 
 Le prix qui concerne la personne est en gras, l'autre en gris : adhérent·e
 si la fiche a une adhésion en cours (`Membres.Adhesion_en_cours`),
-non-adhérent·e sinon (donc toujours pour un·e extérieur·e). Colonne vide :
-un seul prix, `Tarif`.
+non-adhérent·e sinon (donc toujours pour un·e extérieur·e). Colonne vide
+**ou à 0** : un seul prix, `Tarif`. Grist met 0 dans une ligne ajoutée sans
+remplir la colonne : 0 ne veut donc pas dire « gratuit pour les
+non-adhérent·e·s ».
 
 Le récapitulatif et le **montant dû** enregistré dans `Inscription` suivent
 la même règle : `Tarif_non_adherent` pour un·e non-adhérent·e, sinon `Tarif`
@@ -200,9 +202,11 @@ Changer ce réglage demande une reconstruction du site (voir
 
 ## Gérer les inscriptions (côté association)
 
-Tout se fait **dans Grist**, table `Inscription` — il n'y a pas d'écran
-d'administration côté site :
+Les inscriptions se gèrent **dans Grist**, table `Inscription` — il n'y a pas
+d'écran d'administration côté site :
 
+- **nouveau créneau** : dans Grist, ou depuis la fiche (module « Activités »,
+  onglet **Créneaux**) ;
 - **places** : régler la capacité de l'activité dans `Activite` ;
   `Places_restantes` (formule) décide de l'affichage « Complet » et du
   passage en liste d'attente ;

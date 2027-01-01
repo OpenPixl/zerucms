@@ -19,6 +19,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref } from 'vue';
 import { disponible } from '../../../plugins';
 import { BLOC_TYPES, blocMarker, blocMarkersIn, emptyBloc, type Bloc, type BlocType, type BlocTypeDef } from '../../../lib/blocs';
+import { VOC } from '../../../lib/offre';
 import { PAGE_VARIABLES } from '../../../lib/page-variables';
 import LinkPicker from '../LinkPicker.vue';
 import { compactInputClass } from '../context';
@@ -141,7 +142,7 @@ defineExpose({ champ, insererBloc });
 			<aside class="scrollbar-fin hidden w-72 shrink-0 space-y-6 overflow-y-auto border-r border-gray-100 bg-gray-50 px-4 py-5 text-sm md:block" @pointerdown.capture="editer" @focusin.capture="editer">
 				<section>
 					<h3 class="font-heading text-sm font-semibold text-gray-900">Informations du site</h3>
-					<p class="mt-1 text-xs font-light text-gray-500">Remplacées par la valeur réglée pour le site (module « Association »).</p>
+					<p class="mt-1 text-xs font-light text-gray-500">Remplacées par la valeur réglée pour le site (module « {{ VOC.titre }} »).</p>
 					<ul class="mt-2 space-y-0.5">
 						<li v-for="[nom, v] in variables" :key="nom">
 							<button

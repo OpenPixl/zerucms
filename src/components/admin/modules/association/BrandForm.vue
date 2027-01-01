@@ -292,7 +292,7 @@ async function submit(event: Event) {
 	if (!allValid.value) return void (error.value = 'Une couleur est mal saisie (format #2f7fc1).');
 	if (!cta.value.label.trim() || !ctaHrefValid.value) {
 		tab.value = 'en-tete';
-		return void (error.value = "Bouton de l'en-tête : texte et lien (ex. /adherer) obligatoires.");
+		return void (error.value = `Bouton de l'en-tête : texte et lien (ex. ${source.value?.ctaDefaults.href ?? '/contact'}) obligatoires.`);
 	}
 	error.value = '';
 	busy.value = true;
@@ -346,7 +346,7 @@ async function submit(event: Event) {
 const COLOR_FIELDS = [
 	{ key: 'primary', label: 'Couleur principale', help: 'liens, boutons, titres mis en avant' },
 	{ key: 'secondary', label: 'Couleur secondaire', help: 'survols, dégradé des bandeaux' },
-	{ key: 'accent', label: "Couleur d'accent", help: 'bouton « Adhérer », touches de couleur' },
+	{ key: 'accent', label: "Couleur d'accent", help: "bouton d'action de l'en-tête, touches de couleur" },
 ] as const;
 
 const headerClass = 'flex flex-wrap items-center gap-2 rounded-t-xl border-b border-gray-100 bg-gray-100 px-4 py-2.5';
@@ -411,11 +411,11 @@ onBeforeUnmount(() => {
 				<div v-else class="h-1.5 bg-gradient-to-b from-black/10 to-transparent"></div>
 				<div class="space-y-2 px-4 py-4 text-sm text-gray-700">
 					<p class="font-heading text-base font-semibold" :style="{ color: shown(colors.primary, source.colors.primary), fontFamily: fontFamily(fonts.titres) }">
-						Le numérique, ensemble
+						{{ SERVICES ? 'Des services sur mesure' : 'Le numérique, ensemble' }}
 					</p>
 					<p class="font-light">
 						Un texte avec <span class="underline" :style="{ color: shown(colors.primary, source.colors.primary) }">un lien</span> vers
-						nos ateliers.
+						{{ SERVICES ? 'mes services' : 'nos ateliers' }}.
 					</p>
 					<span
 						class="inline-block rounded-full px-4 py-1.5 text-xs font-semibold text-white"
@@ -486,7 +486,7 @@ onBeforeUnmount(() => {
 					<div>
 						<label for="cta-label" class="champ-libelle">Texte</label>
 						<input id="cta-label" v-model="cta.label" type="text" :maxlength="CTA_LABEL_MAX" :class="[inputClass, { 'champ-erreur': !cta.label.trim() }]" />
-						<p class="champ-aide">Court : il tient sur une ligne, aussi sur téléphone (ex. « Adhérer », « Prendre rendez-vous »).</p>
+						<p class="champ-aide">Court : il tient sur une ligne, aussi sur téléphone (ex. « {{ source.ctaDefaults.label }} », « Prendre rendez-vous »).</p>
 					</div>
 					<div>
 						<label for="cta-href" class="champ-libelle">Lien</label>
@@ -496,10 +496,10 @@ onBeforeUnmount(() => {
 							v-model="cta.href"
 							type="text"
 							spellcheck="false"
-							placeholder="/adherer"
+							:placeholder="source.ctaDefaults.href"
 							:class="[inputClass, 'font-mono', { 'champ-erreur': !ctaHrefValid }]"
 						/>
-						<p v-if="!ctaHrefValid" class="champ-erreur-texte">Adresse d'une page du site (ex. /adherer) ou adresse complète (https://…).</p>
+						<p v-if="!ctaHrefValid" class="champ-erreur-texte">Adresse d'une page du site (ex. {{ source.ctaDefaults.href }}) ou adresse complète (https://…).</p>
 						<p v-else-if="ctaIndisponible" class="champ-aide">
 							Cette page n'est pas active sur le site : le bouton ne s'affichera pas.
 						</p>
@@ -652,10 +652,10 @@ onBeforeUnmount(() => {
 					</div>
 					<div class="space-y-2 px-4 py-4 text-sm" :style="{ color: grisSombre(86) }">
 						<p class="font-heading text-base font-semibold" :style="{ color: valeurMarque('primary'), fontFamily: fontFamily(fonts.titres) }">
-							Le numérique, ensemble
+							{{ SERVICES ? 'Des services sur mesure' : 'Le numérique, ensemble' }}
 						</p>
 						<p class="font-light">
-							Un texte avec <span class="underline" :style="{ color: valeurMarque('primary') }">un lien</span> vers nos ateliers.
+							Un texte avec <span class="underline" :style="{ color: valeurMarque('primary') }">un lien</span> vers {{ SERVICES ? 'mes services' : 'nos ateliers' }}.
 						</p>
 						<div class="rounded-lg p-3" :style="{ backgroundColor: sombreShown('surface'), color: sombreShown('texte') }">
 							Une carte sur une surface.

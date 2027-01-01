@@ -234,6 +234,13 @@ Fonctionnement technique :
   `activite: <slug>` dans son en-tête, lien gardé par `updateNews`) ; la page
   de l'actualité se termine par « Voir l'activité » + « S'inscrire »
   (`lienInscription()` de `src/plugins/activites/index.ts`, fiche publiée seulement).
+  Onglet **Créneaux** (plugin `activites`, `admin/CreneauxActivite.vue`,
+  `lib/creneau.ts` règles communes, `lib/creneaux-grist.ts`, route
+  `/api/admin/creneaux`, garde `redacteur`, journal `activite.creneau`) :
+  « Créer le créneau dans Grist » = ajoute une ligne `Activite`, jamais de
+  modification ni suppression ; colonnes calculées non écrites
+  (`listColumns()`), `Tarif_non_adherent` vide = `null` écrit (sinon Grist met 0) ;
+  lu à 0 = non renseigné (`toActiviteOption()`).
   **Catégories** gérées dans le même module (`CategoryForm.vue`,
   `src/lib/category-writer.ts`, routes `/api/admin/activites/categories*`,
   ordre avec celui des fiches dans `ordre`) : fichier de l'asso
@@ -242,7 +249,9 @@ Fonctionnement technique :
   adresse fixée à la création, suppression d'une catégorie vide seulement,
   icônes proposées : `src/lib/category-icons.ts`.
 - **Services** (entreprise, `structure: entreprise`) : même moteur que les
-  activités (dossier `src/content/activites/`, module, routes
+  activités, **dossier à part `src/content/services/`** (`OFFRE_DOSSIER`
+  d'`offre.ts` ; chaque type ne lit que le sien ; collection Astro `activites`
+  dans les deux cas), module (mêmes routes
   `/api/admin/activites*`, page du site d'id `activites`), autre vocabulaire et
   autres adresses : `src/lib/offre.ts` (`SERVICES`, `OFFRE`, `ficheHref()`,
   `categorieHref()` — **jamais `/activites/…` en dur**). `/services/<slug>`
@@ -255,6 +264,9 @@ Fonctionnement technique :
   « Services » est active** (sinon `/services` libre pour une page de contenu,
   et `getAllActivities()` vide). Demande de devis : services du site, prix de
   la fiche (référence) ; sans service = table Grist `Services`.
+  Textes visibles et valeurs par défaut : toujours une version entreprise
+  (`SERVICES ? … : …`, `VOC` d'`offre.ts`, groupes `src/components/admin/groupes.ts`) ;
+  jamais « adhérer », « bénévoles » ou « activités » sur un site d'entreprise.
 - `src/lib/navigation.ts` — `getNavTree()` fusionne les pages du site actives et les
   pages `menu.show: true`, l'arborescence de dossiers produisant les menus
   déroulants (libellé de dropdown non cliquable, enfants seuls cliquables).

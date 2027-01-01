@@ -34,6 +34,7 @@ import type { Depot } from '../depot';
 import PageForm from './pages/PageForm.vue';
 import PageRow from './pages/PageRow.vue';
 import SitePageForm from './pages/SitePageForm.vue';
+import { VOC } from '../../../lib/offre';
 import { SITE_PAGES } from '../../../lib/site-pages';
 
 const { sessionExpired, onCloseRequest } = inject(ADMIN_CONTEXT)!;
@@ -745,7 +746,7 @@ onMounted(() => {
 	<!-- Menu déroulant : création / modification -->
 	<form v-else-if="view.name === 'dropdown'" class="space-y-4" @submit.prevent="saveDropdown">
 		<p class="text-sm font-light text-gray-600">
-			Un menu déroulant (comme « Association ») regroupe plusieurs pages sous un même titre du menu.
+			Un menu déroulant (comme « {{ VOC.exempleMenu }} ») regroupe plusieurs pages sous un même titre du menu.
 		</p>
 		<div>
 			<label for="dropdown-label" class="champ-libelle">Libellé</label>

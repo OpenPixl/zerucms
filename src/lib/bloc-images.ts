@@ -1,7 +1,7 @@
 /**
  * Photos des blocs (« Photos », « Carrousel », `src/lib/blocs.ts`) des pages,
  * actualités et activités : fichiers `photo_<n>.<ext>` rangés dans le dossier
- * du contenu (`src/content/<pages|news|activites>/<id>/`), à côté de
+ * du contenu (`src/content/<pages|news|activites|services>/<id>/`), à côté de
  * `cover.jpg`, écrits par `src/lib/bloc-writer.ts`. Retrouvés par
  * `import.meta.glob` pour passer par l'optimisation d'images d'Astro
  * (`<Image>`, `getImage`).
@@ -17,6 +17,7 @@ const fichiers = import.meta.glob<ImageMetadata>(
 		'../content/pages/**/photo_*.{jpg,jpeg,png,webp,svg}',
 		'../content/news/*/photo_*.{jpg,jpeg,png,webp,svg}',
 		'../content/activites/*/photo_*.{jpg,jpeg,png,webp,svg}',
+		'../content/services/*/photo_*.{jpg,jpeg,png,webp,svg}',
 		'../content/membres/*/photo_*.{jpg,jpeg,png,webp,svg}',
 	],
 	{ eager: true, import: 'default' },

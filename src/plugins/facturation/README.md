@@ -138,7 +138,7 @@ main avec ces tables et colonnes (identifiants exacts ; si le schéma change :
   navigateur). Franchise de TVA : montants HT = TTC, mention `tva:`.
 - **Demande en ligne** (`/devis`) : client retrouvé par email (coordonnées
   complétées, jamais effacées) ou créé ; devis « Demande » avec les
-  services cochés (fiches du site, `src/content/activites/` ; aucune = table
+  services cochés (fiches du site, `src/content/services/` ; aucune = table
   `Services`), prix lu dans la fiche, jamais dans le navigateur ; champ piège anti-robots ; 5 demandes par quart
   d'heure et par adresse IP.
 

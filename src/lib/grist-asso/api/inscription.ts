@@ -18,7 +18,7 @@ export const prerender = false;
  * Étape 3 — inscrit le membre à une activité (table Inscription).
  * `Saison` est une colonne formule → calculée par Grist. Si plus de place,
  * l'inscription est créée en « Liste d'attente ». Montant dû : `Tarif_non_adherent`
- * s'il est renseigné et que le membre n'a pas d'adhésion en cours, sinon `Tarif`.
+ * s'il est renseigné (ni vide ni 0) et que le membre n'a pas d'adhésion en cours, sinon `Tarif`.
  */
 export const POST: APIRoute = async ({ request }) => {
 	const body = await request.json().catch(() => null);

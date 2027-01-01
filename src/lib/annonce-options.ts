@@ -3,6 +3,7 @@
  * le module « Annonces ») : couleurs, icônes proposées, longueurs maximales.
  * Schéma de validation : `annonce-schema.ts`.
  */
+import { SERVICES } from './offre.ts';
 
 export const ANNONCE_TONES = ['info', 'accent', 'urgent'] as const;
 export type AnnonceToneValue = (typeof ANNONCE_TONES)[number];
@@ -27,7 +28,7 @@ export const ANNONCE_ICON = /^(?:fa-solid\s+)?fa-[a-z0-9-]+$/;
 export const ANNONCE_ICONS: { icon: string; label: string }[] = [
 	{ icon: 'fa-bullhorn', label: 'Annonce' },
 	{ icon: 'fa-calendar-days', label: 'Agenda' },
-	{ icon: 'fa-hand-holding-heart', label: 'Bénévolat' },
+	{ icon: 'fa-hand-holding-heart', label: SERVICES ? 'Remerciements' : 'Bénévolat' },
 	{ icon: 'fa-triangle-exclamation', label: 'Attention' },
 	{ icon: 'fa-circle-info', label: 'Information' },
 	{ icon: 'fa-door-closed', label: 'Fermeture' },
@@ -36,11 +37,11 @@ export const ANNONCE_ICONS: { icon: string; label: string }[] = [
 	{ icon: 'fa-gift', label: 'Cadeau' },
 	{ icon: 'fa-star', label: 'Nouveauté' },
 	{ icon: 'fa-graduation-cap', label: 'Formation' },
-	{ icon: 'fa-laptop', label: 'Atelier' },
+	{ icon: 'fa-laptop', label: SERVICES ? 'Informatique' : 'Atelier' },
 	{ icon: 'fa-envelope', label: 'Courrier' },
 	{ icon: 'fa-sun', label: 'Vacances' },
 	{ icon: 'fa-snowflake', label: 'Hiver' },
 	{ icon: 'fa-heart', label: 'Solidarité' },
-	{ icon: 'fa-id-card', label: 'Adhésion' },
+	{ icon: 'fa-id-card', label: SERVICES ? 'Carte' : 'Adhésion' },
 	{ icon: 'fa-location-dot', label: 'Lieu' },
 ];

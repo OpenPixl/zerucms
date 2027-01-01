@@ -17,6 +17,15 @@ outils:
     planning: false
 ```
 
+Onglet **« Créneaux »** des fiches (module « Activités », présent dès qu'un
+des deux outils est allumé) : créneaux de la saison et bouton **« Créer le
+créneau dans Grist »**. Le site ajoute une ligne à `Activite`, il n'en modifie
+ni n'en supprime aucune. Colonnes lues avant d'écrire : une colonne calculée
+(ex. `Saison`) est laissée à Grist, une colonne absente fait refuser la
+création. `Tarif_non_adherent` non saisi est écrit **vide** : omis, Grist
+mettrait 0. À la lecture, 0 vaut « non renseigné » (même tarif pour tout le
+monde), et l'écran refuse 0 pour une activité payante.
+
 Les fiches d'activité elles-mêmes (`src/content/activites/`, module
 « Activités ») ne dépendent pas de ce plugin.
 
@@ -34,6 +43,8 @@ plugin suit `plugins.adhesion` (`heriteDe`).
 | :--- | :--- |
 | `plugin.ts` | Manifeste : page `/inscription`, routes `/api/inscription/*` et routes communes `membre`, `inscription` (outil `inscription`) |
 | `index.ts` | Ce que le reste du site utilise : `planningActivites()`, `planningAffiche()`, `inscriptionEnLigne()`, `INSCRIPTION_HREF` |
+| `lib/creneau.ts` | Règles d'un créneau (saisie, heures, fiche ↔ créneaux), communes au navigateur et au serveur |
+| `lib/creneaux-grist.ts`, `api/creneaux.ts`, `admin/` | Onglet « Créneaux » : lecture et création dans `Activite`, route `/api/admin/creneaux` (garde `redacteur`), écran |
 | `lib/planning.ts` | Séances de la semaine lues dans `Activite` |
 | `pages/inscription.astro` | Page, formulaire entouré de `<FormGate form="inscription">` |
 | `formulaire/` | Îlot Vue `InscriptionForm.vue` (3 étapes : profil, activité, récapitulatif) et son client (`inscriptionApi`, `membresApi` commun) |

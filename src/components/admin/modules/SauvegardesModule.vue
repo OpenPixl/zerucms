@@ -8,6 +8,7 @@
  * l'état courant est sauvegardé d'abord). Serveur : `scripts/sauvegarde.mjs`
  * (aussi `./sauvegarde.sh` / `./restauration.sh` sur le serveur).
  */
+import { OFFRE } from '../../../lib/offre';
 import { computed, inject, onMounted, ref } from 'vue';
 import ConfirmIconButton from '../ConfirmIconButton.vue';
 import PublishStatus from '../PublishStatus.vue';
@@ -145,7 +146,7 @@ const taille = (n: number) => (n > 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(1)
 		@publish-lot="publishLot"
 	/>
 	<p class="mb-4 text-sm font-light text-gray-600">
-		Une sauvegarde contient tout le site (pages, actualités, activités, images, réglages) et les comptes de l'Espace Admin.
+		Une sauvegarde contient tout le site (pages, actualités, {{ OFFRE.pluriel }}, images, réglages) et les comptes de l'Espace Admin.
 		Pensez à en garder une copie sur votre ordinateur.
 	</p>
 	<p v-if="error" class="mb-4 alerte-erreur" role="alert">{{ error }}</p>

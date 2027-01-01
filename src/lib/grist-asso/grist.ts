@@ -205,6 +205,12 @@ export async function listRecords<F = Record<string, unknown>>(
 	return data.records;
 }
 
+/** Colonnes d'une table ; `calculee` = formule, que Grist refuse qu'on écrive. */
+export async function listColumns(table: string): Promise<{ id: string; label: string; calculee: boolean }[]> {
+	const { columns } = await gristFetch<{ columns: { id: string; fields: { label?: string; isFormula?: boolean; formula?: string } }[] }>(`/tables/${table}/columns`);
+	return columns.map(({ id, fields }) => ({ id, label: fields.label || id, calculee: Boolean(fields.isFormula && fields.formula) }));
+}
+
 export async function createRecord(
 	table: string,
 	fields: Record<string, unknown>,

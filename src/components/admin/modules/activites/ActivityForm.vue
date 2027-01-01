@@ -5,18 +5,19 @@
  * publique `/activites/<catégorie>/<adresse>` change si la catégorie change.
  * Onglets Informations / Contenu / Image (+ Partage en modification :
  * actualité créée depuis la fiche enregistrée, `src/lib/activity-news.ts`,
- * liste des actualités déjà créées) ; en modification, fichier `.md`
+ * liste des actualités déjà créées ; + Créneaux si le plugin activités est
+ * actif : `src/plugins/activites/admin/CreneauxActivite.vue`) ; en modification, fichier `.md`
  * à télécharger ou à recharger (`EditFileBar`, ./activity-markdown.ts) ;
  * en création, `initialFile` (« Ajouter un contenu ») pré-remplit le formulaire.
  * Entreprise : fiche de **service** (`src/lib/offre.ts`), catégorie
  * facultative, tarif / unité / durée au lieu du niveau et de l'inscription.
  * Le serveur valide tout (src/lib/activity-writer.ts) et reconstruit le site.
  */
-import { computed, inject, onBeforeUnmount, reactive, ref, toRaw } from 'vue';
+import { computed, defineAsyncComponent, inject, onBeforeUnmount, reactive, ref, toRaw, watch } from 'vue';
 import type { Bloc } from '../../../../lib/blocs';
 import BlocsEditor from '../pages/BlocsEditor.vue';
 import { fournirBlocPhotos } from '../pages/bloc-photos';
-import { ficheHref, OFFRE_HREF, SERVICES } from '../../../../lib/offre';
+import { ficheHref, OFFRE_DOSSIER, OFFRE_HREF, SERVICES } from '../../../../lib/offre';
 import { lirePrix, TARIF_LABELS, TARIFS, tarifTexte, UNITES } from '../../../../lib/tarif';
 import { outilActif } from '../../../../plugins';
 import { TYPES_ACTIVITE_INSCRIPTION } from '../../../../lib/grist-asso/choices';
@@ -114,9 +115,24 @@ const error = ref('');
 const busy = ref(false);
 /** Bouton des fiches et des actualités qui en sont tirées. */
 const boutonFiche = SERVICES ? 'Demander un devis' : "S'inscrire";
-type ActivityTab = EditTab | 'partage';
+type ActivityTab = EditTab | 'creneaux' | 'partage';
 const { tab, onInvalid } = useFormTabs<ActivityTab>('act', 'infos');
-const tabs: readonly FormTab[] = editing ? [...EDIT_TABS, { id: 'partage', label: 'Partage', icon: 'fa-share-nodes' }] : EDIT_TABS;
+/** Créneaux Grist de la fiche (plugin activités) : chargés à la première ouverture de l'onglet. */
+const CreneauxActivite =
+	editing && !SERVICES && (outilActif('activites', 'planning') || outilActif('activites', 'inscription'))
+		? defineAsyncComponent(() => import('../../../../plugins/activites/admin/CreneauxActivite.vue'))
+		: null;
+const creneauxOuverts = ref(false);
+watch(tab, (t) => {
+	if (t === 'creneaux') creneauxOuverts.value = true;
+});
+const tabs: readonly FormTab[] = editing
+	? [
+			...EDIT_TABS,
+			...(CreneauxActivite ? [{ id: 'creneaux', label: 'Créneaux', icon: 'fa-calendar-plus' }] : []),
+			{ id: 'partage', label: 'Partage', icon: 'fa-share-nodes' },
+		]
+	: EDIT_TABS;
 
 // --- Partage (modification) ---
 
@@ -156,7 +172,7 @@ async function downloadFile() {
 	try {
 		await telechargerContenu({
 			nom: slug.value || (SERVICES ? 'service' : 'activite'),
-			dossier: editing ? `activites/${editing.slug}` : null,
+			dossier: editing ? `${OFFRE_DOSSIER}/${editing.slug}` : null,
 			blocs,
 			photos: blocPhotos.api,
 			couverture: { actuelle: editing?.cover ?? null, nouvelle: coverAction.value === 'replace' ? photo.value : null, retiree: coverAction.value === 'remove' },
@@ -479,6 +495,10 @@ async function submit(event: Event) {
 						<input id="act-credit" v-model="form.imageCredit" type="text" placeholder="Photo : Prénom Nom / Source" :class="inputClass" />
 					</div>
 				</fieldset>
+			</div>
+
+			<div v-if="CreneauxActivite" v-show="tab === 'creneaux'" id="act-panel-creneaux" role="tabpanel" aria-labelledby="act-tab-creneaux">
+				<CreneauxActivite v-if="creneauxOuverts" :fiche="{ title: form.title, activiteGrist: gristNames(), typeGrist: form.typeGrist }" />
 			</div>
 
 			<div v-if="editing" v-show="tab === 'partage'" id="act-panel-partage" role="tabpanel" aria-labelledby="act-tab-partage" class="space-y-4">

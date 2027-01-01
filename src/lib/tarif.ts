@@ -1,5 +1,5 @@
 /**
- * Tarif d'un service (fiches d'une entreprise, `src/content/activites/`) :
+ * Tarif d'un service (fiches d'une entreprise, `src/content/services/`) :
  *
  *   tarif: fixe | a-partir | devis   # absent = aucun tarif affiché
  *   prix: 45                         # en euros (pas pour « devis »)

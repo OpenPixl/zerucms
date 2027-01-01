@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { VOC } from '../../lib/offre';
 import { ref } from 'vue';
 import { authApi } from './client';
 import { inputClass } from './context';
@@ -27,7 +28,7 @@ async function submit() {
 
 <template>
 	<form class="space-y-4" @submit.prevent="submit">
-		<p class="text-sm font-light text-gray-600">Réservé au bureau et aux animateur·rice·s de l'association.</p>
+		<p class="text-sm font-light text-gray-600">{{ VOC.acces }}</p>
 		<p v-if="error" class="alerte-erreur" role="alert">{{ error }}</p>
 		<div>
 			<label for="admin-login" class="champ-libelle">Identifiant</label>
@@ -55,7 +56,7 @@ async function submit() {
 			{{ busy ? 'Connexion…' : 'Se connecter' }}
 		</button>
 		<p class="text-center text-xs font-light text-gray-500">
-			Mot de passe oublié ? Demandez à un membre du bureau de le réinitialiser.
+			Mot de passe oublié ? Demandez à {{ VOC.recours }} de le réinitialiser.
 		</p>
 	</form>
 </template>

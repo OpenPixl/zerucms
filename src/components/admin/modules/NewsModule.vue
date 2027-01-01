@@ -31,6 +31,7 @@ import { ApiError, newsApi, type CoverUpdate, type NewsFields, type NewsItem } f
 import { ADMIN_CONTEXT, inputClass, rememberOpenModule, takeModuleToReopen } from '../context';
 import { EDIT_TABS, useFormTabs, type EditTab, type FormTab } from '../form-tabs';
 import { outilActif } from '../../../plugins/index';
+import { SERVICES } from '../../../lib/offre';
 import type { Diffusion } from '../../../lib/diffusion';
 import { isDeferredSubmit, isPendingHref } from '../lot';
 import { contentKindProblem, takePendingImport } from '../content-import';
@@ -645,7 +646,7 @@ onMounted(async () => {
 						<label for="ed-tag" class="champ-libelle">
 							Catégorie <span class="font-light text-gray-500">(facultative)</span>
 						</label>
-						<input id="ed-tag" v-model="editForm.tag" type="text" placeholder="Ateliers" :class="inputClass" />
+						<input id="ed-tag" v-model="editForm.tag" :placeholder="SERVICES ? 'Réalisations' : 'Ateliers'" type="text" :class="inputClass" />
 					</div>
 				</div>
 				<div>

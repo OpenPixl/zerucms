@@ -10,16 +10,10 @@ import {
 } from '../../../lib/grist-asso/grist';
 import { toActiviteOption } from '../../../lib/grist-asso/activite-option';
 import { json, normalize, toNumberOrNull } from '../../../lib/http';
+import { correspond } from '../lib/creneau';
 import type { OffreInscription } from '../../../lib/grist-asso/types';
 
 export const prerender = false;
-
-/** `Nom` exact (hors accents/casse), ou préfixe si le motif finit par `*` (« Initiation* »). */
-function correspond(nom: string, motif: string): boolean {
-	const n = normalize(nom);
-	const m = normalize(motif);
-	return m.endsWith('*') ? n.startsWith(m.slice(0, -1).trim()) : n === m;
-}
 
 /** Prix de l'adhésion individuelle de la saison (cotisation dont le libellé contient « individuel »). */
 async function prixAdhesionIndividuelle(saisonId: number): Promise<number | null> {

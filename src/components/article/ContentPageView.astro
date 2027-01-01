@@ -25,6 +25,7 @@ import ShareTools from './ShareTools.astro';
 import ApercuBandeau from './ApercuBandeau.astro';
 import { association } from '../../lib/association';
 import ContenuBlocs from '../blocs/ContenuBlocs.astro';
+import { VOC } from '../../lib/offre';
 import { getGroups, groupMetaOf, pageParts, renderPage, type ContentPage } from '../../lib/content-pages';
 
 interface Props {
@@ -109,14 +110,14 @@ const sectionTitre = Boolean(sections?.length && ['bandeau', 'presentation'].inc
 			</p>
 			{denied === 'login' ? (
 				<>
-					<p class="mt-1 font-light">Cette page est réservée aux bénévoles de l'association.</p>
+					<p class="mt-1 font-light">Cette page est réservée {VOC.reserveeAux}.</p>
 					<button type="button" data-auth-open class="mt-3 font-medium text-primary hover:underline">
 						Se connecter
 					</button>
 				</>
 			) : (
 				<p class="mt-1 font-light">
-					Votre compte ne donne pas accès à cette page. Si c'est une erreur, contactez un membre du bureau.
+					Votre compte ne donne pas accès à cette page. Si c'est une erreur, contactez {VOC.recours}.
 				</p>
 			)}
 		</div>

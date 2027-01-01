@@ -7,7 +7,7 @@
 import { computed, inject, onMounted, ref } from 'vue';
 import { ApiError, journalApi, type JournalEntry } from '../client';
 import { ADMIN_CONTEXT, inputClass } from '../context';
-import { OFFRE, SERVICES } from '../../../lib/offre';
+import { OFFRE, SERVICES, VOC } from '../../../lib/offre';
 import { DEFINITIONS_EXTENSIONS } from '../../../lib/extensions';
 
 const { sessionExpired } = inject(ADMIN_CONTEXT)!;
@@ -25,6 +25,7 @@ const ACTIONS: Record<string, { label: string; icon: string }> = {
 	'activite.ajout': { label: SERVICES ? 'Service ajouté' : 'Activité ajoutée', icon: OFFRE.icone },
 	'activite.modification': { label: SERVICES ? 'Service modifié' : 'Activité modifiée', icon: 'fa-pen' },
 	'activite.suppression': { label: SERVICES ? 'Service supprimé' : 'Activité supprimée', icon: 'fa-trash' },
+	'activite.creneau': { label: 'Créneau créé dans Grist', icon: 'fa-calendar-plus' },
 	'activite.ordre': { label: `Ordre des ${OFFRE.pluriel} modifié`, icon: 'fa-arrows-up-down' },
 	'categorie.ajout': { label: 'Catégorie ajoutée', icon: 'fa-folder-plus' },
 	'categorie.modification': { label: 'Catégorie modifiée', icon: 'fa-pen' },
@@ -64,7 +65,7 @@ const ACTIONS: Record<string, { label: string; icon: string }> = {
 	'page-site.modification': { label: 'Page du site modifiée', icon: 'fa-file-pen' },
 	'lien-menu.modification': { label: 'Lien du menu modifié', icon: 'fa-link' },
 	'ordre-menu.modification': { label: 'Ordre du menu modifié', icon: 'fa-arrows-up-down' },
-	'association.modification': { label: "Informations de l'association modifiées", icon: 'fa-landmark' },
+	'association.modification': { label: `Informations ${VOC.de} modifiées`, icon: 'fa-landmark' },
 	'charte.modification': { label: 'Charte graphique modifiée', icon: 'fa-palette' },
 	'plugin.modification': { label: 'Plugin modifié', icon: 'fa-puzzle-piece' },
 	'plugin.connexion': { label: 'Connexion d’un plugin modifiée', icon: 'fa-key' },

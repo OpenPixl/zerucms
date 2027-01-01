@@ -11,7 +11,8 @@
  * tout (src/lib/page-writer.ts) et reconstruit le site.
  */
 import { computed, inject, onBeforeUnmount, reactive, ref, toRaw } from 'vue';
-import { ASSIGNABLE_GROUPS, AUTH_GROUPS } from '../../../../lib/auth/groups';
+import { ASSIGNABLE_GROUPS } from '../../../../lib/auth/groups';
+import { GROUPES } from '../../groupes';
 import { type Bloc } from '../../../../lib/blocs';
 import { ApiError, pagesApi, type CoverUpdate, type DropdownView, type PageInput, type PageSourceView, type SaveResult } from '../../client';
 import { isDeferredSubmit } from '../../lot';
@@ -301,7 +302,7 @@ async function submit(event: Event) {
 	}
 }
 
-const groupChoices = ASSIGNABLE_GROUPS.map((g) => ({ value: g, label: AUTH_GROUPS[g].label }));
+const groupChoices = ASSIGNABLE_GROUPS.map((g) => ({ value: g, label: GROUPES[g].label }));
 </script>
 
 <template>

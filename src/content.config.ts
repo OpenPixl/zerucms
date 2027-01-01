@@ -17,7 +17,7 @@ import { validateBloc, type Bloc } from './lib/blocs';
 import { validateHomeModules } from './lib/home-modules';
 import { SITE_PAGE_IDS, SITE_PAGES, sitePageTextNames } from './lib/site-pages';
 import { categories } from './lib/categories';
-import { SERVICES } from './lib/offre';
+import { OFFRE_DOSSIER, SERVICES } from './lib/offre';
 import { problemesTarif, TARIFS } from './lib/tarif';
 import { pluginActif } from './plugins';
 import { membreFields } from './plugins/membres/lib/schema';
@@ -235,9 +235,10 @@ const sitePages = defineCollection({
 });
 
 /**
- * Fiches d'activité (association) ou de service (entreprise, `/services/<slug>`,
- * catégorie facultative, cf. `src/lib/offre.ts`) : `src/content/activites/<slug>/index.md` →
- * `/activites/<category>/<slug>`. La catégorie doit exister dans
+ * Fiches d'activité (association) : `src/content/activites/<slug>/index.md` →
+ * `/activites/<category>/<slug>` ; ou de service (entreprise, catégorie
+ * facultative) : `src/content/services/<slug>/index.md` → `/services/<slug>`
+ * (`src/lib/offre.ts`). La catégorie doit exister dans
  * `src/lib/categories.ts`.
  */
 const categorySlugs = categories.map((c) => c.slug) as [string, ...string[]];
@@ -246,7 +247,7 @@ const categorie = z.enum(categorySlugs);
 const activites = defineCollection({
 	loader: glob({
 		pattern: '*/index.md',
-		base: './src/content/activites',
+		base: `./src/content/${OFFRE_DOSSIER}`,
 		generateId: ({ entry }) => entry.replace(/\/index\.md$/, ''),
 	}),
 	schema: ({ image }) =>

@@ -82,7 +82,7 @@ export const SITE_PAGES: SitePageDef[] = [
 					{
 						name: 'titre',
 						label: 'Titre pour les moteurs de recherche',
-						help: "Titre de l'onglet du navigateur et des résultats de recherche ; pas affiché sur la page. Ex. : « Nom de l'asso · Médiation numérique à Ville ».",
+						help: `Titre de l'onglet du navigateur et des résultats de recherche ; pas affiché sur la page. Ex. : « ${SERVICES ? 'Votre nom · Votre métier à Ville' : "Nom de l'asso · Médiation numérique à Ville"} ».`,
 						seo: { kind: 'titre' },
 						default: '{{association.nom}}',
 					},
@@ -216,7 +216,7 @@ export const SITE_PAGES: SitePageDef[] = [
 						label: 'Accroche',
 						multiline: true,
 						help: ACCROCHE_HELP,
-						default: "Les dernières nouvelles de l'association et de ses actions sur le terrain.",
+						default: SERVICES ? 'Les dernières nouvelles : réalisations, nouveautés et conseils.' : "Les dernières nouvelles de l'association et de ses actions sur le terrain.",
 					},
 					{
 						name: 'description',
@@ -224,7 +224,9 @@ export const SITE_PAGES: SitePageDef[] = [
 						multiline: true,
 						help: SEO_HELP,
 						seo: { kind: 'description' },
-						default: "Les dernières actualités de l'association {{association.nom}} : ateliers, partenariats et temps forts.",
+						default: SERVICES
+							? 'Les actualités de {{association.nom}} : réalisations, nouveautés et conseils.'
+							: "Les dernières actualités de l'association {{association.nom}} : ateliers, partenariats et temps forts.",
 					},
 				],
 			},
@@ -236,18 +238,18 @@ export const SITE_PAGES: SitePageDef[] = [
 		href: '/contact',
 		order: 40,
 		canDisable: true,
-		summary: 'Coordonnées de l’association et formulaire de contact.',
+		summary: 'Coordonnées et formulaire de contact.',
 		sections: [
 			{
 				title: 'En-tête',
 				texts: [
-					{ name: 'titre', label: 'Titre', default: 'Contactez-nous' },
+					{ name: 'titre', label: 'Titre', default: SERVICES ? 'Contact' : 'Contactez-nous' },
 					{
 						name: 'accroche',
 						label: 'Accroche',
 						multiline: true,
 						help: ACCROCHE_HELP,
-						default: 'Une question, un projet, une envie de vous impliquer ? Écrivez-nous.',
+						default: SERVICES ? 'Une question, un projet ? Écrivez-moi, je vous réponds rapidement.' : 'Une question, un projet, une envie de vous impliquer ? Écrivez-nous.',
 					},
 					{
 						name: 'description',
@@ -255,19 +257,21 @@ export const SITE_PAGES: SitePageDef[] = [
 						multiline: true,
 						help: SEO_HELP,
 						seo: { kind: 'description' },
-						default: "Contactez l'association {{association.nom}} pour toute question, demande de partenariat ou d'accompagnement.",
+						default: SERVICES
+							? 'Contactez {{association.nom}} pour toute question ou demande de devis.'
+							: "Contactez l'association {{association.nom}} pour toute question, demande de partenariat ou d'accompagnement.",
 					},
 				],
 			},
 			{
 				title: 'Coordonnées',
 				texts: [
-					{ name: 'coordonnees-titre', label: 'Titre', default: 'Nos coordonnées' },
+					{ name: 'coordonnees-titre', label: 'Titre', default: SERVICES ? 'Mes coordonnées' : 'Nos coordonnées' },
 					{
 						name: 'coordonnees-texte',
 						label: 'Texte sous les coordonnées',
 						multiline: true,
-						default: 'Vous pouvez aussi nous retrouver directement lors de nos permanences en atelier.',
+						default: SERVICES ? "Vous pouvez aussi m'appeler directement." : 'Vous pouvez aussi nous retrouver directement lors de nos permanences en atelier.',
 					},
 				],
 			},
