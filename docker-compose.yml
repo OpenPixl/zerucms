@@ -20,13 +20,15 @@ services:
     ports:
       - "127.0.0.1:4321:4321"
 
-    # Données de l'espace bénévoles hors contenu (comptes data/accounts, état
-    # des publications data/publication) — cf. docs/auth.md. Le dossier ./data
-    # du VPS survit aux redéploiements : à sauvegarder.
+    # Données privées du site (comptes, connexions, journal, sauvegardes,
+    # versions installées par le bouton « Mettre à jour ») : dossier
+    # ./src/private du serveur, vu /app/data dans le conteneur. Conservé d'une
+    # version à l'autre, à sauvegarder. Serveur installé avant la 0.5.41 :
+    # ./data, déplacé par ./update.sh (ne pas changer cette ligne à la main).
     environment:
       - DATA_DIR=/app/data
     volumes:
-      - ./data:/app/data
+      - ./src/private:/app/data
       # Contenu du site (pages, actualités, réglages…), propre à chaque
       # structure et jamais suivi par git : écrit par l'Espace Admin, conservé
       # d'une version à l'autre. À sauvegarder (module « Sauvegardes » ou

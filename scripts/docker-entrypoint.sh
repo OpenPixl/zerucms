@@ -56,10 +56,11 @@ relier src/content contenu
 relier extensions extensions
 relier .releases releases
 
-# Image seule (tout dans le volume) : les mises à jour se font depuis l'Espace
-# Admin, dans /app/data/modele (cf. scripts/versions-image.mjs). Avec des
-# dossiers montés à part (docker-compose.yml du modèle), c'est ./update.sh.
-if [ -L /app/src/content ] && [ -L /app/extensions ] && [ -L /app/.releases ]; then
+# Contenu et extensions conservés hors du conteneur (volume unique, ou dossiers
+# montés à part : docker-compose.yml du modèle) : les mises à jour se font aussi
+# depuis l'Espace Admin, dans /app/data/modele (cf. scripts/versions-image.mjs).
+conserve() { [ -L "$1" ] || monte "$1"; }
+if conserve /app/src/content && conserve /app/extensions; then
 	export DATA_DIR ZERUCMS_IMAGE_SEULE=/app
 fi
 

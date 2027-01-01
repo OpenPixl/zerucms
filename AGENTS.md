@@ -20,8 +20,8 @@ Sauvegarde / restauration d'un site (façon Grav) : `./sauvegarde.sh`,
 `./restauration.sh <zip>` ou module « Sauvegardes » — ZIP (`fflate`) de
 `src/content/` + `extensions/` (hors README et dossiers « . » ; restaurée
 seulement si le manifeste porte `extensions: true`, archives ≥ 0.5.22) +
-`data/accounts` + `data/journal` dans
-`data/sauvegardes/`, logique unique `scripts/sauvegarde.mjs` ; restaurer =
+`src/private/accounts` + `src/private/journal` dans
+`src/private/sauvegardes/`, logique unique `scripts/sauvegarde.mjs` ; restaurer =
 synchroniser en place (fichiers différents réécrits, en trop supprimés,
 jamais de dossier vidé : volumes, surveillance du dev), état courant sauvegardé avant. `update.sh` /
 `update.mjs` sauvegardent automatiquement avant de mettre à jour (motif
@@ -54,7 +54,7 @@ Mise à jour d'un site : `./update.sh [vX.Y.Z]` (Docker : `NUMERIK_VERSION`
 dans `.env`, construction à côté par `docker compose run` dans le volume
 `.releases`, bascule, vérification, retour arrière ; Node seul :
 `scripts/update.mjs`, sauvegarde `.update/`, code du modèle remplacé hors
-`src/content/`, `data/`, `.env`). `serveur.mjs` réutilise une version de
+`src/content/`, `src/private/`, `.env`). `serveur.mjs` réutilise une version de
 `.releases/` déjà construite avec la même empreinte (`findRelease`) ;
 `pruneReleases` ne supprime jamais la version active. Docker : avant le
 `docker pull`, `nettoyer_images` d'`update.sh` supprime les images du modèle
@@ -71,7 +71,8 @@ barre : `MiseAJourModule.vue`, route `/api/admin/mise-a-jour`,
 `src/lib/mise-a-jour.ts` → `scripts/update.mjs --suivi` en maintenance
 nature `mise-a-jour`, progression `@@<n>|<étape>`, relance `restartServer`,
 `lancerTacheExclusive` de `site-build.ts` ; image Docker seule : même
-bouton, voir plus bas ; `docker-compose.yml` du modèle : pas de bouton) ou
+bouton, voir plus bas ; `docker-compose.yml` du modèle : même bouton
+depuis la 0.5.41, dossiers du serveur à leur place) ou
 `./update.sh` (même script) : installation git reconnue, fichiers du modèle
 modifiés sur le serveur mis de côté (`git stash`), avance rapide sinon
 `checkout --detach`, `npm install`, construction à côté, retour exact en cas
@@ -128,6 +129,21 @@ CLI). Autre exception, **`SITE_URL`** (domaine public, sinon provisoire, cf. ima
 `build`, sinon `http://localhost:4321`) : lu **à la construction** par
 `astro.config.mjs` (`loadEnv`) pour `site` et `security.allowedDomains` ;
 le changer puis redémarrer suffit (`scripts/start.mjs` reconstruit). Détail : [docs/api.md](docs/api.md#variables-denvironnement).
+
+**Données privées = `src/private/`** (0.5.41 ; comptes, connexions,
+journal, sauvegardes, secrets, état des publications), à côté de
+`src/content/` (publié) : emplacement décidé par le seul
+`scripts/donnees.mjs` (`dossierDonnees()`, `preparerDonnees()` : droits 700 ;
+`dataDir()` côté TypeScript) : `DATA_DIR`, sinon `src/private/`, sinon l'ancien
+`data/` s'il contient les données. Ignoré par git, Docker, Tailwind et Vite.
+**Jamais `join(root, 'data')` en dur.** Docker : `./src/private` monté sur
+`/app/data` ; `migrer_donnees` d'`update.sh` y déplace `./data` une fois. Dans les
+archives de sauvegarde, les noms restent `data/accounts`, `data/journal`.
+**Bouton « Mettre à jour » sous Docker** : actif dès que contenu et
+extensions sont hors du conteneur (volume unique ou dossiers montés à part),
+versions dans `/app/data/modele` ; `relierDonnees(root, imageRoot)` suit
+l'emplacement réel du contenu ; `update.sh` lit la version servie
+(`en-ligne.json`). Test `.github/tests/mise-a-jour-compose.sh`.
 
 ## Contenu & navigation
 
@@ -328,11 +344,11 @@ Grist…).
 
 Connexion du bureau, des rédacteur·rice·s et des animateur·rice·s **sans
 base de données**, façon Grav : un YAML par compte dans
-`data/accounts/<login>.yaml` (`DATA_DIR`, volume Docker `./data`), cookie de
+`src/private/accounts/<login>.yaml` (`DATA_DIR`, volume Docker `./src/private`), cookie de
 session signé HMAC (`AUTH_SECRET`), groupes `admin` / `animateur` /
 `redacteur`, plus `superadmin` (`src/lib/auth/groups.ts`) : compte technique
 créé à la première visite d'un site neuf — écran « Bienvenue » servi par
-la porte de `scripts/maintenance.mjs` tant que `data/accounts/` est vide
+la porte de `scripts/maintenance.mjs` tant que `src/private/accounts/` est vide
 (`scripts/bienvenue.mjs`, `POST /api/auth/premier-compte`, mot de passe
 choisi, session ouverte, refusé dès qu'un compte existe) — ou par
 `auth-user init` (mot de passe provisoire imposé —

@@ -23,7 +23,7 @@ Détail technique (fichiers, routes, sécurité) : [auth.md](auth.md).
 
 Le secret signe les cookies de connexion. **S'il manque, le site en génère
 un au premier démarrage** et le garde dans
-`data/installation/secrets.env` : rien à faire. Pour le fixer vous-même
+`src/private/installation/secrets.env` : rien à faire. Pour le fixer vous-même
 (plusieurs serveurs, secret déjà connu) :
 
 ```bash
@@ -47,27 +47,27 @@ AUTH_SECRET=colle-ici-la-chaine-generee
 
 ### 2. Vérifier le dossier des comptes
 
-Les comptes sont des fichiers stockés dans `data/accounts/` **sur le VPS**,
+Les comptes sont des fichiers stockés dans `src/private/accounts/` **sur le VPS**,
 hors de l'image Docker. Le `docker-compose.yml` monte déjà ce dossier :
 
 ```yaml
 environment:
   - DATA_DIR=/app/data
 volumes:
-  - ./data:/app/data
+  - ./src/private:/app/data
 ```
 
 Rien à faire de plus : le dossier est créé au premier compte. Il **survit
 aux mises à jour** (`./update.sh`) et n'est jamais envoyé sur git.
 
-> 💾 **Sauvegardez `data/`** avec vos autres sauvegardes du VPS : c'est la
+> 💾 **Sauvegardez `src/private/`** avec vos autres sauvegardes du VPS : c'est la
 > seule donnée de l'Espace Admin. Perdre ce dossier = recréer les comptes.
 
 ### 3. Déployer
 
 Premier démarrage : voir [deploiement.md](deploiement.md)
 (Docker ou Node.js). Ensuite, les nouvelles versions passent par le
-bouton **Mettre à jour** de l'Espace Admin (Node.js, super admin) ou par
+bouton **Mettre à jour** de l'Espace Admin (Node.js ou Docker, bureau) ou par
 `./update.sh` ([mise-a-jour.md](mise-a-jour.md)).
 
 > Si seul le `.env` a changé, il suffit de recréer le conteneur pour que le
@@ -162,7 +162,7 @@ du site »** s'ouvre :
    allumés : on les éteint ensuite un à un dans le module **Plugins**.
 4. **Réglages** des plugins cochés : adresse et identifiant du document
    Grist, clé d'API… Les **secrets** (clés, identifiants) sont gardés sur le
-   serveur dans `data/installation/secrets.env` (droits 600, jamais dans
+   serveur dans `src/private/installation/secrets.env` (droits 600, jamais dans
    les sauvegardes ni dans git) et ne se saisissent **qu'ici** : ensuite,
    ils se changent dans le `.env`, qui l'emporte toujours. Une variable déjà
    présente dans le `.env` est signalée et n'est pas demandée.
@@ -226,7 +226,7 @@ npm run auth:user -- add xavier "Xavier Burke" admin
 npm run dev
 ```
 
-Les comptes locaux sont dans `./data/accounts/` (ignoré par git).
+Les comptes locaux sont dans `src/private/accounts/` (ignoré par git).
 
 ---
 
@@ -1187,7 +1187,7 @@ lequel le site envoie ses messages.
 - **Envoyer un e-mail de test** à votre adresse pour vous assurer que tout
   fonctionne (pensez à regarder les indésirables).
 
-Les identifiants restent sur le serveur (`data/connexions/email.yaml`) : ils
+Les identifiants restent sur le serveur (`src/private/connexions/email.yaml`) : ils
 ne sont ni dans le site ni dans les sauvegardes.
 
 Ce compte sert à :
@@ -1335,7 +1335,7 @@ déploiement. Détail : [src/content/README.md](../src/content/README.md).
 | « Ce compte est désactivé » | Désactivé par le bureau | Le réactiver dans **Comptes** |
 | Déconnecté·e sans raison | Mot de passe changé/réinitialisé, compte désactivé, `AUTH_SECRET` changé, 14 jours sans visite | Se reconnecter |
 | « Requête refusée » | Requête venant d'un autre site, ou domaine non prévu | Vérifier `SITE_URL` dans le `.env` (puis reconstruire) et l'en-tête `X-Forwarded-Host` de nginx |
-| Comptes disparus après un déploiement | Volume `./data` non monté | Vérifier `volumes:` dans `docker-compose.yml`, restaurer la sauvegarde de `data/` |
+| Comptes disparus après un déploiement | Volume `./src/private` non monté | Vérifier `volumes:` dans `docker-compose.yml`, restaurer la sauvegarde de `src/private/` |
 | `Cannot find package 'yaml'` en lançant `auth-user.mjs` | `node dist/cli/auth-user.mjs` lancé **sur le VPS, hors du conteneur** (chemin `/opt/…`) | Utiliser `./auth-user.sh …` |
 | `docker` : erreur de permission / config en lecture seule | `DOCKER_CONFIG` non posé (`/root` en lecture seule) | Passer par `./auth-user.sh` ou `./update.sh`, ou préfixer par `DOCKER_CONFIG=$PWD/.dockercfg` |
 | Plus aucun admin ne peut se connecter | — | Sur le VPS : `./auth-user.sh reset <login>` |

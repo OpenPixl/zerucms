@@ -39,6 +39,7 @@ import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { dossierModele } from './contenu-initial.mjs';
+import { dossierDonnees as emplacementDonnees } from './donnees.mjs';
 import { EXTENSION_ID } from './extension.mjs';
 
 export const FORMAT = 'numerik-sauvegarde';
@@ -62,9 +63,7 @@ const DEJA_COMPRESSE = /\.(jpe?g|png|webp|gif|avif|woff2?|zip|gz|pdf|mp4|webm)$/
 export function racineSite() {
 	return resolve(process.env.SITE_ROOT || process.cwd());
 }
-export function dossierDonnees(root = racineSite()) {
-	return resolve(process.env.DATA_DIR || process.env.AUTH_DATA_DIR || join(root, 'data'));
-}
+export const dossierDonnees = (root = racineSite()) => emplacementDonnees(root);
 export function dossierSauvegardes(dataDir = dossierDonnees()) {
 	return join(dataDir, 'sauvegardes');
 }
@@ -200,7 +199,7 @@ function archiver(root, files, { motif = '', par = '' } = {}) {
 /** Range une archive dans `<DATA_DIR>/sauvegardes/` sous un nom horodaté. */
 function ranger(dataDir, zip, motif) {
 	const dossier = dossierSauvegardes(dataDir);
-	mkdirSync(dossier, { recursive: true });
+	mkdirSync(dossier, { recursive: true, mode: 0o700 });
 	const suffixe = motifPropre(motif);
 	let nom = `sauvegarde-${horodatage()}${suffixe ? `-${suffixe}` : ''}.zip`;
 	for (let n = 2; existsSync(join(dossier, nom)); n++) nom = nom.replace(/(-\d+)?\.zip$/, `-${n}.zip`);
@@ -291,7 +290,7 @@ export async function supprimerSauvegarde(nom, dataDir = dossierDonnees()) {
 export async function deposerSauvegarde(zip, nomPropose, dataDir = dossierDonnees()) {
 	verifierArchive(zip);
 	const dossier = dossierSauvegardes(dataDir);
-	await mkdir(dossier, { recursive: true });
+	await mkdir(dossier, { recursive: true, mode: 0o700 });
 	// Nom d'origine gardé en entier (avec son motif), dans la limite de NOM_SAUVEGARDE.
 	const base = slug(String(nomPropose ?? '').replace(/\.zip$/i, ''), 90) || `sauvegarde-deposee-${horodatage()}`;
 	let nom = `${base}.zip`;

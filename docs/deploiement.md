@@ -55,7 +55,7 @@ sont jamais remplacées par une mise à jour :
 | Dossier ou fichier | Contenu | À sauvegarder ? |
 | :--- | :--- | :--- |
 | `src/content/` | Le contenu du site : pages, actualités, activités, logo, réglages | Oui (automatique, voir [Sauvegarder](#sauvegarder)) |
-| `data/` | Les comptes de l'Espace Admin, le journal, les sauvegardes | Oui |
+| `src/private/` | Données privées : comptes de l'Espace Admin, connexions, journal, sauvegardes (`data/` avant la 0.5.41) | Oui |
 | `.env` | Les réglages secrets | Oui, **à part** : il n'est jamais dans les sauvegardes du site |
 
 Tout le reste (le « modèle » : le code du site) est remplacé à chaque mise à
@@ -196,7 +196,7 @@ Le site tourne, mais il n'est joignable **que depuis le serveur lui-même**
 (c'est voulu). Pour l'ouvrir au public : [Partie C](#partie-c--nom-de-domaine-et-https).
 
 > Les dossiers `src/content/` (rempli avec un **contenu de démonstration**
-> au premier démarrage) et `data/` sont apparus dans `/opt/monsite` : ce sont
+> au premier démarrage) et `src/private/` (données privées) sont apparus dans `/opt/monsite` : ce sont
 > vos données.
 
 ### A5. Au quotidien (Docker)
@@ -209,7 +209,7 @@ Toujours depuis le dossier du site (`cd /opt/monsite`) :
 | Lire le journal du site | `docker compose logs --tail 50 web` |
 | Prendre en compte un `.env` modifié | `docker compose up -d --force-recreate` |
 | Redémarrer le site | `docker compose restart web` |
-| Mettre à jour le site | `./update.sh` ([détails](#mettre-à-jour)) |
+| Mettre à jour le site | le bouton de l'Espace Admin, ou `./update.sh` ([détails](#mettre-à-jour)) |
 | Faire une sauvegarde | `./sauvegarde.sh` |
 | Créer un compte | `./auth-user.sh add prenom.nom "Prénom Nom" admin` |
 
@@ -243,7 +243,7 @@ npm install
 `npm install` télécharge les bibliothèques du site (quelques minutes) et
 installe le **contenu de démonstration** dans `src/content/`.
 
-> Votre contenu (`src/content/`), vos comptes (`data/`) et vos réglages
+> Votre contenu (`src/content/`), vos comptes (`src/private/`) et vos réglages
 > (`.env`) ne sont **jamais** dans git : un `git pull` ne les touche pas.
 
 ### B3. Indiquer l'adresse du site
@@ -437,7 +437,7 @@ partie **remplace les parties A, B et C** ; la [partie D](#partie-d--paramétrer
 > ⚠️ **Trois pièges à éviter**, source de la plupart des blocages :
 >
 > 1. **Jamais dans `public_html`.** Le dossier du site contient le `.env`
->    et `data/` (comptes, clé de session) : placé dans `public_html`, il
+>    et `src/private/` (comptes, clé de session) : placé dans `public_html`, il
 >    peut être **téléchargeable par n'importe qui**. Installez-le à côté,
 >    par exemple dans `~/zerucms`.
 > 2. **Jamais dans un sous-dossier d'adresse** (`https://mon-asso.fr/site`
@@ -471,7 +471,7 @@ domaine principal.
 > `.well-known` et, à l'étape E3, un `.htaccess`) : il doit être
 > **différent du dossier de l'application** (`~/zerucms`) et **hors de
 > `public_html`**. Si la racine du domaine est le dossier de l'application,
-> le site affiche la liste de ses fichiers, `.env` et `data/` compris.
+> le site affiche la liste de ses fichiers, `.env` et `src/private/` compris.
 
 > Tant que le domaine n'est pas déclaré, l'hébergement affiche une liste de
 > dossiers (`cgi-bin`…) au lieu du site : c'est le signe de cette étape
@@ -614,7 +614,7 @@ puis **Restart** dans cPanel. Un `package.json` réécrit par cPanel (bouton
 | Ce que je vois | Cause probable | Que faire |
 | :--- | :--- | :--- |
 | Une liste de dossiers (`cgi-bin`…) | Domaine non déclaré dans cPanel, ou application pas rattachée à ce domaine | Étapes E2 et E3 (vérification du `.htaccess`) |
-| La liste des **fichiers du site** (`src`, `scripts`, `.env`…) | La racine du domaine est le dossier de l'application : **`.env` et `data/` lisibles par tous** | Tout de suite `echo "Require all denied" > ~/zerucms/.htaccess`, puis donner au domaine un dossier vide (E2), refaire **Save** (E3) et, par prudence, retirer `AUTH_SECRET` de `data/installation/secrets.env` (une nouvelle clé est créée au redémarrage) |
+| La liste des **fichiers du site** (`src`, `scripts`, `.env`…) | La racine du domaine est le dossier de l'application : **`.env` et `src/private/` lisibles par tous** | Tout de suite `echo "Require all denied" > ~/zerucms/.htaccess`, puis donner au domaine un dossier vide (E2), refaire **Save** (E3) et, par prudence, retirer `AUTH_SECRET` de `src/private/installation/secrets.env` (une nouvelle clé est créée au redémarrage) |
 | « Création du compte impossible » | Site dans un sous-dossier d'adresse, ou ouvert sous une autre adresse que `SITE_URL` | Pièges 2 et 3 en tête de cette partie |
 | Erreur Passenger « Web application could not be started » | Site pas encore construit, ou erreur au démarrage | Étape E6, puis lire `stderr.log` dans `~/zerucms` |
 | `Killed` ou `heap out of memory` pendant la construction | Limite de mémoire de l'hébergement mutualisé | Relancer la construction ; si ça persiste, demander à l'hébergeur ou passer sur un VPS |
@@ -822,8 +822,10 @@ apparaît dans la barre de l'Espace Admin.
 **Avec l'image Docker seule** (NAS, un seul volume) : le même bouton
 **Mettre à jour** ([F6](#f6-mettre-à-jour)).
 
-**Avec Docker et le `docker-compose.yml` du modèle** (partie A), depuis le
-dossier du site :
+**Avec Docker et le `docker-compose.yml` du modèle** (partie A) : le même
+bouton **Mettre à jour** (depuis la 0.5.41), sans rien déplacer sur le
+serveur. Ou, depuis le dossier du site (utile aussi une ou deux fois par an,
+pour les correctifs du système contenu dans l'image) :
 
 ```bash
 ./update.sh             # dernière version
@@ -852,7 +854,7 @@ Détails : [mise-a-jour.md](mise-a-jour.md).
 - **Automatique** : avant chaque mise à jour (les 5 dernières sont gardées).
 - **À la demande** : `./sauvegarde.sh`, ou le module **« Sauvegardes »** de
   l'Espace Admin.
-- Les archives sont rangées dans `data/sauvegardes/`. Copiez-les de temps
+- Les archives sont rangées dans `src/private/sauvegardes/`. Copiez-les de temps
   en temps **hors du serveur**, avec votre fichier `.env`.
 
 Restaurer, déménager sur un autre serveur : [sauvegarde.md](sauvegarde.md).
@@ -868,7 +870,7 @@ Restaurer, déménager sur un autre serveur : [sauvegarde.md](sauvegarde.md).
 | **413** en envoyant une photo | Limite de taille de nginx | Vérifier `client_max_body_size 20m;` (C3), puis `systemctl reload nginx` |
 | Impossible de se connecter à l'Espace Admin, sans message clair | Le site est ouvert sous une autre adresse que `SITE_URL` | Utiliser l'adresse exacte de `SITE_URL`, et rediriger l'autre dans nginx (C4) |
 | Mot de passe de votre compte oublié | — | Depuis le dossier du site : `./auth-user.sh reset <identifiant>` (Docker) ou `npm run auth:user -- reset <identifiant>` (Node.js) affiche un mot de passe provisoire |
-| Quelqu'un d'autre a créé le premier compte avant vous | Le site est resté ouvert sans installation | Arrêter le site, vider `data/accounts/`, redémarrer : l'écran « Bienvenue » revient |
+| Quelqu'un d'autre a créé le premier compte avant vous | Le site est resté ouvert sans installation | Arrêter le site, vider `src/private/accounts/`, redémarrer : l'écran « Bienvenue » revient |
 | `no space left on device` | Disque plein | `df -h /` pour voir la place ; avec Docker : `docker system prune` |
 | Docker : erreur de **permission** ou de dossier **en lecture seule** sur `/root/.docker` | Certains hébergeurs protègent `/root` | Taper `export DOCKER_CONFIG=$PWD/.dockercfg` avant les commandes `docker` (les scripts `*.sh` le font déjà) |
 | Le journal montre une **erreur de construction** | Un fichier du contenu est invalide (souvent après une modification à la main) | Le message indique le fichier et le champ : le corriger, ou restaurer une sauvegarde |
@@ -921,5 +923,5 @@ ailleurs après chaque publication (`PUBLISH_HOOK`), voir
 - Construction de l'image et publication des versions (mainteneur) : [ci.md](ci.md).
 - Ce que contient l'image Docker : tout le code et ses dépendances, **sans
   site construit** (il dépend de votre contenu et de votre `SITE_URL`) ;
-  les volumes `./data`, `./src/content` et `./.releases` (versions
+  les volumes `./src/private`, `./src/content` et `./.releases` (versions
   construites, pour une bascule rapide) sont gardés d'une version à l'autre.

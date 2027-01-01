@@ -79,7 +79,7 @@ configurée »), le reste du site fonctionne.
 | `GOTENBERG_USERNAME` / `GOTENBERG_PASSWORD` | Auth HTTP Basic de Gotenberg — optionnel, seulement si l'instance l'exige |
 | `BULLETIN_SECRET` | Secret HMAC du lien de bulletin — **secret**, requis avec `GOTENBERG_URL` |
 | `AUTH_SECRET` | Signature des sessions de l'Espace Admin (≥ 32 caractères) — **secret**, voir [auth.md](auth.md) ; absent = généré au premier démarrage |
-| `DATA_DIR` | Dossier des comptes et de l'état des publications de l'Espace Admin (défaut `./data`) — optionnel |
+| `DATA_DIR` | Dossier des comptes et de l'état des publications de l'Espace Admin (défaut `./src/private`, ou `./data` s'il contient déjà les données du site) — optionnel |
 | `SITE_ROOT` / `PUBLISH_HOOK` / `PUBLISH_RESTART` | Publication depuis l'Espace Admin — optionnel, voir [publication.md](publication.md) |
 
 ### Lues au démarrage, jamais figées dans le build

@@ -22,7 +22,7 @@ SITE_URL=https://www.mon-site.fr
 
 `AUTH_SECRET` (signature des sessions) n'est plus à générer : **s'il manque,
 le site en crée un au premier démarrage** et le garde dans
-`data/installation/secrets.env` (journal du démarrage : « AUTH_SECRET
+`src/private/installation/secrets.env` (journal du démarrage : « AUTH_SECRET
 absent : généré… »). Les clés Grist, Gotenberg, etc. se saisissent dans
 l'assistant ; rien n'empêche de les mettre dans le `.env` à l'avance (elles
 ne sont alors plus demandées).
@@ -77,27 +77,27 @@ l'onglet ; l'assistant revient à la connexion suivante, ou depuis
 
 | Fichier | Contenu |
 | --- | --- |
-| `data/accounts/<login>.yaml` | Le compte administrateur (groupe `admin`, mot de passe provisoire) |
+| `src/private/accounts/<login>.yaml` | Le compte administrateur (groupe `admin`, mot de passe provisoire) |
 | `src/content/association.yaml` | Nom, email, téléphone, adresse (le reste du fichier est gardé) |
 | `src/content/images/logo.*` | Le logo déposé |
 | `src/content/reglages.yaml` | `structure: entreprise` (rien pour une association) et l'état de **chaque** plugin (`plugins: {adhesion: false, …, facturation: true}`) |
 | `src/content/facturation.yaml` | Créé depuis le modèle du plugin s'il est coché et que le fichier manque, avec les réglages saisis |
 | `src/content/…` | Exemples retirés, ou exemples « auto-entrepreneur » posés ([structure.md](structure.md#contenu-dexemple)) |
-| `data/installation/secrets.env` | Les secrets saisis (droits 600) |
-| `data/installation/installation.json` | `{ "etat": "terminee", "date", "par" }` |
+| `src/private/installation/secrets.env` | Les secrets saisis (droits 600) |
+| `src/private/installation/installation.json` | `{ "etat": "terminee", "date", "par" }` |
 
 Tout est **journalisé** (action « Site installé » du module Journal).
 
 ## Les secrets
 
-`data/installation/secrets.env` **complète** le `.env` : au démarrage,
+`src/private/installation/secrets.env` **complète** le `.env` : au démarrage,
 `scripts/start.mjs` charge chaque variable de ce fichier **qui n'est pas
 déjà définie** (non vide) par le `.env` ou l'environnement. Le `.env`
 l'emporte donc toujours.
 
 Pourquoi un fichier à part : sous Docker, le `.env` est lu par `docker
 compose` **sur l'hôte**, hors de portée du conteneur, qui ne peut pas
-l'écrire. `data/` est le volume des données : il survit aux mises à jour.
+l'écrire. `src/private/` est le dossier des données privées : il survit aux mises à jour.
 
 - Une variable déjà présente dans le `.env` est affichée « déjà définie »
   dans l'assistant, ni demandée ni écrite.
@@ -128,7 +128,7 @@ commentaires `#`.
 
 ## Sites existants
 
-L'assistant est proposé seulement si `data/installation/installation.json`
+L'assistant est proposé seulement si `src/private/installation/installation.json`
 est absent **et** qu'aucun compte autre que super admin n'existe (ou si une
 installation a commencé sans aboutir). Un site mis à jour depuis une
 version antérieure a déjà des comptes : il ne le voit pas, son

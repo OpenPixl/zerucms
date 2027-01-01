@@ -8,15 +8,18 @@ serveur, nouveau serveur, retour en arrière après une erreur).
 
 | Dans l'archive | Pas dans l'archive |
 | --- | --- |
-| `src/content/` : pages, actualités, activités, annonces, images, polices, réglages (`*.yaml`) | `.env` et `data/installation/secrets.env` (secrets : `AUTH_SECRET`, clés Grist…) — à garder à part |
+| `src/content/` : pages, actualités, activités, annonces, images, polices, réglages (`*.yaml`) | `.env` et `src/private/installation/secrets.env` (secrets : `AUTH_SECRET`, clés Grist…) — à garder à part |
 | `extensions/` : extensions installées (docs/extensions.md), depuis la 0.5.22 | |
-| `data/accounts/` : comptes de l'Espace Admin | `data/publication/` (état des publications), `data/installation/installation.json` ; les données rangées dans **Grist** (adhésions, RDV, devis et factures) : à sauvegarder côté Grist |
-| `data/journal/` : journal des modifications | les sauvegardes elles-mêmes, le code du modèle (dont `src/content/README.md` et `extensions/README.md`, jamais remplacés par une restauration), les dossiers cachés d'`extensions/` (versions mises de côté par l'installeur) |
+| `src/private/accounts/` : comptes de l'Espace Admin | `src/private/publication/` (état des publications), `src/private/installation/installation.json` ; les données rangées dans **Grist** (adhésions, RDV, devis et factures) : à sauvegarder côté Grist |
+| `src/private/journal/` : journal des modifications | les sauvegardes elles-mêmes, le code du modèle (dont `src/content/README.md` et `extensions/README.md`, jamais remplacés par une restauration), les dossiers cachés d'`extensions/` (versions mises de côté par l'installeur) |
 
 Chaque archive porte un fichier `sauvegarde.json` : date, version du modèle,
 nom de l'association, motif, auteur·rice. Les archives sont rangées sur le
-serveur dans **`data/sauvegardes/`** (volume Docker `./data` : elles
+serveur dans **`src/private/sauvegardes/`** (volume Docker `./src/private` : elles
 survivent aux mises à jour).
+
+> L'archive contient les **comptes** (mots de passe chiffrés) et le journal :
+> ne la transmettez pas à une autre structure pour partager votre contenu.
 
 > Une sauvegarde qui ne quitte pas le serveur ne protège pas d'une panne du
 > serveur : **téléchargez-la** (module, `scp`…) et gardez-la ailleurs.
@@ -67,12 +70,12 @@ ou restaurer en ligne de commande.
 Dans le dossier du site (Docker ou Node seul, détecté comme `./update.sh`) :
 
 ```bash
-./sauvegarde.sh                      # nouvelle sauvegarde → data/sauvegardes/
+./sauvegarde.sh                      # nouvelle sauvegarde → src/private/sauvegardes/
 ./sauvegarde.sh "avant migration"    # avec un motif
 ./sauvegarde.sh --liste              # sauvegardes existantes
 
-./restauration.sh sauvegarde-2026-11-05-10h30.zip   # archive de data/sauvegardes/
-./restauration.sh ~/numerik-vps.zip                 # archive ailleurs (copiée dans data/sauvegardes/)
+./restauration.sh sauvegarde-2026-11-05-10h30.zip   # archive de src/private/sauvegardes/
+./restauration.sh ~/numerik-vps.zip                 # archive ailleurs (copiée dans src/private/sauvegardes/)
 ./restauration.sh … --oui                           # sans confirmation
 ```
 
@@ -112,7 +115,7 @@ En ligne de commande, la même rotation : `./sauvegarde.sh "motif" --garder 5`.
 ## Déménager un site
 
 1. Ancien serveur : `./sauvegarde.sh "demenagement"`, puis récupérer
-   l'archive (`scp serveur:/opt/numerik2026/data/sauvegardes/<nom>.zip .`) et
+   l'archive (`scp serveur:/opt/numerik2026/src/private/sauvegardes/<nom>.zip .`) et
    le `.env`.
 2. Nouveau serveur : installer le site ([deploiement.md](deploiement.md)),
    y copier le `.env`, puis `./restauration.sh ~/<nom>.zip` — ou, connecté·e
@@ -131,7 +134,8 @@ En ligne de commande, la même rotation : `./sauvegarde.sh "motif" --garder 5`.
   `numerik-sauvegarde`) et `src/content/association.yaml`, et seulement des
   fichiers sous `src/content/`, `extensions/<id>/…` (identifiant valide,
   aucun nom en « . » ; seulement si le manifeste porte `extensions: true`),
-  `data/accounts/`, `data/journal/` (aucun chemin en `..`). Taille
+  `data/accounts/`, `data/journal/` (noms gardés dans l'archive : celles d'avant
+  la 0.5.41 restent valables ; restaurés dans `src/private/` ; aucun chemin en `..`). Taille
   maximale : 500 Mo.
 - Extensions : une archive créée depuis la 0.5.22 avec le dossier
   `extensions/` présent (`extensions: true` dans `sauvegarde.json` ; Docker :

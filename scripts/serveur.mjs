@@ -48,6 +48,7 @@ import { join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { RELEASES_DIR, computeFingerprint, findRelease, pruneReleases, readBuildInfo, releaseStamp, swapDist } from './releases.mjs';
 import { installerContenuInitial } from './contenu-initial.mjs';
+import { preparerDonnees } from './donnees.mjs';
 import { avancerMaintenance, fermerMaintenance, lireMaintenance, nomAssociation, ouvrirMaintenance, porteMaintenance } from './maintenance.mjs';
 import { assurerAuthSecret, chargerSecrets } from './installation.mjs';
 
@@ -146,12 +147,12 @@ function construire(outDir, avancer) {
 	});
 }
 
-const dataDir = resolve(process.env.DATA_DIR || process.env.AUTH_DATA_DIR || join(root, 'data'));
+const dataDir = preparerDonnees(root);
 
 // Secrets saisis à l'installation (Espace Admin) : complètent le .env, qui l'emporte.
 const charges = chargerSecrets(dataDir);
 if (charges.length) log(`secrets de l'installation chargés : ${charges.join(', ')}.`);
-if (assurerAuthSecret(dataDir)) log("AUTH_SECRET absent : généré et gardé dans data/installation/secrets.env.");
+if (assurerAuthSecret(dataDir)) log("AUTH_SECRET absent : généré et gardé dans installation/secrets.env (dossier des données privées).");
 
 const port = process.env.PORT ? Number(process.env.PORT) : 4321;
 const host = process.env.HOST || 'localhost';

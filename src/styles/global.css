@@ -8,6 +8,9 @@
    Tailwind) : leurs classes sont aussi produites. */
 @source "../../extensions";
 
+/* Données privées (comptes, connexions…) : jamais lues par la construction. */
+@source not "../private";
+
 /* Couleurs par défaut du modèle : chaque association les remplace dans
    src/content/reglages.yaml (colors), injectées par les layouts (themeCss,
    src/config/site.ts). Garder ces valeurs alignées sur DEFAULTS.colors. */

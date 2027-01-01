@@ -12,7 +12,7 @@
  * 1. `git fetch` des versions publiées (étiquettes `vX.Y.Z`) ;
  * 2. sauvegarde du contenu de l'association (`scripts/sauvegarde.mjs`,
  *    motif « avant mise à jour », 5 dernières gardées dans
- *    `data/sauvegardes/`) ; échec = mise à jour annulée, sauf
+ *    `src/private/sauvegardes/`) ; échec = mise à jour annulée, sauf
  *    `--sans-sauvegarde` ;
  * 3. fichiers du modèle modifiés sur le serveur (ex. `package.json` réécrit
  *    par npm ou cPanel) **mis de côté** (`git stash`, message
@@ -38,12 +38,13 @@
  *    `scripts/`, `docs/`, `.github/`) remplacés entièrement — anciens dossiers
  *    de modèles de contenu à la racine (`contenu-initial*`, avant `src/modeles/`)
  *    retirés —, fichiers de la racine écrasés. Jamais touchés :
- *    `src/content/`, `data/`, `extensions/`, `.env`, `.releases/`, `dist`,
+ *    `src/content/`, `src/private/`, `data/` (ancien emplacement),
+ *    `extensions/`, `.env`, `.releases/`, `dist`,
  *    et tout fichier ajouté à la racine ;
  * 5. `npm ci` puis construction à côté ;
  * 6. échec en 5 → code d'origine restauré, `npm ci`, rien n'a changé.
  *
- * **Image Docker seule** (`ZERUCMS_IMAGE_SEULE`, bouton de l'Espace Admin) :
+ * **Docker** (`ZERUCMS_IMAGE_SEULE`, bouton de l'Espace Admin) :
  * le code de l'image n'est pas touché, la version est installée dans le
  * volume (`<DATA_DIR>/modele/<X.Y.Z>/`, cf. scripts/versions-image.mjs) :
  * téléchargement, contrôles (Node de l'image, place libre), sauvegarde,
@@ -68,8 +69,9 @@ import { existsSync } from 'node:fs';
 import { copyFile, cp, mkdir, mkdtemp, readdir, readFile, rm, statfs, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { delimiter, dirname, join, resolve } from 'node:path';
+import { DOSSIER_PRIVE, dossierDonnees } from './donnees.mjs';
 import { RELEASES_DIR, releaseStamp } from './releases.mjs';
-import { PRET, dossierModele, menageVersions, nodeSuffisant, noterEnLigne, racineImage, relierDonnees } from './versions-image.mjs';
+import { PRET, comparer, dossierModele, menageVersions, nodeSuffisant, noterEnLigne, racineImage, relierDonnees } from './versions-image.mjs';
 
 const root = resolve(process.env.SITE_ROOT || process.cwd());
 // Le Node qui exécute ce script d'abord dans le PATH : `npm` (et le `node`
@@ -84,7 +86,7 @@ const REPO = process.env.UPDATE_REPO || 'OpenPixl/zerucms';
  */
 const TEMPLATE_DIRS = ['scripts', 'docs', '.github', 'contenu-initial', 'contenu-initial-entreprise'];
 /** Entrées de `src/` appartenant à l'association : jamais remplacées. */
-const SRC_KEEP = new Set(['content']);
+const SRC_KEEP = new Set(['content', 'private']);
 /** À la racine : jamais touchés, même si l'archive en contient. */
 const ROOT_KEEP = new Set(['.env', 'data', 'extensions', '.releases', 'dist', 'node_modules', '.update', '.git', '.dockercfg']);
 
@@ -127,12 +129,18 @@ if (`v${actuelle}` === tag) {
 	process.exit(0);
 }
 
+// Retour à une version qui ne connaît que `data/` : elle ne verrait aucun
+// compte et proposerait au premier visiteur venu de créer le sien.
+if (!process.env.DATA_DIR && !process.env.AUTH_DATA_DIR && dossierDonnees(root) === join(root, DOSSIER_PRIVE) && comparer(tag.slice(1), '0.5.41') < 0) {
+	echec(`la version ${tag.slice(1)} cherche les comptes dans « data » et non dans « src/private ». Ajoutez DATA_DIR=./src/private dans le .env, redémarrez le site, puis relancez : rien n’a été changé.`);
+}
+
 /** Sauvegarde du contenu de l'association (outil livré depuis la 0.5.3). */
 function sauvegarderContenu() {
 	if (sansSauvegarde) {
 		etape('Sauvegarde du contenu : passée (--sans-sauvegarde)', 6);
 	} else if (existsSync(join(root, 'scripts', 'sauvegarde.mjs'))) {
-		etape('Sauvegarde du contenu, des comptes et du journal (data/sauvegardes/)', 6);
+		etape('Sauvegarde du contenu, des comptes et du journal', 6);
 		if (!run('node', ['scripts/sauvegarde.mjs', 'creer', 'avant mise à jour', '--garder', '5'])) {
 			echec('sauvegarde impossible : mise à jour annulée, rien n’a été changé (--sans-sauvegarde pour passer outre).');
 		}
@@ -225,7 +233,7 @@ async function miseAJourGit() {
 		echec(`mise à jour annulée, le site reste en version ${actuelle} (il n'a pas été arrêté).`);
 	}
 
-	etape(`Passage au code de la version ${tag.slice(1)} (src/content, data, extensions, .env non touchés)`, 12);
+	etape(`Passage au code de la version ${tag.slice(1)} (src/content, src/private, extensions, .env non touchés)`, 12);
 	// Avance rapide de la branche : `git pull` reste possible ensuite.
 	let passe = Boolean(branche) && lire('git', ['merge', '--ff-only', '--quiet', tag]).ok && lire('git', ['rev-parse', 'HEAD']).sortie === commitCible;
 	if (!passe) {
@@ -293,7 +301,7 @@ async function miseAJourArchive() {
 	const rootFiles = (await readdir(root, { withFileTypes: true })).filter((e) => e.isFile() && !ROOT_KEEP.has(e.name)).map((e) => e.name);
 	const aSauver = [...rootFiles, ...TEMPLATE_DIRS.filter((d) => existsSync(join(root, d))), 'src'];
 	etape(`Sauvegarde du code actuel (${actuelle}) : .update/sauvegarde-${actuelle}.tar.gz`, 10);
-	if (!run('tar', ['-czf', sauvegarde, '--exclude=src/content', ...aSauver])) echec('sauvegarde impossible : rien n’a été changé.');
+	if (!run('tar', ['-czf', sauvegarde, '--exclude=src/content', '--exclude=src/private', ...aSauver])) echec('sauvegarde impossible : rien n’a été changé.');
 
 	/** Remplace le code de `root` par celui de `from` (contenu de l'association préservé). */
 	async function installerCode(from) {
@@ -322,7 +330,7 @@ async function miseAJourArchive() {
 		echec(`mise à jour annulée, le site reste en version ${actuelle} (il n'a pas été arrêté).`);
 	}
 
-	etape(`Installation du code de la version ${cible} (src/content, data, .env non touchés)`, 12);
+	etape(`Installation du code de la version ${cible} (src/content, src/private, .env non touchés)`, 12);
 	await installerCode(nouvelle);
 	etape('Installation des dépendances (npm ci)', 18);
 	if (!run('npm', ['ci', '--no-audit', '--no-fund'])) await restaurer('npm ci a échoué');
@@ -331,7 +339,7 @@ async function miseAJourArchive() {
 	terminer(cible);
 }
 
-// ── Image Docker seule : version installée dans le volume ───────────────────
+// ── Docker : version installée dans le volume ───────────────────
 /** Place demandée : code et dépendances (~500 Mo), cache de npm, site construit. */
 const PLACE_REQUISE = 1.5e9;
 
@@ -368,7 +376,7 @@ async function miseAJourImage() {
 	}
 	// Comme dans l'image (.dockerignore) : Tailwind sauterait les dossiers ignorés par git.
 	await rm(join(dossier, '.gitignore'), { force: true });
-	relierDonnees(dossier, dataDir);
+	relierDonnees(dossier, racineImage());
 
 	sauvegarderContenu();
 

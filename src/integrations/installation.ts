@@ -7,9 +7,9 @@
  */
 
 import type { AstroIntegration } from 'astro';
-import { join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadEnv } from 'vite';
+import { dossierDonnees } from '../../scripts/donnees.mjs';
 import { defini, lireSecrets } from '../../scripts/installation.mjs';
 
 export default function installation(): AstroIntegration {
@@ -19,7 +19,7 @@ export default function installation(): AstroIntegration {
 			'astro:config:setup': ({ command, config, logger }) => {
 				if (command !== 'dev') return;
 				const root = fileURLToPath(config.root);
-				const dataDir = resolve(process.env.DATA_DIR || process.env.AUTH_DATA_DIR || join(root, 'data'));
+				const dataDir = dossierDonnees(root);
 				const fichiers = loadEnv('development', root, '');
 				const charges: string[] = [];
 				for (const [nom, valeur] of Object.entries(lireSecrets(dataDir))) {

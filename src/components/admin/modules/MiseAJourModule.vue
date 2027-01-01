@@ -6,8 +6,8 @@
  * maintenance (page avec barre de progression) puis redémarre sur la
  * nouvelle version ; on rejoint cette page aussitôt. Serveur : route
  * `/api/admin/mise-a-jour`, logique `src/lib/mise-a-jour.ts` (même script
- * que `./update.sh`). Image Docker seule (NAS) : même bouton. Docker avec
- * docker-compose.yml du modèle : consigne seulement (`./update.sh`).
+ * que `./update.sh`). Docker : même bouton, sauf si le contenu est resté
+ * dans le conteneur (mode `docker`) : consigne seulement.
  */
 import { computed, inject, onMounted, ref } from 'vue';
 import { ApiError, miseAJourApi } from '../client';
@@ -124,8 +124,8 @@ const dateFr = (iso: string) =>
 
 		<!-- Docker : sur le serveur -->
 		<div v-if="etat.mode === 'docker'" class="alerte-attention text-sm">
-			Ce site tourne sous Docker : la mise à jour se fait sur le serveur, dans le dossier du site, avec
-			<code>./update.sh</code>.
+			Le contenu de ce site est resté dans le conteneur Docker : la mise à jour se fait sur le serveur, dans le
+			dossier du site, avec <code>./update.sh</code>.
 		</div>
 
 		<template v-else-if="disponible">

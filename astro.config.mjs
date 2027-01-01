@@ -116,7 +116,10 @@ export default defineConfig({
     // `yaml` est aussi chargé dans le navigateur (dépôt de .md, module « Pages ») :
     // pré-optimisé au démarrage du dev, sinon Vite le découvre en cours de route
     // et l'îlot d'administration échoue (504 « Outdated Optimize Dep »).
-    optimizeDeps: { include: ['yaml'] }
+    optimizeDeps: { include: ['yaml'] },
+    // Développement : Vite sert les fichiers de src/ ; jamais les données
+    // privées (src/private/). Les autres motifs sont ceux de Vite par défaut.
+    server: { fs: { deny: ['.env', '.env.*', '*.{crt,pem,key,p12,pfx,cer,der}', '.npmrc', '.yarnrc.yml', '**/.git/**', '**/src/private/**'] } }
   },
 
   adapter: node({

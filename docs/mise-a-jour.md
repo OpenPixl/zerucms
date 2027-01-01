@@ -7,7 +7,7 @@ mise à jour :
 | Appartient à l'association | Appartient au modèle (mis à jour) |
 | --- | --- |
 | `src/content/` (pages, actualités, `*.yaml`, `images/`) | tout le reste : code, composants, dépendances |
-| `data/` (comptes, journal) | |
+| `src/private/` (comptes, connexions, journal, sauvegardes) | |
 | `.env` (`SITE_URL`, clés Grist…) | |
 
 Le contenu d'une association n'est **pas dans le dépôt** (`.gitignore`) : un
@@ -108,8 +108,8 @@ cas d'échec (message dans le module). Un site mis hors ligne avant la mise à
 jour le reste après. Même procédure que `./update.sh`
 ci-dessous (`src/lib/mise-a-jour.ts` lance `scripts/update.mjs --suivi`),
 journal `modele.mise-a-jour`. **Image Docker seule** (NAS) : même bouton,
-voir [plus bas](#image-docker-seule-bouton-de-lespace-admin). Docker avec le
-`docker-compose.yml` du modèle : pas de bouton, `./update.sh` sur le serveur.
+voir [plus bas](#docker-bouton-de-lespace-admin), de même que Docker avec le
+`docker-compose.yml` du modèle (depuis la 0.5.41).
 
 Dans le dossier du site, sur le serveur :
 
@@ -119,7 +119,7 @@ Dans le dossier du site, sur le serveur :
 ```
 
 **Sauvegarde automatique** : avant tout changement, `update.sh` sauvegarde
-le contenu, les comptes et le journal (`data/sauvegardes/…-avant-mise-a-jour.zip`,
+le contenu, les comptes et le journal (`src/private/sauvegardes/…-avant-mise-a-jour.zip`,
 les 5 dernières sont gardées, [sauvegarde.md](sauvegarde.md)). Si elle
 échoue, rien n'est mis à jour (`--sans-sauvegarde` pour passer outre). En
 cas de souci après la mise à jour : `./restauration.sh <cette archive>`.
@@ -234,7 +234,7 @@ Testé par la CI à chaque envoi (tâche « Mise à jour Docker ») : 0.0.1 →
 0.0.2 en sondant le site (0.0.1 lancée sous l'ancienne adresse de l'image,
 migration vérifiée), puis une 0.0.3 cassée qui doit être refusée.
 
-### Image Docker seule (bouton de l'Espace Admin)
+### Docker (bouton de l'Espace Admin)
 
 Un conteneur ne peut pas remplacer sa propre image sans accès au démon
 Docker (`docker.sock`, équivalent à un accès root sur l'hôte : écarté). Le
@@ -244,8 +244,8 @@ bouton installe donc la nouvelle version du **code dans le volume** :
 /app/data/modele/
 ├── en-ligne.json      dernière version servie
 └── 0.5.38/            code, node_modules, .releases/, dist
-    ├── src/content →  /app/data/contenu
-    ├── extensions  →  /app/data/extensions
+    ├── src/content →  /app/data/contenu     (ou /app/src/content, dossier monté)
+    ├── extensions  →  /app/data/extensions  (ou /app/extensions, dossier monté)
     └── .pret          écrit en dernier : version complète
 ```
 
@@ -273,13 +273,39 @@ anciens (`<version>/scripts/serveur.mjs` lancé dans son dossier, message
 `pret`, code de sortie 75). **Augmenter `engines.node`** oblige tous ces
 sites à remplacer leur image à la main : à éviter hors nécessité.
 
-Mécanisme réservé au volume unique (`ZERUCMS_IMAGE_SEULE`, posée par
-`scripts/docker-entrypoint.sh`) : avec des dossiers montés à part,
-`NUMERIK_VERSION` et `./update.sh` décident de la version.
+Mécanisme actif quand le contenu et les extensions sont conservés hors du
+conteneur (`ZERUCMS_IMAGE_SEULE`, posée par `scripts/docker-entrypoint.sh`) :
+volume unique, ou dossiers montés à part du `docker-compose.yml` du modèle.
+Dans ce second cas, `/app/data/modele` est `./src/private/modele` sur le
+serveur, aucun dossier ne bouge, et `NUMERIK_VERSION` reste la version de
+l'**image** : `./update.sh` lit la version réellement servie
+(`en-ligne.json`) et, pour revenir à une version plus ancienne, retire celles
+du bouton (rendues si la bascule échoue).
 
 Testé par `.github/tests/mise-a-jour-image-seule.sh` (aussi en local, Docker
 requis) : réussite, conteneur recréé, version qui ne se construit pas,
-version qui ne démarre pas, image plus récente.
+version qui ne démarre pas, image plus récente. Dossiers montés à part :
+`.github/tests/mise-a-jour-compose.sh`.
+
+### Données privées : de `data/` à `src/private/` (0.5.41)
+
+Emplacement décidé par `scripts/donnees.mjs` : `DATA_DIR`, sinon
+`src/private/`, sinon l'ancien `data/` tant qu'il contient les données.
+
+- **Docker (`docker-compose.yml` du modèle)** : `./update.sh` déplace `./data`
+  vers `./src/private` une seule fois, après sauvegarde (site arrêté quelques
+  secondes, `docker-compose.yml` modifié, original dans
+  `docker-compose.yml.avant-src-private`, tout est remis en place si le site
+  ne répond pas). Le conteneur voit toujours `/app/data`. Le script se
+  remplaçant lui-même à la fin d'une mise à jour, le passage depuis une
+  version plus ancienne demande de le lancer deux fois :
+  `sudo ./update.sh v0.5.41 && sudo ./update.sh`. Ne pas changer la ligne à la
+  main : le site démarrerait sans comptes, ouvert au premier venu.
+- **Node.js** : rien à faire, `data/` reste lu. Pour le ranger : site arrêté,
+  `mv data src/private`, puis redémarrer. Ensuite, une version antérieure à
+  la 0.5.41 ne trouverait plus les comptes : `update.mjs` refuse d'y revenir
+  sans `DATA_DIR=./src/private` dans le `.env`.
+- **Image seule** (volume unique) : rien ne change.
 
 ### Node seul, installé par `git clone`
 
@@ -311,7 +337,7 @@ qui voit le dossier `.git` :
 2. met le code actuel de côté (`.update/sauvegarde-<version>.tar.gz`) ;
 3. remplace le code du modèle — `src/` (sauf `src/content/`), `scripts/`,
    `docs/`, `.github/` remplacés, fichiers de la racine écrasés ; jamais
-   touchés : `src/content/`, `data/`, `.env`, `.releases/`, `dist`, fichiers
+   touchés : `src/content/`, `src/private/`, `data/`, `.env`, `.releases/`, `dist`, fichiers
    ajoutés à la racine ;
 4. `npm ci` puis construction à côté ; en cas d'échec, l'ancien code est
    remis (`npm ci` compris) et le site, jamais arrêté, reste tel quel ;

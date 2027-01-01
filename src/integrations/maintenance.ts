@@ -7,7 +7,7 @@
  */
 
 import type { AstroIntegration } from 'astro';
-import { join, resolve } from 'node:path';
+import { dossierDonnees } from '../../scripts/donnees.mjs';
 import { nomAssociation, reponseMaintenance } from '../../scripts/maintenance.mjs';
 
 /** Fichiers servis par Vite (modules, client HMR) : jamais bloqués. */
@@ -19,7 +19,7 @@ export default function maintenance(): AstroIntegration {
 		hooks: {
 			'astro:server:setup': ({ server }) => {
 				const root = server.config.root;
-				const dataDir = () => resolve(process.env.DATA_DIR || process.env.AUTH_DATA_DIR || join(root, 'data'));
+				const dataDir = () => dossierDonnees(root);
 				server.middlewares.use((req, res, next) => {
 					const url = req.url || '/';
 					if (VITE.test(url)) return next();
