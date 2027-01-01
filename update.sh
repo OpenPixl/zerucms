@@ -10,10 +10,14 @@
 # --sans-sauvegarde (pas de sauvegarde automatique du contenu).
 #
 # Avant tout changement, le contenu, les comptes et le journal sont
-# sauvegardés (data/sauvegardes/…-avant-mise-a-jour.zip, 5 dernières gardées,
+# sauvegardés (src/private/sauvegardes/…-avant-mise-a-jour.zip, 5 dernières gardées,
 # docs/sauvegarde.md) ; si la sauvegarde échoue, rien n'est mis à jour.
 #
-# Le contenu de l'association (src/content/, data/, .env) n'est jamais touché.
+# Le contenu de l'association (src/content/, src/private/, .env) n'est jamais
+# touché. Docker : un dossier ./data d'avant la 0.5.41 devient ./src/private, une
+# seule fois (migrer_donnees), même si le site est déjà à jour. Le bouton
+# « Mettre à jour » de l'Espace Admin installe ses versions dans
+# ./src/private/modele : ce script en tient compte.
 # Node installé par git : fichiers du modèle modifiés sur le serveur mis de
 # côté (git stash), puis passage à la version (scripts/update.mjs). Même
 # logique que le bouton « Mettre à jour » de l'Espace Admin.
@@ -81,6 +85,18 @@ if [ -z "$mode" ]; then
   if site_docker; then mode=docker; else mode=node; fi
 fi
 
+# Le site répond-il ? Jusqu'à 3 minutes : 5 s pour une version déjà construite,
+# plus si elle doit l'être. Cookie des membres connectés : un site mis hors ligne
+# (module « Site ») répond 503 aux visiteurs, sans que la version soit en cause.
+# UPDATE_ESSAIS (tests) : nombre d'essais, toutes les 5 s.
+repond() {
+  for _ in $(seq 1 "${UPDATE_ESSAIS:-36}"); do
+    curl -fsS -b numerik_connecte=1 -o /dev/null "http://127.0.0.1:$PORT/" 2>/dev/null && return 0
+    sleep 5
+  done
+  return 1
+}
+
 # ── Node seul (git ou archive) : délégué à scripts/update.mjs ────────────────
 # `exec` : bash ne lit plus ce fichier, que la mise à jour par git remplace.
 if [ "$mode" = node ]; then
@@ -96,23 +112,87 @@ mkdir -p "$DOCKER_CONFIG" .releases
 cible="${version#v}"
 actuelle=$(sed -nE 's/^NUMERIK_VERSION=(.*)$/\1/p' .env | tail -1)
 actuelle="${actuelle:-latest}"
-if [ "$cible" = "$actuelle" ] && [ "$(docker compose ps -q web 2>/dev/null)" != "" ]; then
-  echo "✓ Déjà en version $cible."
-  exit 0
-fi
+
+# Version servie : celle de l'image, ou une plus récente installée par le bouton
+# « Mettre à jour » (notée par le site dans /app/data/modele/en-ligne.json).
+lancee=$(docker compose exec -T web node -p 'JSON.parse(require("fs").readFileSync("/app/data/modele/en-ligne.json","utf8")).version' 2>/dev/null </dev/null | tr -d '\r') || true
+[[ "$lancee" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || lancee="$actuelle"
+plus_recente() { [[ "$1$2" != *[a-z]* ]] && [ "$1" != "$2" ] && [ "$(printf '%s\n%s\n' "$1" "$2" | sort -V | tail -1)" = "$1" ]; }
+
+deja=0
+if [ "$cible" = "$actuelle" ] && [ "$cible" = "$lancee" ] && [ -n "$(docker compose ps -q web 2>/dev/null)" ]; then deja=1; fi
+
+# Données privées (comptes, connexions, journal, sauvegardes) : ./data devient
+# ./src/private (0.5.41). Le conteneur les voit toujours dans /app/data : toutes
+# les versions du site s'y retrouvent.
+LIGNE_DATA='^([[:space:]]*-[[:space:]]*)\./data:/app/data[[:space:]]*$'
+a_migrer() { grep -qE "$LIGNE_DATA" docker-compose.yml; }
+migrer_donnees() {
+  a_migrer || return 0
+  # Déplacement interrompu entre les deux étapes : seule la ligne reste à changer.
+  local reprise=0
+  if [ -d src/private/accounts ] && [ ! -d data/accounts ]; then reprise=1; fi
+  if [ "$reprise" = 0 ]; then
+    [ -d data ] || return 0
+    if [ -L data ] || mountpoint -q data 2>/dev/null; then
+      echo "  ./data est un lien ou un disque à part : laissé à sa place."
+      return 0
+    fi
+    if [ "$(id -u)" != 0 ] && [ ! -O data ]; then
+      echo "  ./data appartient à un autre compte : laissé à sa place (relancer avec « sudo ./update.sh » pour le ranger dans src/private)."
+      return 0
+    fi
+    if [ -e src/private ] && [ -n "$(ls -A src/private 2>/dev/null)" ]; then
+      echec "src/private contient déjà des fichiers : les données de ./data n'ont pas été déplacées. Videz ou renommez src/private, puis relancez."
+    fi
+  fi
+  etape "Données privées : ./data devient ./src/private (arrêt du site quelques secondes)"
+  local tournait original="docker-compose.yml.avant-src-private"
+  tournait=$(docker compose ps -q web 2>/dev/null)
+  cp docker-compose.yml "$original"
+  retablir() {
+    trap - EXIT INT TERM
+    docker compose stop web >/dev/null 2>&1 || true
+    [ "$reprise" = 1 ] || [ ! -d src/private ] || [ -e data/accounts ] || { rmdir data 2>/dev/null || true; mv src/private data; }
+    [ "$reprise" = 1 ] || cp "$original" docker-compose.yml
+    [ -z "$tournait" ] || docker compose up -d --no-build web
+  }
+  trap 'retablir; echo "✗ Déplacement annulé : ./data est revenu à sa place." >&2; exit 1' EXIT
+  trap 'exit 1' INT TERM
+  [ -z "$tournait" ] || docker compose stop web
+  if [ "$reprise" = 0 ]; then
+    mkdir -p src
+    [ ! -d src/private ] || rmdir src/private
+    mv data src/private
+  fi
+  chmod 700 src/private
+  sed -i -E "s#$LIGNE_DATA#\1./src/private:/app/data#" docker-compose.yml
+  if [ -n "$tournait" ]; then
+    docker compose up -d --no-build web
+    repond || exit 1
+  fi
+  trap - EXIT INT TERM
+  echo "  fait (original : $original)"
+}
 
 # Sauvegarde du contenu avant tout changement : par le site en ligne s'il a
 # l'outil (0.5.3 et après), sinon par l'image visée une fois téléchargée.
 MOTIF_SAUVEGARDE="avant mise à jour"
 sauvegarde_faite=0
-if [ "$sauvegarde" = 1 ] && [ -n "$(docker compose ps -q web 2>/dev/null)" ] \
+if { [ "$deja" = 0 ] || a_migrer; } && [ "$sauvegarde" = 1 ] && [ -n "$(docker compose ps -q web 2>/dev/null)" ] \
   && docker compose exec -T web grep -q -- '--garder' scripts/sauvegarde.mjs 2>/dev/null; then
   # Outil du conteneur en ligne (≥ 0.5.4 : connaît --garder ; celui de la
   # 0.5.3 prendrait « --garder 5 » pour le motif) ; sinon : par l'image visée.
-  etape "Sauvegarde du contenu, des comptes et du journal (data/sauvegardes/)"
+  etape "Sauvegarde du contenu, des comptes et du journal"
   docker compose exec -T web node scripts/sauvegarde.mjs creer "$MOTIF_SAUVEGARDE" --garder 5 \
     || echec "sauvegarde impossible : rien n'a été mis à jour (--sans-sauvegarde pour passer outre)."
   sauvegarde_faite=1
+fi
+
+migrer_donnees
+if [ "$deja" = 1 ]; then
+  echo "✓ Déjà en version $cible."
+  exit 0
 fi
 
 # Anciennes versions du modèle : une image par version, jamais réutilisée
@@ -202,7 +282,7 @@ compose_run() {
   NUMERIK_VERSION="$cible" docker compose run --rm --no-deps -T --pull never "$@"
 }
 if [ "$sauvegarde" = 1 ] && [ "$sauvegarde_faite" = 0 ]; then
-  etape "Sauvegarde du contenu, des comptes et du journal (data/sauvegardes/, par l'image $cible)"
+  etape "Sauvegarde du contenu, des comptes et du journal (par l'image $cible)"
   compose_run web node scripts/sauvegarde.mjs creer "$MOTIF_SAUVEGARDE" --garder 5 \
     || echec "sauvegarde impossible : rien n'a été mis à jour, le site reste en version $actuelle (--sans-sauvegarde pour passer outre)."
 fi
@@ -221,21 +301,21 @@ choisir_version() {
     printf '\n# Version du modèle (écrite par ./update.sh)\nNUMERIK_VERSION=%s\n' "$1" >> .env
   fi
 }
-repond() {
-  # Jusqu'à 3 minutes : 5 s sans version prête (simple bascule), plus si reconstruction.
-  for _ in $(seq 1 36); do
-    curl -fsS -o /dev/null "http://127.0.0.1:$PORT/" 2>/dev/null && return 0
-    sleep 5
-  done
-  return 1
-}
 
 etape "Bascule sur la version $cible"
 choisir_version "$cible"
+# Version plus récente installée par le bouton : le site la choisirait encore.
+# Mise de côté (le dossier appartient au conteneur), rendue si la bascule échoue.
+modele_de_cote=0
+if plus_recente "$lancee" "$cible"; then
+  docker compose stop web
+  compose_run --entrypoint sh web -c 'rm -rf /app/data/modele.avant && mv /app/data/modele /app/data/modele.avant' && modele_de_cote=1
+fi
 docker compose up -d --no-build web
 
 etape "Vérification que le site répond"
 if repond; then
+  [ "$modele_de_cote" = 0 ] || compose_run --entrypoint rm web -rf /app/data/modele.avant || true
   docker compose logs --tail 20 web 2>&1 | grep "\[démarrage\]" || true
   # Commandes du serveur livrées avec la version (sauvegarde, comptes) :
   # recopiées depuis l'image, le dossier du site n'étant jamais mis à jour par git.
@@ -252,10 +332,14 @@ fi
 # 3. Échec : retour à la version précédente.
 echo "✗ La version $cible ne répond pas. Journal :" >&2
 docker compose logs --tail 40 web >&2 || true
-etape "Retour à la version $actuelle"
+etape "Retour à la version $lancee"
 choisir_version "$actuelle"
+if [ "$modele_de_cote" = 1 ]; then
+  docker compose stop web
+  compose_run --entrypoint sh web -c 'rm -rf /app/data/modele && mv /app/data/modele.avant /app/data/modele' || true
+fi
 docker compose up -d --no-build web
 if repond; then
-  echec "mise à jour annulée : le site est revenu en version $actuelle."
+  echec "mise à jour annulée : le site est revenu en version $lancee."
 fi
-echec "le site ne répond plus, même en version $actuelle : voir « docker compose logs web »."
+echec "le site ne répond plus, même en version $lancee : voir « docker compose logs web »."

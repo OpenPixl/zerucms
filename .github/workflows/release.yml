@@ -125,11 +125,11 @@ jobs:
             fi
             echo "## Mettre à jour"
             echo
-            echo "- **Depuis le site** (Node.js, image Docker seule / NAS) : badge « Mise à jour » de l'Espace Admin, puis **Mettre à jour**."
-            echo "- **Docker avec docker-compose.yml du modèle** : \`./update.sh ${GITHUB_REF_NAME}\` (image \`$image\`)."
+            echo "- **Depuis le site** (Node.js ou Docker) : badge « Mise à jour » de l'Espace Admin, puis **Mettre à jour**."
+            echo "- **Docker avec docker-compose.yml du modèle**, aussi : \`./update.sh ${GITHUB_REF_NAME}\` (image \`$image\`)."
             echo "- **Node seul** : \`./update.sh ${GITHUB_REF_NAME}\` (archive des sources ci-dessous)."
             echo
-            echo "Le contenu de l'association (\`src/content/\`, \`data/\`, \`.env\`) n'est jamais touché ; le site se reconstruit au redémarrage. Détail : [docs/mise-a-jour.md](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/mise-a-jour.md)."
+            echo "Le contenu de l'association (\`src/content/\`, \`src/private/\`, \`.env\`) n'est jamais touché ; le site se reconstruit au redémarrage. Détail : [docs/mise-a-jour.md](https://github.com/${GITHUB_REPOSITORY}/blob/${GITHUB_REF_NAME}/docs/mise-a-jour.md)."
             echo
             if [ -n "$precedent" ]; then
               echo "## Changements depuis $precedent"

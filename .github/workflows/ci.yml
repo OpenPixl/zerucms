@@ -139,6 +139,11 @@ jobs:
       - name: Mises à jour par l'Espace Admin
         run: .github/tests/mise-a-jour-image-seule.sh
 
+      # Serveur avec le docker-compose.yml du modèle : ./data rangé dans
+      # ./src/private, bouton, retour en arrière par ./update.sh.
+      - name: Dossiers montés à part (docker-compose.yml)
+        run: .github/tests/mise-a-jour-compose.sh
+
   mise-a-jour-docker:
     name: Mise à jour Docker (update.sh)
     runs-on: ubuntu-latest
@@ -168,6 +173,9 @@ jobs:
           docker image rm $IMAGE:0.0.1
           sed -i "s#image: $IMAGE:#image: ghcr.io/numerik-co/numerik2026:#" docker-compose.yml
           grep -q 'image: ghcr.io/numerik-co/numerik2026:' docker-compose.yml
+          # Données privées dans ./data, comme avant la 0.5.41 : update.sh les range.
+          sed -i 's#\./src/private:/app/data#./data:/app/data#' docker-compose.yml
+          grep -q '\./data:/app/data' docker-compose.yml
           mkdir -p data
           printf 'SITE_URL=https://www.exemple.org\nNUMERIK_VERSION=0.0.1\n' > .env
           docker compose up -d --no-build web
@@ -188,6 +196,8 @@ jobs:
           # Adresse de l'image migrée, version en ligne ré-étiquetée (retour arrière).
           grep -q "image: $IMAGE:" docker-compose.yml
           docker image inspect $IMAGE:0.0.1 >/dev/null
+          test ! -e data && test -d src/private/publication
+          grep -q '\./src/private:/app/data' docker-compose.yml
           # Bascule sans reconstruction : coupure de quelques secondes au plus.
           echecs=$(grep -vc '^200$' sonde.log || true)
           [ "$echecs" -le 30 ] || { echo "::error::Site indisponible $echecs × 0,5 s pendant la bascule."; exit 1; }

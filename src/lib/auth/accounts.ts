@@ -1,6 +1,6 @@
 /**
  * Comptes « à plat », à la manière de Grav : un fichier YAML par compte dans
- * `<DATA_DIR>/accounts/<login>.yaml` (défaut `./data/accounts`), aucune
+ * `<DATA_DIR>/accounts/<login>.yaml` (défaut `src/private/accounts`), aucune
  * base de données. Exemple :
  *
  *   fullname: Marie Fruit

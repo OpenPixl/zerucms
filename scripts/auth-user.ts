@@ -18,7 +18,7 @@
  * (`SUPERADMIN_PASSWORD` dans l'environnement pour l'imposer, sinon généré).
  * Sans effet si un compte super admin existe déjà : relançable sans risque.
  * `reset` d'un super admin impose aussi un changement à la connexion.
- * Comptes écrits dans `$DATA_DIR/accounts` (défaut `./data/accounts`).
+ * Comptes écrits dans `$DATA_DIR/accounts` (défaut `src/private/accounts`).
  */
 
 import {

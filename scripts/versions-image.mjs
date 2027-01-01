@@ -1,6 +1,8 @@
 /**
- * Versions du modèle installées dans le volume d'une **image Docker seule**
- * (`docker run -v …:/app/data`, NAS ; docs/deploiement.md partie F).
+ * Versions du modèle installées par le bouton « Mettre à jour » d'un site
+ * sous **Docker**, dans son volume `/app/data` : image seule (`docker run -v
+ * …:/app/data`, NAS ; docs/deploiement.md partie F) ou `docker-compose.yml` du
+ * modèle (dossiers montés à part, partie A).
  *
  * Un conteneur ne peut pas remplacer sa propre image. Le bouton « Mettre à
  * jour » installe donc la nouvelle version du code dans le volume, à côté de
@@ -17,13 +19,14 @@
  * version qui ne démarre pas est écartée au profit de la suivante.
  *
  * `ZERUCMS_IMAGE_SEULE` (posée par `scripts/docker-entrypoint.sh`) : dossier
- * du code de l'image (`/app`). Absente (Node seul, docker-compose.yml du
- * modèle avec dossiers montés à part) : rien de tout cela ne s'applique.
+ * du code de l'image (`/app`). Nom d'origine : aussi posée avec des dossiers
+ * montés à part. Absente (Node seul, contenu resté dans le conteneur) : rien
+ * de tout cela ne s'applique.
  *
  * Module sans dépendance.
  */
 
-import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, lstatSync, mkdirSync, readFileSync, readdirSync, readlinkSync, realpathSync, renameSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 
 /** Fichier qui marque une version entièrement installée et construite. */
@@ -105,11 +108,16 @@ export function noterEnLigne(dataDir, version) {
 	renameSync(`${fichier}.tmp`, fichier);
 }
 
-/** Relie le contenu et les extensions du site au code d'une version du volume. */
-export function relierDonnees(root, dataDir) {
-	for (const [chemin, cible] of [['src/content', 'contenu'], ['extensions', 'extensions']]) {
+/**
+ * Relie le contenu et les extensions du site au code d'une version du volume :
+ * là où l'image les trouve elle-même, `<DATA_DIR>/contenu` (volume unique,
+ * lien suivi) ou `/app/src/content` (dossier monté à part).
+ */
+export function relierDonnees(root, imageRoot) {
+	for (const chemin of ['src/content', 'extensions']) {
+		const cible = realpathSync(join(imageRoot, chemin));
 		rmSync(join(root, chemin), { recursive: true, force: true });
-		symlinkSync(join(dataDir, cible), join(root, chemin));
+		symlinkSync(cible, join(root, chemin));
 	}
 }
 

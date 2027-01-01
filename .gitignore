@@ -29,7 +29,9 @@ pnpm-debug.log*
 # Config Docker CLI locale (update.sh, auth-user.sh : VPS avec /root en lecture seule)
 .dockercfg/
 
-# Comptes de l'espace bénévoles (auth à plat, cf. docs/auth.md) — données, jamais versionnées
+# Données privées du site (comptes, connexions, journal, sauvegardes : scripts/donnees.mjs), jamais
+# versionnées. /data/ : emplacement d'avant la 0.5.41, encore lu s'il existe.
+/src/private/
 /data/
 
 # Versions du site construites par l'espace bénévoles (publication), cf. docs/publication.md

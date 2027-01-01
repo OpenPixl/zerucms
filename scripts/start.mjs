@@ -23,8 +23,9 @@
 
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, rmSync } from 'node:fs';
-import { join, resolve } from 'node:path';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { dossierDonnees } from './donnees.mjs';
 import { menageVersions, noterEchecDemarrage, noterEnLigne, racineImage, relierDist, versionEnLigne, versionsLancables } from './versions-image.mjs';
 
 /** Code de sortie du serveur qui demande une relance (cf. site-build.ts). */
@@ -37,7 +38,7 @@ let arret = false;
 
 // ── Image Docker seule : choix de la version ─────────────────────────────────
 const imageRoot = racineImage();
-const dataDir = resolve(process.env.DATA_DIR || join(process.cwd(), 'data'));
+const dataDir = dossierDonnees();
 /** Versions qui n'ont pas démarré depuis le lancement du conteneur. */
 const ecartees = new Set();
 

@@ -2,11 +2,11 @@
 # Restauration d'une sauvegarde (docs/sauvegarde.md) : REMPLACE src/content/,
 # extensions/ et les comptes + journal de l'Espace Admin par ceux de l'archive, puis
 # redémarre le site pour le reconstruire. L'état courant est d'abord
-# sauvegardé (data/sauvegardes/…-avant-restauration.zip).
+# sauvegardé (src/private/sauvegardes/…-avant-restauration.zip).
 #
-#   ./restauration.sh sauvegarde-2026-11-05-10h30.zip   archive de data/sauvegardes/
+#   ./restauration.sh sauvegarde-2026-11-05-10h30.zip   archive de src/private/sauvegardes/
 #   ./restauration.sh ~/mon-site.zip                     archive ailleurs sur le serveur
-#                                                        (copiée d'abord dans data/sauvegardes/)
+#                                                        (copiée d'abord dans src/private/sauvegardes/)
 #   ./restauration.sh … --oui                            sans demander de confirmation
 #
 # Options : --docker / --node (mode, détecté sinon, comme ./update.sh).
@@ -30,14 +30,23 @@ if [ -z "$mode" ]; then
   if [ -f docker-compose.yml ] && command -v docker >/dev/null 2>&1; then mode=docker; else mode=node; fi
 fi
 
-# Archive donnée par un chemin : rangée dans data/sauvegardes/ (seul dossier
+# Données privées du site : src/private/, ou data/ (avant la 0.5.41, non déplacé).
+# Docker : dossier du serveur monté sur /app/data ; Node : règle de scripts/donnees.mjs.
+if [ "$mode" = docker ]; then
+  donnees=$(sed -nE 's#^[[:space:]]*-[[:space:]]*["'\'']?(\./[^:]+):/app/data["'\'']?[[:space:]]*$#\1#p' docker-compose.yml | head -1)
+else
+  donnees=$(node --env-file-if-exists=.env --input-type=module -e "import { dossierDonnees } from './scripts/donnees.mjs'; console.log(dossierDonnees())")
+fi
+donnees="${donnees:-./src/private}"
+
+# Archive donnée par un chemin : rangée dans ses sauvegardes (seul dossier
 # visible du conteneur), puis désignée par son nom.
 if [ -f "$cible" ]; then
-  mkdir -p data/sauvegardes
+  mkdir -p "$donnees/sauvegardes"
   nom="$(basename "$cible")"
-  if [ "$(cd "$(dirname "$cible")" && pwd)" != "$(pwd)/data/sauvegardes" ]; then
-    cp "$cible" "data/sauvegardes/$nom"
-    echo "→ Archive copiée dans data/sauvegardes/$nom"
+  if [ "$(cd "$(dirname "$cible")" && pwd)" != "$(cd "$donnees/sauvegardes" && pwd)" ]; then
+    cp "$cible" "$donnees/sauvegardes/$nom"
+    echo "→ Archive copiée dans $donnees/sauvegardes/$nom"
   fi
   cible="$nom"
 fi

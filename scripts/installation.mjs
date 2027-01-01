@@ -59,7 +59,7 @@ export function lireSecrets(dataDir) {
 }
 
 function ecrireAtomique(fichier, texte) {
-	mkdirSync(join(fichier, '..'), { recursive: true });
+	mkdirSync(join(fichier, '..'), { recursive: true, mode: 0o700 });
 	writeFileSync(`${fichier}.tmp`, texte, { mode: 0o600 });
 	renameSync(`${fichier}.tmp`, fichier);
 	chmodSync(fichier, 0o600);

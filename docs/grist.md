@@ -50,7 +50,7 @@ après une création interrompue.
 ## Où sont gardés les réglages
 
 `GRIST_BASE_URL`, `GRIST_API_KEY` et l'identifiant du document (`GRIST_DOC_ID` ou
-`GRIST_DOC_ID_FACTURATION`) dans `data/installation/secrets.env` (droits 600, hors
+`GRIST_DOC_ID_FACTURATION`) dans `src/private/installation/secrets.env` (droits 600, hors
 sauvegardes). Une variable du **`.env` l'emporte** et s'affiche alors sans pouvoir
 être changée. Changer d'adresse de serveur demande de ressaisir la clé : elle
 n'est jamais envoyée à un autre serveur. Une extension qui lit ces variables

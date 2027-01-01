@@ -14,11 +14,10 @@
  * maintenance. Échec : le script a tout remis en place, la maintenance est
  * levée, le site n'a pas changé.
  *
- * Image Docker seule (NAS, `docker run` avec un volume) : même bouton, la
- * version est installée dans le volume et lancée à la place de celle de
- * l'image (`scripts/versions-image.mjs`). Docker avec le
- * `docker-compose.yml` du modèle : pas de bouton, `./update.sh` sur le
- * serveur (`NUMERIK_VERSION` y fixe la version). Dernier résultat dans `<DATA_DIR>/publication/mise-a-jour.json`,
+ * Docker (image seule sur un NAS, ou `docker-compose.yml` du modèle) : même
+ * bouton, la version est installée dans le volume des données et lancée à la
+ * place de celle de l'image (`scripts/versions-image.mjs`). Mode `docker` =
+ * contenu resté dans le conteneur (aucun volume) : pas de bouton. Dernier résultat dans `<DATA_DIR>/publication/mise-a-jour.json`,
  * sortie complète dans `mise-a-jour.log` ; journal `modele.mise-a-jour`.
  *
  * Code serveur uniquement.
@@ -91,7 +90,7 @@ async function ecrireResultat(resultat: ResultatMiseAJour): Promise<void> {
 
 async function raisonBlocage(mode: ModeInstallation): Promise<string | null> {
 	if (mode === 'dev') return 'Serveur de développement : mettez à jour le code avec git.';
-	if (mode === 'docker') return 'Site installé avec Docker : la mise à jour se fait sur le serveur, par « ./update.sh ».';
+	if (mode === 'docker') return 'Le contenu de ce site est resté dans le conteneur Docker : la mise à jour se fait sur le serveur.';
 	const publication = await canPublish();
 	if (!publication.ok) return publication.reason ?? 'Publication impossible sur ce serveur.';
 	if (isPublishing()) return 'Une publication ou une mise à jour est en cours : réessayez dans quelques minutes.';

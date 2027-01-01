@@ -10,7 +10,7 @@ devis »**.
 
 - Assistant d'installation (type « Auto-entrepreneur », plugin coché) : il
   crée `src/content/facturation.yaml` depuis le modèle et range les secrets
-  (Grist, Gotenberg) dans `data/installation/secrets.env`.
+  (Grist, Gotenberg) dans `src/private/installation/secrets.env`.
 - Ou à la main : copier `facturation.exemple.yaml` en
   `src/content/facturation.yaml`, `plugins: { facturation: true }` et
   `structure: entreprise` dans `reglages.yaml`, variables ci-dessous dans le

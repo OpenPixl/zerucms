@@ -31,7 +31,7 @@ import { association } from './association';
 import { ecrireEtatConnexion, lireConnexion, lireEtatConnexion, valeurConnexion } from './connexions';
 import { adresseSite, logoEmail, mettreEnForme, type ContenuEmail } from './email-modele';
 
-/** Nom du fichier de connexion (`data/connexions/email.yaml`). */
+/** Nom du fichier de connexion (`src/private/connexions/email.yaml`). */
 export const CONNEXION_EMAIL = 'email';
 
 export const CHAMPS_EMAIL: readonly ChampConnexion[] = [

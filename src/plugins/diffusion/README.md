@@ -43,7 +43,7 @@ Meta (il exige une photo et un compte professionnel relié à la Page).
 | Fichier | Rôle |
 | --- | --- |
 | `plugin.ts` | manifeste : routes `/api/admin/diffusion` (état) et `/api/admin/diffusion/facebook` (outil `facebook`) ; aucune variable d'environnement |
-| `lib/facebook.ts` | API Graph : connexion lue dans `data/connexions/diffusion.yaml`, vérification (Page + `debug_token`), publication (`/{page}/feed`), messages d'erreur lisibles |
+| `lib/facebook.ts` | API Graph : connexion lue dans `src/private/connexions/diffusion.yaml`, vérification (Page + `debug_token`), publication (`/{page}/feed`), messages d'erreur lisibles |
 | `lib/connexion.ts` | état de la connexion pour le module « Plugins » et les rappels (`src/plugins/connexions.ts`) |
 | `lib/regles.ts` | règles partagées avec le formulaire (texte proposé, longueur maximale, `rappelJeton()`) |
 | `api/index.ts`, `api/facebook.ts` | routes |
@@ -54,7 +54,7 @@ Meta (il exige une photo et un compte professionnel relié à la Page).
 Saisie par le super admin dans le module **« Plugins »** → « Diffusion sur les
 réseaux sociaux », encart **Réseaux** → bouton **+** → « Page Facebook »
 (fenêtre de connexion du réseau ; ensuite rouverte par sa roue crantée) ; écrite **uniquement** dans
-`data/connexions/diffusion.yaml` (`<DATA_DIR>`, droits 600, cf.
+`src/private/connexions/diffusion.yaml` (`<DATA_DIR>`, droits 600, cf.
 `src/lib/connexions.ts`), lue à chaque diffusion : ni reconstruction ni
 redémarrage.
 

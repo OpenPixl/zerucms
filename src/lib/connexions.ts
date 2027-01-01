@@ -4,7 +4,7 @@
  *
  * Un fichier YAML par plugin, **seul endroit** où ils sont écrits :
  * `<DATA_DIR>/connexions/<plugin>.yaml` (droits 600, hors de `src/content/`,
- * du build et des sauvegardes ; volume `./data` en Docker). Rien dans le
+ * du build et des sauvegardes ; `src/private/` du serveur). Rien dans le
  * `.env`. Lu à chaque usage : un changement vaut sans reconstruire ni
  * redémarrer.
  *
@@ -34,7 +34,7 @@ const ETAT = 'etat';
 export const dossierConnexions = () => join(dataDir(), 'connexions');
 export const fichierConnexion = (plugin: string) => join(dossierConnexions(), `${plugin}.yaml`);
 /** Chemin affiché dans l'admin (relatif au dossier des données). */
-export const fichierConnexionAffiche = (plugin: string) => `data/connexions/${plugin}.yaml`;
+export const fichierConnexionAffiche = (plugin: string) => `connexions/${plugin}.yaml`;
 
 function verifierId(plugin: string) {
 	if (!/^[a-z0-9-]+$/.test(plugin)) throw new Error(`Identifiant de plugin invalide : ${plugin}`);

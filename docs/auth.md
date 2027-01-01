@@ -16,7 +16,7 @@ Mise en service et mode d'emploi pour les bénévoles :
 
 | Grav | Ici |
 | :--- | :--- |
-| `user/accounts/<login>.yaml` | `data/accounts/<login>.yaml` (`DATA_DIR`) |
+| `user/accounts/<login>.yaml` | `src/private/accounts/<login>.yaml` (`DATA_DIR`) |
 | `user/config/groups.yaml` | `AUTH_GROUPS` dans `src/lib/auth/groups.ts` |
 | `bin/plugin login newuser` | `npm run auth:user -- add …` (`scripts/auth-user.ts`) |
 | Admin plugin > Utilisateurs | module « Comptes » de la barre admin (groupe `admin`) |
@@ -26,7 +26,7 @@ Mise en service et mode d'emploi pour les bénévoles :
 ## Fichier de compte
 
 ```yaml
-# data/accounts/marie.f.yaml — le nom du fichier est l'identifiant
+# src/private/accounts/marie.f.yaml — le nom du fichier est l'identifiant
 fullname: Marie Fruit
 email: marie@exemple.fr        # facultatif
 groups:
@@ -43,7 +43,7 @@ updated: 2026-10-06T10:00:00.000Z
   l'empreinte). 10 caractères minimum pour un mot de passe choisi ; les mots
   de passe provisoires générés ont la forme `k7mp-q3zt-h9wx`.
 - Écriture atomique (fichier temporaire + renommage), fichiers en `0600`,
-  dossier en `0700`. Le dossier `data/` est ignoré par git et par Docker.
+  dossier en `0700`. Le dossier `src/private/` est ignoré par git et par Docker.
 
 ## Groupes et droits
 
@@ -238,7 +238,7 @@ npm run auth:user -- reset xavier                       # nouveau mot de passe p
 ### En production (Docker)
 
 1. Ajouter `AUTH_SECRET=…` au `.env` du VPS.
-2. Le `docker-compose.yml` monte `./data` sur `/app/data` (`DATA_DIR`) :
+2. Le `docker-compose.yml` monte `./src/private` sur `/app/data` (`DATA_DIR`) :
    les comptes survivent aux redéploiements. Sauvegarder ce dossier.
 3. Ouvrir le site : l'écran « Bienvenue » crée le super admin (mot de
    passe choisi). Ou bien, en ligne de commande, créer le super admin (mot de passe à changer à la première connexion ;
