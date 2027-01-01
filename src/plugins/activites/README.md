@@ -23,7 +23,8 @@ créneau dans Grist »**. Le site ajoute une ligne à `Activite`, il n'en modifi
 ni n'en supprime aucune. Colonnes lues avant d'écrire : une colonne calculée
 (ex. `Saison`) est laissée à Grist, une colonne absente fait refuser la
 création. `Tarif_non_adherent` non saisi est écrit **vide** : omis, Grist
-mettrait 0, donc gratuit pour les personnes extérieures.
+mettrait 0. À la lecture, 0 vaut « non renseigné » (même tarif pour tout le
+monde), et l'écran refuse 0 pour une activité payante.
 
 Les fiches d'activité elles-mêmes (`src/content/activites/`, module
 « Activités ») ne dépendent pas de ce plugin.

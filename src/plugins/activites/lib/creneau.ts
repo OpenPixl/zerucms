@@ -137,6 +137,11 @@ export function lireCreneau(brut: Record<string, unknown>, { placesObligatoires 
 	for (const [prix, nom] of [[c.tarif, 'Tarif'], [c.tarifNonAdherent, 'Tarif non adhérent']] as const) {
 		if (prix !== null && !(prix >= 0 && prix <= PRIX_MAX && Math.abs(prix * 100 - Math.round(prix * 100)) < 1e-6)) erreurs.push(`${nom} invalide : un montant en euros est attendu (ex. 45 ou 45,50).`);
 	}
+	// 0 = « non renseigné » à la lecture (`toActiviteOption`) : ne pas laisser croire à la gratuité.
+	if (c.tarifNonAdherent === 0) {
+		if ((c.tarif ?? 0) > 0) erreurs.push('Le tarif non adhérent ne peut pas être 0 pour une activité payante : laissez-le vide pour appliquer le même tarif.');
+		else c.tarifNonAdherent = null;
+	}
 	if (c.places !== null && !(c.places >= 1 && c.places <= PLACES_MAX)) erreurs.push(`Nombre de places invalide (de 1 à ${PLACES_MAX}).`);
 	else if (c.places === null && placesObligatoires) erreurs.push('Indiquez le nombre de places : sans lui, le créneau serait affiché complet.');
 	return { creneau: c, erreurs };

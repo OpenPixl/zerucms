@@ -104,7 +104,7 @@ export async function creerCreneau(c: Creneau): Promise<{ calculees: string[] }>
 		...(c.ouverture ? { [v.ouverture]: dateToEpochSeconds(c.ouverture) } : {}),
 		...(c.seances !== null ? { [v.nombreSeances]: c.seances } : {}),
 		...(payant ? { [v.prix]: c.tarif ?? 0 } : {}),
-		// Vide écrit exprès : Grist mettrait 0, donc gratuit pour les personnes extérieures.
+		// Vide écrit exprès : omis, Grist mettrait 0 (lu comme « non renseigné », mais trompeur dans la table).
 		[v.prixNonAdherent]: c.tarifNonAdherent,
 		...(c.places !== null ? { [v.placesMax]: c.places } : {}),
 	};

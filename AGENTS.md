@@ -239,7 +239,8 @@ Fonctionnement technique :
   `/api/admin/creneaux`, garde `redacteur`, journal `activite.creneau`) :
   « Créer le créneau dans Grist » = ajoute une ligne `Activite`, jamais de
   modification ni suppression ; colonnes calculées non écrites
-  (`listColumns()`), `Tarif_non_adherent` vide = `null` écrit (sinon Grist met 0).
+  (`listColumns()`), `Tarif_non_adherent` vide = `null` écrit (sinon Grist met 0) ;
+  lu à 0 = non renseigné (`toActiviteOption()`).
   **Catégories** gérées dans le même module (`CategoryForm.vue`,
   `src/lib/category-writer.ts`, routes `/api/admin/activites/categories*`,
   ordre avec celui des fiches dans `ordre`) : fichier de l'asso

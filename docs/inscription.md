@@ -82,8 +82,10 @@ chacun·e, pour éviter tout malentendu :
 
 Le prix qui concerne la personne est en gras, l'autre en gris : adhérent·e
 si la fiche a une adhésion en cours (`Membres.Adhesion_en_cours`),
-non-adhérent·e sinon (donc toujours pour un·e extérieur·e). Colonne vide :
-un seul prix, `Tarif`.
+non-adhérent·e sinon (donc toujours pour un·e extérieur·e). Colonne vide
+**ou à 0** : un seul prix, `Tarif`. Grist met 0 dans une ligne ajoutée sans
+remplir la colonne : 0 ne veut donc pas dire « gratuit pour les
+non-adhérent·e·s ».
 
 Le récapitulatif et le **montant dû** enregistré dans `Inscription` suivent
 la même règle : `Tarif_non_adherent` pour un·e non-adhérent·e, sinon `Tarif`
